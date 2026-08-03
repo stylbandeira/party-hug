@@ -14,6 +14,10 @@ export const Colors = {
     backgroundElement: '#F0F0F3',
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
+    primary: '#7C3AED',
+    onPrimary: '#FFFFFF',
+    inputBackground: '#F8F8FA',
+    inputBorder: '#D8D9DF',
   },
   dark: {
     text: '#ffffff',
@@ -21,6 +25,10 @@ export const Colors = {
     backgroundElement: '#212225',
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
+    primary: '#9B6AF3',
+    onPrimary: '#FFFFFF',
+    inputBackground: '#18191B',
+    inputBorder: '#3B3D42',
   },
 } as const;
 
@@ -60,6 +68,14 @@ export const Spacing = {
   five: 32,
   six: 64,
 } as const;
+
+export const Radius = {
+  small: 8,
+  medium: 12,
+  large: 24,
+} as const;
+
+export const ControlHeight = 50;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
