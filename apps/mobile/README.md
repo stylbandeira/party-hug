@@ -33,6 +33,15 @@ When you're ready, run:
 npm run reset-project
 ```
 
+## Continuous integration
+
+The `Mobile CI` workflow validates changes to the Expo application with Node 24.
+It installs dependencies from `package-lock.json`, runs ESLint, TypeScript and
+unit tests, and validates both the public Expo configuration and Expo Doctor.
+
+This workflow does not run EAS Build or generate APK/AAB artifacts. Native
+distribution builds belong in a separate release workflow.
+
 This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
 
 ### Other setup steps
