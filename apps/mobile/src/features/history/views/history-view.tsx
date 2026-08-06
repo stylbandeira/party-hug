@@ -8,13 +8,8 @@ import { SectionHeader } from '@/components/layout/section-header';
 import { AppCard } from '@/components/ui/app-card';
 import { AppText } from '@/components/ui/app-text';
 import { theme as tokens } from '@/core/theme/theme';
+import { formatBRLFromCents } from '@/core/formatting/currency';
 import { useHistoryViewModel } from '@/features/history/view-models/use-history-view-model';
-
-function formatAmount(amountInCents: number) {
-  return new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' }).format(
-    amountInCents / 100,
-  );
-}
 
 export function HistoryView() {
   const router = useRouter();
@@ -44,7 +39,7 @@ export function HistoryView() {
                       {new Date(event.occurredAt).toLocaleDateString('pt-BR')}
                     </AppText>
                   </View>
-                  <AppText variant="captionStrong">{formatAmount(event.amountInCents)}</AppText>
+                  <AppText variant="captionStrong">{formatBRLFromCents(event.amountInCents)}</AppText>
                 </AppCard>
               </Pressable>
             ))}

@@ -1,26 +1,31 @@
-import type { ConsumptionCard } from '@/features/home/models/consumption-card';
+import { createConsumptionCard } from '@/features/home/models/consumption-card';
 import type { CardService } from '@/features/home/services/card-service';
 
-let cards: ConsumptionCard[] = [
-  {
+const cards = [
+  createConsumptionCard({
     id: 'card-main',
-    title: 'Cartão principal',
-    balanceInCents: 18550,
-    lastFourDigits: '4242',
-    selected: true,
-  },
-  {
+    customerName: 'Pessoa de Teste',
+    venueName: 'Party Hug Arena',
+    eventName: 'Festival Party Hug',
+    creditLimit: 200,
+    consumedAmount: 185.5,
+    qrCodeValue: 'party-hug://consumption-card/card-main',
+    status: 'active',
+  }),
+  createConsumptionCard({
     id: 'card-events',
-    title: 'Eventos',
-    balanceInCents: 7200,
-    lastFourDigits: '2026',
-    selected: false,
-  },
+    customerName: 'Pessoa de Teste',
+    venueName: 'Espaço Eventos',
+    creditLimit: 50,
+    consumedAmount: 72,
+    qrCodeValue: 'party-hug://consumption-card/card-events',
+    status: 'closed',
+  }),
 ];
 
 export const mockCardService: CardService = {
   getCards: async () => cards.map((card) => ({ ...card })),
   selectCard: async (cardId) => {
-    cards = cards.map((card) => ({ ...card, selected: card.id === cardId }));
+    if (!cards.some((card) => card.id === cardId)) throw new Error('Consumption card not found.');
   },
 };

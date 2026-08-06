@@ -9,13 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
+import { formatBRL } from '@/core/formatting/currency';
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
-
-function formatBalance(balanceInCents: number) {
-  return new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' }).format(
-    balanceInCents / 100,
-  );
-}
 
 export function ExploreView() {
   const { width } = useWindowDimensions();
@@ -32,6 +27,23 @@ export function ExploreView() {
           title="Seus cartões"
         />
 
+        {viewModel.summary && (
+          <AppCard padding="md" style={styles.summary} variant="outlined">
+            <ThemedView type="surface" style={styles.summaryItem}>
+              <ThemedText type="small" themeColor="muted">Crédito disponível</ThemedText>
+              <ThemedText type="smallBold">{formatBRL(viewModel.summary.availableCredit)}</ThemedText>
+            </ThemedView>
+            <ThemedView type="surface" style={styles.summaryItem}>
+              <ThemedText type="small" themeColor="muted">Consumido</ThemedText>
+              <ThemedText type="smallBold">{formatBRL(viewModel.summary.consumedAmount)}</ThemedText>
+            </ThemedView>
+            <ThemedView type="surface" style={styles.summaryItem}>
+              <ThemedText type="small" themeColor="muted">A pagar</ThemedText>
+              <ThemedText type="smallBold">{formatBRL(viewModel.summary.amountToPay)}</ThemedText>
+            </ThemedView>
+          </AppCard>
+        )}
+
         <ViewStateContent
           emptyDescription="Seus cartões aparecerão aqui quando estiverem disponíveis."
           emptyTitle="Nenhum cartão encontrado"
@@ -39,33 +51,35 @@ export function ExploreView() {
           onRetry={viewModel.load}
           state={viewModel.state}>
           <ThemedView style={styles.cards}>
-            {viewModel.cards.map((card) => (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ disabled: viewModel.isSelecting, selected: card.selected }}
-                disabled={viewModel.isSelecting}
-                key={card.id}
-                onPress={() => viewModel.selectCard(card.id)}
-                style={({ pressed }) => [styles.cardPressable, pressed && styles.pressed]}>
-                <AppCard
-                  padding={compact ? 'md' : 'lg'}
-                  variant={card.selected ? 'outlined' : 'filled'}
-                  style={styles.card}>
-                  <ThemedView type="surface" style={styles.cardCopy}>
-                    <ThemedText type="smallBold">{card.title}</ThemedText>
-                    <ThemedText type="small" themeColor="muted">
-                      Final {card.lastFourDigits}
-                    </ThemedText>
-                  </ThemedView>
-                  <ThemedView type="surface" style={styles.balance}>
-                    <ThemedText type="smallBold">{formatBalance(card.balanceInCents)}</ThemedText>
-                    {card.selected && (
-                      <Badge label="Selecionado" variant="primary" />
-                    )}
-                  </ThemedView>
-                </AppCard>
-              </Pressable>
-            ))}
+            {viewModel.cards.map((card) => {
+              const selected = card.id === viewModel.selectedCardId;
+
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: viewModel.isSelecting, selected }}
+                  disabled={viewModel.isSelecting}
+                  key={card.id}
+                  onPress={() => viewModel.selectCard(card.id)}
+                  style={({ pressed }) => [styles.cardPressable, pressed && styles.pressed]}>
+                  <AppCard
+                    padding={compact ? 'md' : 'lg'}
+                    variant={selected ? 'outlined' : 'filled'}
+                    style={styles.card}>
+                    <ThemedView type="surface" style={styles.cardCopy}>
+                      <ThemedText type="smallBold">{card.eventName ?? card.venueName}</ThemedText>
+                      <ThemedText type="small" themeColor="muted">
+                        {card.customerName} · {card.venueName}
+                      </ThemedText>
+                    </ThemedView>
+                    <ThemedView type="surface" style={styles.balance}>
+                      <ThemedText type="smallBold">A pagar {formatBRL(card.amountToPay)}</ThemedText>
+                      {selected && <Badge label="Selecionado" variant="primary" />}
+                    </ThemedView>
+                  </AppCard>
+                </Pressable>
+              );
+            })}
           </ThemedView>
         </ViewStateContent>
 
@@ -109,5 +123,17 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: tokens.opacity.pressed,
+  },
+  summary: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: tokens.spacing.md,
+    width: '100%',
+  },
+  summaryItem: {
+    flexBasis: '28%',
+    flexGrow: 1,
+    gap: tokens.spacing.xs,
+    minWidth: 0,
   },
 });

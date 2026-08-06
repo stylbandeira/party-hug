@@ -10,13 +10,8 @@ import { AppCard } from '@/components/ui/app-card';
 import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
 import { theme as tokens } from '@/core/theme/theme';
+import { formatBRLFromCents } from '@/core/formatting/currency';
 import { useHistoryViewModel } from '@/features/history/view-models/use-history-view-model';
-
-function formatAmount(amountInCents: number) {
-  return new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' }).format(
-    amountInCents / 100,
-  );
-}
 
 export function HistoryDetailsView() {
   const { eventId } = useLocalSearchParams<HistoryDetailsParams>();
@@ -34,7 +29,7 @@ export function HistoryDetailsView() {
           state={viewModel.state}>
           {event ? (
             <AppCard style={styles.card} variant="outlined">
-              <AppText variant="subtitle">{formatAmount(event.amountInCents)}</AppText>
+              <AppText variant="subtitle">{formatBRLFromCents(event.amountInCents)}</AppText>
               <AppText color="muted">{event.description}</AppText>
               <Divider />
               <View style={styles.row}>
