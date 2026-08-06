@@ -1,12 +1,9 @@
 import { Platform, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
-import { useState } from 'react';
 
 import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { WebBadge } from '@/components/feedback/web-badge';
-import { ScrollableScreen } from '@/components/layout/scrollable-screen';
+import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
-import { AppHeader } from '@/components/navigation/app-header';
-import { SideMenu } from '@/components/navigation/side-menu';
 import { AppCard } from '@/components/ui/app-card';
 import { Badge } from '@/components/ui/badge';
 import { ThemedText } from '@/components/ui/themed-text';
@@ -21,20 +18,14 @@ function formatBalance(balanceInCents: number) {
 }
 
 export function ExploreView() {
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const { width } = useWindowDimensions();
   const viewModel = useCardsViewModel();
   const compact = width <= tokens.breakpoints.compact;
 
   return (
-    <ScrollableScreen contentContainerStyle={styles.container} padded={false}>
-      <AppHeader
-        onMenuPress={() => setIsMenuVisible(true)}
-        subtitle="Gerencie sua experiência"
-        title="Party Hug"
-      />
-      <SideMenu onClose={() => setIsMenuVisible(false)} visible={isMenuVisible} />
-
+    <AuthenticatedScreen
+      contentContainerStyle={styles.container}
+      subtitle="Gerencie sua experiência">
       <ThemedView style={styles.content}>
         <SectionHeader
           description="Escolha o cartão que será usado nas próximas compras."
@@ -80,7 +71,7 @@ export function ExploreView() {
 
         {Platform.OS === 'web' && <WebBadge />}
       </ThemedView>
-    </ScrollableScreen>
+    </AuthenticatedScreen>
   );
 }
 

@@ -43,8 +43,10 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
       } else {
         await service.login({ email: email.trim(), password });
       }
+      return true;
     } catch {
       setError('Não foi possível autenticar. Confira os dados e tente novamente.');
+      return false;
     } finally {
       setIsSubmitting(false);
     }
