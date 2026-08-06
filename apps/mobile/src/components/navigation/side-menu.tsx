@@ -1,10 +1,11 @@
-import { Link, usePathname } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { useAuthSession } from '@/app-support/auth/auth-session-context';
 import { ROUTES } from '@/app-support/navigation/routes';
 import { SafeAreaContainer } from '@/components/layout/safe-area-container';
+import { isMenuItemSelected } from '@/components/navigation/menu-selection';
 import { AppIconButton } from '@/components/ui/app-icon-button';
 import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
@@ -17,7 +18,6 @@ type SideMenuProps = {
 };
 
 const items = [
-  { href: ROUTES.home, label: 'Início' },
   { href: ROUTES.profile, label: 'Perfil' },
   { href: ROUTES.history, label: 'Histórico' },
 ];
@@ -25,7 +25,13 @@ const items = [
 export function SideMenu({ onClose, visible }: SideMenuProps) {
   const colors = useTheme();
   const pathname = usePathname();
+  const router = useRouter();
   const { signOut } = useAuthSession();
+
+  function navigateTo(href: (typeof items)[number]['href']) {
+    onClose();
+    router.navigate(href);
+  }
 
   return (
     <Modal
@@ -54,23 +60,23 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
           <Divider />
           <View accessibilityRole="menu" style={styles.items}>
             {items.map((item) => {
-              const selected = pathname === item.href;
+              const selected = isMenuItemSelected(pathname, item.href);
 
               return (
-                <Link asChild href={item.href} key={item.href} onPress={onClose}>
-                  <Pressable
-                    accessibilityRole="menuitem"
-                    accessibilityState={{ selected }}
-                    style={({ pressed }) => [
-                      styles.item,
-                      selected && { backgroundColor: colors.surfaceSelected },
-                      pressed && styles.pressed,
-                    ]}>
-                    <AppText color={selected ? 'primary' : 'text'} variant="captionStrong">
-                      {item.label}
-                    </AppText>
-                  </Pressable>
-                </Link>
+                <Pressable
+                  accessibilityRole="menuitem"
+                  accessibilityState={{ selected }}
+                  key={item.href}
+                  onPress={() => navigateTo(item.href)}
+                  style={({ pressed }) => [
+                    styles.item,
+                    selected && { backgroundColor: colors.surfaceSelected },
+                    pressed && styles.pressed,
+                  ]}>
+                  <AppText color={selected ? 'primary' : 'text'} variant="captionStrong">
+                    {item.label}
+                  </AppText>
+                </Pressable>
               );
             })}
             <Pressable
