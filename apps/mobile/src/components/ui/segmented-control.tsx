@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { ThemedText } from '@/components/ui/themed-text';
+import { Radius, Spacing } from '@/core/theme/theme';
+import { useTheme } from '@/core/theme/use-theme';
 
 type Segment<T extends string> = {
   label: string;

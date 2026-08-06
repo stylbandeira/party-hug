@@ -83,6 +83,31 @@ docker compose down
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## Arquitetura
+
+O código de aplicação fica em `src/` e segue separação por responsabilidade:
+
+```text
+src/
+├── app/                  # somente rotas finas do Expo Router
+├── app-support/          # navegação, providers e configuração
+├── core/                 # API, armazenamento, tema e erros
+├── components/           # UI, layout e feedback compartilhados
+└── features/             # models, views, view-models e services por domínio
+```
+
+O nome `app-support` é intencional: no Expo Router, todo arquivo dentro de
+`src/app` participa do roteamento. Manter infraestrutura fora dessa pasta evita
+que providers, configuração ou navegação sejam interpretados como telas.
+
+Regras de dependência:
+
+- Views renderizam estado e encaminham eventos apenas para ViewModels.
+- ViewModels concentram estado e regras de apresentação.
+- Models representam os dados do domínio sem depender de React ou Expo.
+- Services expõem interfaces; suas implementações encapsulam API ou storage.
+- Componentes compartilhados não importam código de uma feature específica.
+
 ## Get started
 
 1. Install dependencies

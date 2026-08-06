@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ControlHeight, Radius } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { ThemedText } from '@/components/ui/themed-text';
+import { ControlHeight, Radius } from '@/core/theme/theme';
+import { useTheme } from '@/core/theme/use-theme';
 
 type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;

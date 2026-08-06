@@ -1,8 +1,8 @@
 import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ControlHeight, Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { ThemedText } from '@/components/ui/themed-text';
+import { ControlHeight, Radius, Spacing } from '@/core/theme/theme';
+import { useTheme } from '@/core/theme/use-theme';
 
 type FormFieldProps = TextInputProps & {
   label: string;
