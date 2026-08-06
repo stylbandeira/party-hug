@@ -1,14 +1,17 @@
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, Pressable, StyleSheet } from 'react-native';
+import { useState } from 'react';
 
 import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { WebBadge } from '@/components/feedback/web-badge';
+import { ScrollableScreen } from '@/components/layout/scrollable-screen';
+import { SectionHeader } from '@/components/layout/section-header';
+import { AppHeader } from '@/components/navigation/app-header';
+import { SideMenu } from '@/components/navigation/side-menu';
 import { AppCard } from '@/components/ui/app-card';
 import { Badge } from '@/components/ui/badge';
 import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
-import { useTheme } from '@/core/theme/use-theme';
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
 
 function formatBalance(balanceInCents: number) {
@@ -18,38 +21,23 @@ function formatBalance(balanceInCents: number) {
 }
 
 export function ExploreView() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const theme = useTheme();
+  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const viewModel = useCardsViewModel();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + tokens.sizes.bottomTabInset + tokens.spacing.md,
-  };
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: tokens.spacing.xxl,
-      paddingBottom: tokens.spacing.lg,
-    },
-  });
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.heading}>
-          <ThemedText type="subtitle">Seus cartões</ThemedText>
-          <ThemedText themeColor="muted" style={styles.centerText}>
-            Escolha o cartão que será usado nas próximas compras.
-          </ThemedText>
-        </ThemedView>
+    <ScrollableScreen contentContainerStyle={styles.container} padded={false}>
+      <AppHeader
+        onMenuPress={() => setIsMenuVisible(true)}
+        subtitle="Gerencie sua experiência"
+        title="Party Hug"
+      />
+      <SideMenu onClose={() => setIsMenuVisible(false)} visible={isMenuVisible} />
+
+      <ThemedView style={styles.content}>
+        <SectionHeader
+          description="Escolha o cartão que será usado nas próximas compras."
+          title="Seus cartões"
+        />
 
         <ViewStateContent
           emptyDescription="Seus cartões aparecerão aqui quando estiverem disponíveis."
@@ -90,7 +78,7 @@ export function ExploreView() {
 
         {Platform.OS === 'web' && <WebBadge />}
       </ThemedView>
-    </ScrollView>
+    </ScrollableScreen>
   );
 }
 
@@ -107,27 +95,17 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.md,
     paddingHorizontal: tokens.spacing.lg,
   },
-  centerText: {
-    textAlign: 'center',
-  },
   container: {
     flexGrow: 1,
-    maxWidth: tokens.sizes.contentMaxWidth,
+    paddingBottom: tokens.sizes.bottomTabInset + tokens.spacing.lg,
   },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  heading: {
-    alignItems: 'center',
-    gap: tokens.spacing.md,
+  content: {
+    flex: 1,
+    gap: tokens.spacing.lg,
     paddingHorizontal: tokens.spacing.lg,
-    paddingVertical: tokens.spacing.xxl,
+    paddingTop: tokens.spacing.xl,
   },
   pressed: {
     opacity: tokens.opacity.pressed,
-  },
-  scrollView: {
-    flex: 1,
   },
 });
