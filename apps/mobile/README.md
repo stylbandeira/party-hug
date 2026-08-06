@@ -108,6 +108,23 @@ Regras de dependência:
 - Services expõem interfaces; suas implementações encapsulam API ou storage.
 - Componentes compartilhados não importam código de uma feature específica.
 
+### Mocks e API
+
+O arquivo `src/app-support/config/dependencies.ts` é o composition root do
+aplicativo. Atualmente ele registra apenas as implementações mock de Auth,
+Cards, Profile e History, permitindo executar o Mobile sem backend.
+
+Cada feature mantém separadamente:
+
+- o contrato em `services/*-service.ts`;
+- os dados locais em `mocks/mock-*-service.ts`;
+- a implementação desativada em `services/http-*-service.ts` ou
+  `services/api-*-service.ts`.
+
+Os ViewModels recebem o contrato como argumento e usam a dependência registrada
+somente como valor padrão. Para ativar a API futuramente, a troca deve acontecer
+exclusivamente no composition root; Views e ViewModels não precisam ser alterados.
+
 ## Get started
 
 1. Install dependencies
