@@ -1,0 +1,111 @@
+import { Link, usePathname } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+
+import { SafeAreaContainer } from '@/components/layout/safe-area-container';
+import { AppIconButton } from '@/components/ui/app-icon-button';
+import { AppText } from '@/components/ui/app-text';
+import { Divider } from '@/components/ui/divider';
+import { theme as tokens } from '@/core/theme/theme';
+import { useTheme } from '@/core/theme/use-theme';
+
+type SideMenuProps = {
+  onClose: () => void;
+  visible: boolean;
+};
+
+const items = [
+  { href: '/explore' as const, label: 'Cartões' },
+  { href: '/' as const, label: 'Sair' },
+];
+
+export function SideMenu({ onClose, visible }: SideMenuProps) {
+  const colors = useTheme();
+  const pathname = usePathname();
+
+  return (
+    <Modal
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+      transparent
+      visible={visible}>
+      <View accessibilityViewIsModal style={styles.modal}>
+        <Pressable accessibilityLabel="Fechar menu" onPress={onClose} style={styles.backdrop} />
+        <SafeAreaContainer style={[styles.menu, { backgroundColor: colors.surface }]}>
+          <View style={styles.header}>
+            <AppText variant="captionStrong">Menu</AppText>
+            <AppIconButton
+              accessibilityLabel="Fechar menu"
+              icon={
+                <SymbolView
+                  name={{ android: 'close', ios: 'xmark', web: 'close' }}
+                  size={tokens.sizes.iconButton}
+                  tintColor={colors.text}
+                />
+              }
+              onPress={onClose}
+            />
+          </View>
+          <Divider />
+          <View accessibilityRole="menu" style={styles.items}>
+            {items.map((item) => {
+              const selected = pathname === item.href;
+
+              return (
+                <Link asChild href={item.href} key={item.href} onPress={onClose}>
+                  <Pressable
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ selected }}
+                    style={({ pressed }) => [
+                      styles.item,
+                      selected && { backgroundColor: colors.surfaceSelected },
+                      pressed && styles.pressed,
+                    ]}>
+                    <AppText color={selected ? 'primary' : 'text'} variant="captionStrong">
+                      {item.label}
+                    </AppText>
+                  </Pressable>
+                </Link>
+              );
+            })}
+          </View>
+        </SafeAreaContainer>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: tokens.colors.static.overlay,
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    minHeight: tokens.sizes.headerHeight,
+    paddingHorizontal: tokens.spacing.md,
+  },
+  item: {
+    borderRadius: tokens.borderRadius.md,
+    paddingHorizontal: tokens.spacing.md,
+    paddingVertical: tokens.spacing.md,
+  },
+  items: {
+    gap: tokens.spacing.xs,
+    padding: tokens.spacing.md,
+  },
+  menu: {
+    marginRight: 'auto',
+    maxWidth: tokens.sizes.sideMenuMaxWidth,
+    width: '85%',
+  },
+  modal: {
+    flex: 1,
+  },
+  pressed: {
+    opacity: tokens.opacity.pressed,
+  },
+});

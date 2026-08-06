@@ -116,8 +116,10 @@ const sizes = {
     md: 40,
     lg: 48,
   },
+  headerHeight: 56,
   iconSmall: 14,
   loadingStateMinHeight: 240,
+  sideMenuMaxWidth: 320,
   logo: {
     badgeWidth: 123,
     glow: 201,
@@ -173,6 +175,7 @@ export const theme = {
     static: {
       brandGradient: 'linear-gradient(180deg, #3C9FFE, #0274DF)',
       splashBackground: '#208AEF',
+      overlay: '#00000066',
       transparent: 'transparent',
     },
   },

@@ -1,0 +1,64 @@
+import { SymbolView } from 'expo-symbols';
+import type { ReactNode } from 'react';
+import { StyleSheet, View, type ViewProps } from 'react-native';
+
+import { AppIconButton } from '@/components/ui/app-icon-button';
+import { AppText } from '@/components/ui/app-text';
+import { Divider } from '@/components/ui/divider';
+import { theme as tokens } from '@/core/theme/theme';
+import { useTheme } from '@/core/theme/use-theme';
+
+type AppHeaderProps = ViewProps & {
+  action?: ReactNode;
+  onMenuPress: () => void;
+  subtitle?: string;
+  title: string;
+};
+
+export function AppHeader({ action, onMenuPress, style, subtitle, title, ...props }: AppHeaderProps) {
+  const colors = useTheme();
+
+  return (
+    <View style={[styles.wrapper, style]} {...props}>
+      <View style={styles.header}>
+        <AppIconButton
+          accessibilityLabel="Abrir menu"
+          icon={
+            <SymbolView
+              name={{ android: 'menu', ios: 'line.3.horizontal', web: 'menu' }}
+              size={tokens.sizes.iconButton}
+              tintColor={colors.text}
+            />
+          }
+          onPress={onMenuPress}
+        />
+        <View style={styles.copy}>
+          <AppText variant="captionStrong">{title}</AppText>
+          {subtitle && (
+            <AppText color="muted" numberOfLines={1} variant="caption">
+              {subtitle}
+            </AppText>
+          )}
+        </View>
+        {action}
+      </View>
+      <Divider />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  copy: {
+    flex: 1,
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: tokens.spacing.sm,
+    minHeight: tokens.sizes.headerHeight,
+    paddingHorizontal: tokens.spacing.sm,
+  },
+  wrapper: {
+    width: '100%',
+  },
+});
