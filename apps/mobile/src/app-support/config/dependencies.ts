@@ -8,14 +8,17 @@ import { mockHistoryService } from '@/features/history/mocks/mock-history-servic
 import type { HistoryService } from '@/features/history/services/history-service';
 import { HttpHistoryService } from '@/features/history/services/http-history-service';
 import { mockCardService } from '@/features/home/mocks/mock-card-service';
+import type { CardSelectionService } from '@/features/home/services/card-selection-service';
 import type { CardService } from '@/features/home/services/card-service';
 import { HttpCardService } from '@/features/home/services/http-card-service';
+import { createPersistentCardSelectionService } from '@/features/home/services/persistent-card-selection-service';
 import { mockProfileService } from '@/features/profile/mocks/mock-profile-service';
 import type { ProfileService } from '@/features/profile/services/profile-service';
 import { HttpProfileService } from '@/features/profile/services/http-profile-service';
 
 type Dependencies = {
   authService: AuthService;
+  cardSelectionService: CardSelectionService;
   cardService: CardService;
   historyService: HistoryService;
   profileService: ProfileService;
@@ -23,6 +26,7 @@ type Dependencies = {
 
 const mockDependencies: Dependencies = {
   authService: createPersistentAuthService(mockAuthService, secureKeyValueStorage),
+  cardSelectionService: createPersistentCardSelectionService(secureKeyValueStorage),
   cardService: mockCardService,
   historyService: mockHistoryService,
   profileService: mockProfileService,
@@ -30,6 +34,7 @@ const mockDependencies: Dependencies = {
 
 const apiDependencies: Dependencies = {
   authService: createPersistentAuthService(new ApiAuthService(), secureKeyValueStorage),
+  cardSelectionService: createPersistentCardSelectionService(secureKeyValueStorage),
   cardService: new HttpCardService(),
   historyService: new HttpHistoryService(),
   profileService: new HttpProfileService(),

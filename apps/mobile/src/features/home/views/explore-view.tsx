@@ -1,23 +1,20 @@
-import { Platform, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
+import { ROUTES } from '@/app-support/navigation/routes';
 import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { WebBadge } from '@/components/feedback/web-badge';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
-import { AppCard } from '@/components/ui/app-card';
-import { Badge } from '@/components/ui/badge';
-import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
+import { CardSelector } from '@/features/home/components/card-selector';
+import { ConsumptionCardView } from '@/features/home/components/consumption-card-view';
+import { HomeFinancialSummary } from '@/features/home/components/home-financial-summary';
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
 
-function formatBalance(balanceInCents: number) {
-  return new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' }).format(
-    balanceInCents / 100,
-  );
-}
-
 export function ExploreView() {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const viewModel = useCardsViewModel();
   const compact = width <= tokens.breakpoints.compact;
@@ -39,33 +36,30 @@ export function ExploreView() {
           onRetry={viewModel.load}
           state={viewModel.state}>
           <ThemedView style={styles.cards}>
-            {viewModel.cards.map((card) => (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ disabled: viewModel.isSelecting, selected: card.selected }}
-                disabled={viewModel.isSelecting}
-                key={card.id}
-                onPress={() => viewModel.selectCard(card.id)}
-                style={({ pressed }) => [styles.cardPressable, pressed && styles.pressed]}>
-                <AppCard
-                  padding={compact ? 'md' : 'lg'}
-                  variant={card.selected ? 'outlined' : 'filled'}
-                  style={styles.card}>
-                  <ThemedView type="surface" style={styles.cardCopy}>
-                    <ThemedText type="smallBold">{card.title}</ThemedText>
-                    <ThemedText type="small" themeColor="muted">
-                      Final {card.lastFourDigits}
-                    </ThemedText>
-                  </ThemedView>
-                  <ThemedView type="surface" style={styles.balance}>
-                    <ThemedText type="smallBold">{formatBalance(card.balanceInCents)}</ThemedText>
-                    {card.selected && (
-                      <Badge label="Selecionado" variant="primary" />
-                    )}
-                  </ThemedView>
-                </AppCard>
-              </Pressable>
-            ))}
+            <CardSelector
+              cards={viewModel.cards}
+              disabled={viewModel.isSelecting}
+              onSelect={viewModel.selectCard}
+              selectedCardId={viewModel.selectedCardId}
+            />
+
+            {viewModel.selectedCard && (
+              <ConsumptionCardView card={viewModel.selectedCard} compact={compact} selected />
+            )}
+
+            {viewModel.summary && (
+              <HomeFinancialSummary
+                hasAmountToPay={viewModel.hasAmountToPay}
+                onPressDetails={() => {
+                  if (viewModel.selectedCard) {
+                    router.navigate(
+                      ROUTES.historyDetails({ eventId: viewModel.selectedCard.eventId }),
+                    );
+                  }
+                }}
+                summary={viewModel.summary}
+              />
+            )}
           </ThemedView>
         </ViewStateContent>
 
@@ -76,23 +70,6 @@ export function ExploreView() {
 }
 
 const styles = StyleSheet.create({
-  balance: {
-    alignItems: 'flex-end',
-  },
-  card: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: tokens.spacing.sm,
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  cardCopy: {
-    flex: 1,
-    minWidth: 0,
-  },
-  cardPressable: {
-    width: '100%',
-  },
   cards: {
     gap: tokens.spacing.md,
     width: '100%',
@@ -106,8 +83,5 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.lg,
     paddingHorizontal: tokens.spacing.md,
     paddingTop: tokens.spacing.xl,
-  },
-  pressed: {
-    opacity: tokens.opacity.pressed,
   },
 });
