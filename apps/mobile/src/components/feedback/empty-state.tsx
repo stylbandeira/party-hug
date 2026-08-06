@@ -2,7 +2,7 @@ import { StyleSheet, type ViewProps } from 'react-native';
 
 import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
-import { Spacing } from '@/core/theme/theme';
+import { theme as tokens } from '@/core/theme/theme';
 
 type EmptyStateProps = ViewProps & {
   description?: string;
@@ -18,7 +18,7 @@ export function EmptyState({ description, style, title, ...props }: EmptyStatePr
       {...props}>
       <ThemedText type="smallBold">{title}</ThemedText>
       {description && (
-        <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
+        <ThemedText type="small" themeColor="muted" style={styles.text}>
           {description}
         </ThemedText>
       )}
@@ -29,9 +29,9 @@ export function EmptyState({ description, style, title, ...props }: EmptyStatePr
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    gap: Spacing.one,
+    gap: tokens.spacing.xs,
     justifyContent: 'center',
-    padding: Spacing.four,
+    padding: tokens.spacing.lg,
   },
   text: {
     textAlign: 'center',

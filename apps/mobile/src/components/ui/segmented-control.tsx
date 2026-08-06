@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/ui/themed-text';
-import { Radius, Spacing } from '@/core/theme/theme';
+import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
 
 type Segment<T extends string> = {
@@ -23,7 +23,7 @@ export function SegmentedControl<T extends string>({
   const theme = useTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.backgroundSelected }]}>
+    <View style={[styles.container, { backgroundColor: theme.surfaceSelected }]}>
       {options.map((option) => {
         const selected = option.value === value;
 
@@ -53,16 +53,16 @@ export function SegmentedControl<T extends string>({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    padding: Spacing.one,
-    borderRadius: Radius.medium,
+    padding: tokens.spacing.xs,
+    borderRadius: tokens.borderRadius.md,
   },
   segment: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: Radius.small,
+    paddingVertical: tokens.spacing.sm,
+    borderRadius: tokens.borderRadius.sm,
   },
   pressed: {
-    opacity: 0.82,
+    opacity: tokens.opacity.pressed,
   },
 });

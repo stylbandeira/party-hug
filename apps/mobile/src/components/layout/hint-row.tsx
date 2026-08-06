@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
-import { Spacing } from '@/core/theme/theme';
+import { theme as tokens } from '@/core/theme/theme';
 
 type HintRowProps = {
   title?: string;
@@ -14,8 +14,8 @@ export function HintRow({ title = 'Try editing', hint = 'app/index.tsx' }: HintR
   return (
     <View style={styles.stepRow}>
       <ThemedText type="small">{title}</ThemedText>
-      <ThemedView type="backgroundSelected" style={styles.codeSnippet}>
-        <ThemedText themeColor="textSecondary">{hint}</ThemedText>
+      <ThemedView type="surfaceSelected" style={styles.codeSnippet}>
+        <ThemedText themeColor="muted">{hint}</ThemedText>
       </ThemedView>
     </View>
   );
@@ -27,8 +27,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   codeSnippet: {
-    borderRadius: Spacing.two,
-    paddingVertical: Spacing.half,
-    paddingHorizontal: Spacing.two,
+    borderRadius: tokens.spacing.sm,
+    paddingVertical: tokens.spacing.xxs,
+    paddingHorizontal: tokens.spacing.sm,
   },
 });

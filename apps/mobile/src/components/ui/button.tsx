@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 
 import { ThemedText } from '@/components/ui/themed-text';
-import { ControlHeight, Radius } from '@/core/theme/theme';
+import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
 
 type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
@@ -44,17 +44,17 @@ export function Button({ label, disabled, loading = false, style, ...props }: Bu
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: ControlHeight,
+    minHeight: tokens.sizes.controlHeight,
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: tokens.spacing.sm,
     justifyContent: 'center',
-    borderRadius: Radius.medium,
+    borderRadius: tokens.borderRadius.md,
   },
   pressed: {
-    opacity: 0.82,
+    opacity: tokens.opacity.pressed,
   },
   disabled: {
-    opacity: 0.5,
+    opacity: tokens.opacity.disabled,
   },
 });

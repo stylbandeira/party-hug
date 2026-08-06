@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Keyframe, Easing } from 'react-native-reanimated';
 
-import classes from './animated-icon.module.css';
+import { theme as tokens } from '@/core/theme/theme';
+
 const ANIMATION_DURATION = 300;
 
 export function AnimatedSplashOverlay() {
@@ -62,7 +63,7 @@ export function AnimatedIcon() {
       </Animated.View>
 
       <Animated.View style={styles.background} entering={keyframe.duration(ANIMATION_DURATION)}>
-        <div className={classes['expo-logo-background']} />
+        <View style={styles.logoBackground} />
       </Animated.View>
 
       <Animated.View style={styles.imageContainer} entering={logoKeyframe.duration(ANIMATION_DURATION)}>
@@ -78,31 +79,37 @@ const styles = StyleSheet.create({
     width: '100%',
     zIndex: 1000,
     position: 'absolute',
-    top: 128 / 2 + 138,
+    top: tokens.sizes.logo.splashOffsetTop,
   },
   imageContainer: {
     justifyContent: 'center',
     alignItems: 'center',
   },
   glow: {
-    width: 201,
-    height: 201,
+    width: tokens.sizes.logo.glow,
+    height: tokens.sizes.logo.glow,
     position: 'absolute',
   },
   iconContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: 128,
-    height: 128,
+    width: tokens.sizes.logo.icon,
+    height: tokens.sizes.logo.icon,
   },
   image: {
     position: 'absolute',
-    width: 76,
-    height: 71,
+    width: tokens.sizes.logo.iconGlyphWidth,
+    height: tokens.sizes.logo.iconGlyphHeight,
   },
   background: {
-    width: 128,
-    height: 128,
+    width: tokens.sizes.logo.icon,
+    height: tokens.sizes.logo.icon,
     position: 'absolute',
+  },
+  logoBackground: {
+    borderRadius: tokens.borderRadius.xl,
+    experimental_backgroundImage: tokens.colors.static.brandGradient,
+    width: tokens.sizes.logo.icon,
+    height: tokens.sizes.logo.icon,
   },
 });

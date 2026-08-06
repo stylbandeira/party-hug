@@ -5,7 +5,7 @@ import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { WebBadge } from '@/components/feedback/web-badge';
 import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
-import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/core/theme/theme';
+import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
 
@@ -21,7 +21,7 @@ export function ExploreView() {
   const viewModel = useCardsViewModel();
   const insets = {
     ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
+    bottom: safeAreaInsets.bottom + tokens.sizes.bottomTabInset + tokens.spacing.md,
   };
   const contentPlatformStyle = Platform.select({
     android: {
@@ -31,8 +31,8 @@ export function ExploreView() {
       paddingBottom: insets.bottom,
     },
     web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
+      paddingTop: tokens.spacing.xxl,
+      paddingBottom: tokens.spacing.lg,
     },
   });
 
@@ -44,7 +44,7 @@ export function ExploreView() {
       <ThemedView style={styles.container}>
         <ThemedView style={styles.heading}>
           <ThemedText type="subtitle">Seus cartões</ThemedText>
-          <ThemedText themeColor="textSecondary" style={styles.centerText}>
+          <ThemedText themeColor="muted" style={styles.centerText}>
             Escolha o cartão que será usado nas próximas compras.
           </ThemedText>
         </ThemedView>
@@ -65,20 +65,20 @@ export function ExploreView() {
                 onPress={() => viewModel.selectCard(card.id)}
                 style={({ pressed }) => pressed && styles.pressed}>
                 <ThemedView
-                  type={card.selected ? 'backgroundSelected' : 'backgroundElement'}
+                  type={card.selected ? 'surfaceSelected' : 'surface'}
                   style={styles.card}>
-                  <ThemedView type={card.selected ? 'backgroundSelected' : 'backgroundElement'}>
+                  <ThemedView type={card.selected ? 'surfaceSelected' : 'surface'}>
                     <ThemedText type="smallBold">{card.title}</ThemedText>
-                    <ThemedText type="small" themeColor="textSecondary">
+                    <ThemedText type="small" themeColor="muted">
                       Final {card.lastFourDigits}
                     </ThemedText>
                   </ThemedView>
                   <ThemedView
-                    type={card.selected ? 'backgroundSelected' : 'backgroundElement'}
+                    type={card.selected ? 'surfaceSelected' : 'surface'}
                     style={styles.balance}>
                     <ThemedText type="smallBold">{formatBalance(card.balanceInCents)}</ThemedText>
                     {card.selected && (
-                      <ThemedText type="small" themeColor="textSecondary">
+                      <ThemedText type="small" themeColor="muted">
                         Selecionado
                       </ThemedText>
                     )}
@@ -101,21 +101,21 @@ const styles = StyleSheet.create({
   },
   card: {
     alignItems: 'center',
-    borderRadius: Radius.medium,
+    borderRadius: tokens.borderRadius.md,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    padding: Spacing.four,
+    padding: tokens.spacing.lg,
   },
   cards: {
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
+    gap: tokens.spacing.md,
+    paddingHorizontal: tokens.spacing.lg,
   },
   centerText: {
     textAlign: 'center',
   },
   container: {
     flexGrow: 1,
-    maxWidth: MaxContentWidth,
+    maxWidth: tokens.sizes.contentMaxWidth,
   },
   contentContainer: {
     flexDirection: 'row',
@@ -123,12 +123,12 @@ const styles = StyleSheet.create({
   },
   heading: {
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
+    gap: tokens.spacing.md,
+    paddingHorizontal: tokens.spacing.lg,
+    paddingVertical: tokens.spacing.xxl,
   },
   pressed: {
-    opacity: 0.75,
+    opacity: tokens.opacity.pressed,
   },
   scrollView: {
     flex: 1,

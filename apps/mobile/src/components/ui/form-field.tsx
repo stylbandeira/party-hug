@@ -1,7 +1,7 @@
 import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
 import { ThemedText } from '@/components/ui/themed-text';
-import { ControlHeight, Radius, Spacing } from '@/core/theme/theme';
+import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
 
 type FormFieldProps = TextInputProps & {
@@ -16,7 +16,7 @@ export function FormField({ label, style, ...inputProps }: FormFieldProps) {
       <ThemedText type="smallBold">{label}</ThemedText>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor={theme.textSecondary}
+        placeholderTextColor={theme.muted}
         style={[
           styles.input,
           {
@@ -34,13 +34,13 @@ export function FormField({ label, style, ...inputProps }: FormFieldProps) {
 
 const styles = StyleSheet.create({
   field: {
-    gap: Spacing.two,
+    gap: tokens.spacing.sm,
   },
   input: {
-    height: ControlHeight,
-    paddingHorizontal: Spacing.three,
+    ...tokens.typography.body,
     borderWidth: 1,
-    borderRadius: Radius.medium,
-    fontSize: 16,
+    borderRadius: tokens.borderRadius.md,
+    height: tokens.sizes.controlHeight,
+    paddingHorizontal: tokens.spacing.md,
   },
 });
