@@ -1,11 +1,16 @@
+import { env } from '@/app-support/config/env';
 import type { AuthService } from '@/features/auth/services/auth-service';
+import { ApiAuthService } from '@/features/auth/services/api-auth-service';
 import { mockAuthService } from '@/features/auth/mocks/mock-auth-service';
 import { mockHistoryService } from '@/features/history/mocks/mock-history-service';
 import type { HistoryService } from '@/features/history/services/history-service';
+import { HttpHistoryService } from '@/features/history/services/http-history-service';
 import { mockCardService } from '@/features/home/mocks/mock-card-service';
 import type { CardService } from '@/features/home/services/card-service';
+import { HttpCardService } from '@/features/home/services/http-card-service';
 import { mockProfileService } from '@/features/profile/mocks/mock-profile-service';
 import type { ProfileService } from '@/features/profile/services/profile-service';
+import { HttpProfileService } from '@/features/profile/services/http-profile-service';
 
 type Dependencies = {
   authService: AuthService;
@@ -14,10 +19,19 @@ type Dependencies = {
   profileService: ProfileService;
 };
 
-export const dependencies: Dependencies = {
-  // HTTP implementations stay opt-in; local development uses deterministic mocks.
+const mockDependencies: Dependencies = {
   authService: mockAuthService,
   cardService: mockCardService,
   historyService: mockHistoryService,
   profileService: mockProfileService,
 };
+
+const apiDependencies: Dependencies = {
+  authService: new ApiAuthService(),
+  cardService: new HttpCardService(),
+  historyService: new HttpHistoryService(),
+  profileService: new HttpProfileService(),
+};
+
+export const dependencies =
+  env.dataSource === 'api' ? apiDependencies : mockDependencies;

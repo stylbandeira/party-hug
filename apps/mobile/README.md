@@ -32,6 +32,7 @@ No arquivo `.env` da raiz do monorepo, use:
 
 ```dotenv
 HOST_LAN_IP=127.0.0.1
+EXPO_PUBLIC_DATA_SOURCE=mock
 EXPO_PUBLIC_API_URL=http://127.0.0.1:8000/api
 ```
 
@@ -129,8 +130,16 @@ Regras de dependência:
 ### Mocks e API
 
 O arquivo `src/app-support/config/dependencies.ts` é o composition root do
-aplicativo. Atualmente ele registra apenas as implementações mock de Auth,
-Cards, Profile e History, permitindo executar o Mobile sem backend.
+aplicativo. A fonte de dados é escolhida em um único lugar pela variável:
+
+```dotenv
+EXPO_PUBLIC_DATA_SOURCE=mock
+```
+
+Os valores aceitos são `mock` e `api`. O valor padrão e todos os ambientes
+atuais usam `mock`, permitindo executar integralmente o Mobile sem backend. Um
+valor diferente dos dois previstos interrompe a inicialização com erro de
+configuração.
 
 Cada feature mantém separadamente:
 
@@ -140,8 +149,10 @@ Cada feature mantém separadamente:
   `services/api-*-service.ts`.
 
 Os ViewModels recebem o contrato como argumento e usam a dependência registrada
-somente como valor padrão. Para ativar a API futuramente, a troca deve acontecer
-exclusivamente no composition root; Views e ViewModels não precisam ser alterados.
+somente como valor padrão. Quando `api` for habilitado deliberadamente, o
+composition root selecionará todas as implementações HTTP preparadas; Views e
+ViewModels não precisam ser alterados. Como toda variável `EXPO_PUBLIC_*`, esta
+configuração é pública e não deve conter segredos.
 
 ## Get started
 

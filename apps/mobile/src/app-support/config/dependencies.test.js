@@ -1,6 +1,17 @@
-const { describe, expect, it } = require('@jest/globals');
+const { afterEach, describe, expect, it, jest } = require('@jest/globals');
 
 const { dependencies } = require('./dependencies');
+
+const originalDataSource = process.env.EXPO_PUBLIC_DATA_SOURCE;
+
+afterEach(() => {
+  if (originalDataSource === undefined) {
+    delete process.env.EXPO_PUBLIC_DATA_SOURCE;
+  } else {
+    process.env.EXPO_PUBLIC_DATA_SOURCE = originalDataSource;
+  }
+  jest.resetModules();
+});
 
 describe('mock service composition', () => {
   it('provides deterministic data without calling the API', async () => {
@@ -20,5 +31,21 @@ describe('mock service composition', () => {
 
     const cards = await dependencies.cardService.getCards();
     expect(cards.find((card) => card.id === 'card-events').selected).toBe(true);
+  });
+
+  it('selects the prepared HTTP services only when api is explicitly configured', () => {
+    process.env.EXPO_PUBLIC_DATA_SOURCE = 'api';
+    jest.resetModules();
+
+    const apiDependencies = require('./dependencies').dependencies;
+    const { ApiAuthService } = require('@/features/auth/services/api-auth-service');
+    const { HttpCardService } = require('@/features/home/services/http-card-service');
+    const { HttpHistoryService } = require('@/features/history/services/http-history-service');
+    const { HttpProfileService } = require('@/features/profile/services/http-profile-service');
+
+    expect(apiDependencies.authService).toBeInstanceOf(ApiAuthService);
+    expect(apiDependencies.cardService).toBeInstanceOf(HttpCardService);
+    expect(apiDependencies.historyService).toBeInstanceOf(HttpHistoryService);
+    expect(apiDependencies.profileService).toBeInstanceOf(HttpProfileService);
   });
 });
