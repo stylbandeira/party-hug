@@ -78,7 +78,7 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
 
 const styles = StyleSheet.create({
   backdrop: {
-    ...StyleSheet.absoluteFill,
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: tokens.colors.static.overlay,
   },
   header: {
