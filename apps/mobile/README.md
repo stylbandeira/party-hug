@@ -83,6 +83,24 @@ docker compose down
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## Executar diretamente com Expo
+
+O projeto requer Node 24. Execute os comandos dentro de `apps/mobile`, e não na
+raiz do monorepo:
+
+```bash
+cd apps/mobile
+nvm install
+nvm use
+npm ci
+npx expo start --tunnel
+```
+
+O túnel publica o Metro para o Expo Go, mas não publica automaticamente a API.
+Ao usar esse modo, `EXPO_PUBLIC_API_URL` precisa apontar para uma URL HTTPS
+acessível pelo telefone ou para o IP do computador na mesma rede. Para conexão
+USB com a API local, prefira o fluxo com `adb reverse` descrito acima.
+
 ## Arquitetura
 
 O código de aplicação fica em `src/` e segue separação por responsabilidade:
@@ -113,13 +131,15 @@ Regras de dependência:
 1. Install dependencies
 
    ```bash
-   npm install
+   cd apps/mobile
+   nvm use
+   npm ci
    ```
 
 2. Start the app
 
    ```bash
-   npx expo start
+   npm start
    ```
 
 In the output, you'll find options to open the app in a
