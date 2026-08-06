@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { dependencies } from '@/app-support/config/dependencies';
 import { resolveViewState } from '@/core/presentation/view-state';
-import type { AuthMode } from '@/features/auth/models/auth';
+import type { AuthMode, AuthSession } from '@/features/auth/models/auth';
 import type { AuthService } from '@/features/auth/services/auth-service';
 
 const COPY = {
@@ -38,15 +38,17 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
     setIsSubmitting(true);
 
     try {
+      let session: AuthSession;
+
       if (mode === 'signup') {
-        await service.register({ name: name.trim(), email: email.trim(), password });
+        session = await service.register({ name: name.trim(), email: email.trim(), password });
       } else {
-        await service.login({ email: email.trim(), password });
+        session = await service.login({ email: email.trim(), password });
       }
-      return true;
+      return session;
     } catch {
       setError('Não foi possível autenticar. Confira os dados e tente novamente.');
-      return false;
+      return undefined;
     } finally {
       setIsSubmitting(false);
     }

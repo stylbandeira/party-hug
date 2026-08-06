@@ -148,6 +148,9 @@ Cada feature mantém separadamente:
 - a implementação desativada em `services/http-*-service.ts` ou
   `services/api-*-service.ts`.
 
+No login mockado, qualquer e-mail autentica com sucesso, exceto
+`erro@partyhug.test`, reservado para validar o feedback visual de falha.
+
 Os ViewModels recebem o contrato como argumento e usam a dependência registrada
 somente como valor padrão. Quando `api` for habilitado deliberadamente, o
 composition root selecionará todas as implementações HTTP preparadas; Views e

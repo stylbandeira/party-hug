@@ -5,10 +5,11 @@ import { WebBadge } from '@/components/feedback/web-badge';
 import { ScrollableScreen } from '@/components/layout/scrollable-screen';
 import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
+import type { AuthSession } from '@/features/auth/models/auth';
 import { AuthForm } from '@/features/auth/views/auth-form';
 
 type HomeViewProps = {
-  onAuthenticated?: () => void;
+  onAuthenticated?: (session: AuthSession) => void;
 };
 
 export function HomeView({ onAuthenticated }: HomeViewProps) {
