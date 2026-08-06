@@ -27,7 +27,9 @@ describe('mock service composition', () => {
   });
 
   it('supports selecting a card through the service contract', async () => {
-    await expect(dependencies.cardService.selectCard('card-events')).resolves.toBeUndefined();
+    await expect(
+      dependencies.cardService.selectCard('multiple-active-equal-card'),
+    ).resolves.toBeUndefined();
   });
 
   it('selects the prepared HTTP services only when api is explicitly configured', () => {
