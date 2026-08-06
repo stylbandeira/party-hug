@@ -73,7 +73,7 @@ export function AuthForm() {
       )}
 
       <Button
-        disabled={viewModel.isSubmitting}
+        loading={viewModel.isLoading}
         label={viewModel.isSubmitting ? 'Aguarde…' : viewModel.copy.submitLabel}
         onPress={viewModel.submit}
       />

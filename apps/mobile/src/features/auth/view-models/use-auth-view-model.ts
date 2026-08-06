@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { dependencies } from '@/app-support/config/dependencies';
+import { resolveViewState } from '@/core/presentation/view-state';
 import type { AuthMode } from '@/features/auth/models/auth';
 import type { AuthService } from '@/features/auth/services/auth-service';
 
@@ -53,6 +54,7 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
     copy,
     email,
     error,
+    isLoading: isSubmitting,
     isSignup: mode === 'signup',
     isSubmitting,
     mode,
@@ -63,5 +65,10 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
     setName,
     setPassword,
     submit,
+    state: resolveViewState({
+      hasError: error !== undefined,
+      isEmpty: false,
+      isLoading: isSubmitting,
+    }),
   };
 }
