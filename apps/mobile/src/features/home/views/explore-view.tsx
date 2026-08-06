@@ -5,11 +5,11 @@ import { WebBadge } from '@/components/feedback/web-badge';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
 import { AppCard } from '@/components/ui/app-card';
-import { Badge } from '@/components/ui/badge';
 import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
 import { formatBRL } from '@/core/formatting/currency';
+import { ConsumptionCardView } from '@/features/home/components/consumption-card-view';
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
 
 export function ExploreView() {
@@ -62,21 +62,7 @@ export function ExploreView() {
                   key={card.id}
                   onPress={() => viewModel.selectCard(card.id)}
                   style={({ pressed }) => [styles.cardPressable, pressed && styles.pressed]}>
-                  <AppCard
-                    padding={compact ? 'md' : 'lg'}
-                    variant={selected ? 'outlined' : 'filled'}
-                    style={styles.card}>
-                    <ThemedView type="surface" style={styles.cardCopy}>
-                      <ThemedText type="smallBold">{card.eventName ?? card.venueName}</ThemedText>
-                      <ThemedText type="small" themeColor="muted">
-                        {card.customerName} · {card.venueName}
-                      </ThemedText>
-                    </ThemedView>
-                    <ThemedView type="surface" style={styles.balance}>
-                      <ThemedText type="smallBold">A pagar {formatBRL(card.amountToPay)}</ThemedText>
-                      {selected && <Badge label="Selecionado" variant="primary" />}
-                    </ThemedView>
-                  </AppCard>
+                  <ConsumptionCardView card={card} compact={compact} selected={selected} />
                 </Pressable>
               );
             })}
@@ -90,20 +76,6 @@ export function ExploreView() {
 }
 
 const styles = StyleSheet.create({
-  balance: {
-    alignItems: 'flex-end',
-  },
-  card: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: tokens.spacing.sm,
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  cardCopy: {
-    flex: 1,
-    minWidth: 0,
-  },
   cardPressable: {
     width: '100%',
   },
