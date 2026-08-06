@@ -4,11 +4,15 @@ import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
 import { AppAvatar } from '@/components/ui/app-avatar';
+import { AppButton } from '@/components/ui/app-button';
 import { AppCard } from '@/components/ui/app-card';
 import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
+import { showUnavailableFeature } from '@/core/presentation/show-unavailable-feature';
 import { theme as tokens } from '@/core/theme/theme';
 import { useProfileViewModel } from '@/features/profile/view-models/use-profile-view-model';
+
+const PROFILE_EDITING_ENABLED = false;
 
 export function ProfileView() {
   const viewModel = useProfileViewModel();
@@ -52,6 +56,21 @@ export function ProfileView() {
                   />
                 )}
               </View>
+              <Divider />
+              <AppButton
+                accessibilityHint="Funcionalidade desativada nesta versão"
+                label="Editar perfil · Em breve"
+                onPress={() => {
+                  if (!PROFILE_EDITING_ENABLED) {
+                    showUnavailableFeature(
+                      'A edição de perfil',
+                      'Edição de perfil disponível em breve.',
+                    );
+                  }
+                }}
+                style={styles.editButton}
+                variant="secondary"
+              />
             </AppCard>
           )}
         </ViewStateContent>
@@ -92,6 +111,9 @@ const styles = StyleSheet.create({
   },
   details: {
     gap: tokens.spacing.md,
+    width: '100%',
+  },
+  editButton: {
     width: '100%',
   },
   field: {
