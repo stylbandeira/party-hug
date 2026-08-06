@@ -1,5 +1,12 @@
 import type { PropsWithChildren } from 'react';
-import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewProps,
+} from 'react-native';
 
 import { SafeAreaContainer } from '@/components/layout/safe-area-container';
 import { theme as tokens } from '@/core/theme/theme';
@@ -20,13 +27,21 @@ export function ScrollableScreen({
 }: ScrollableScreenProps) {
   return (
     <SafeAreaContainer>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-        showsVerticalScrollIndicator={false}
-        {...props}>
-        <View style={[styles.content, padded && styles.padded, contentContainerStyle]}>{children}</View>
-      </ScrollView>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.keyboardAvoidingView}>
+        <ScrollView
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={styles.scrollContent}
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+          showsVerticalScrollIndicator={false}
+          {...props}>
+          <View style={[styles.content, padded && styles.padded, contentContainerStyle]}>
+            {children}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaContainer>
   );
 }
@@ -40,6 +55,9 @@ const styles = StyleSheet.create({
   },
   padded: {
     paddingHorizontal: tokens.spacing.lg,
+  },
+  keyboardAvoidingView: {
+    flex: 1,
   },
   scrollContent: {
     flexGrow: 1,

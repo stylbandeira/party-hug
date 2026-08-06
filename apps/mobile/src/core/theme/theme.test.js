@@ -19,4 +19,11 @@ describe('theme tokens', () => {
       }),
     );
   });
+
+  it('defines the initial supported mobile viewport range', () => {
+    expect(theme.breakpoints.mobileMin).toBe(320);
+    expect(theme.breakpoints.mobileMax).toBe(430);
+    expect(theme.breakpoints.compact).toBeGreaterThanOrEqual(theme.breakpoints.mobileMin);
+    expect(theme.breakpoints.compact).toBeLessThanOrEqual(theme.breakpoints.mobileMax);
+  });
 });

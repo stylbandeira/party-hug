@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     gap: tokens.spacing.md,
     paddingBottom: tokens.sizes.bottomTabInset + tokens.spacing.lg,
-    paddingHorizontal: tokens.spacing.lg,
+    paddingHorizontal: tokens.spacing.md,
   },
   heroSection: {
     alignItems: 'center',

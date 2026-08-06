@@ -36,5 +36,6 @@ const styles = StyleSheet.create({
   copy: {
     flex: 1,
     gap: tokens.spacing.xs,
+    minWidth: 0,
   },
 });

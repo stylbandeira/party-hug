@@ -14,6 +14,7 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
   return (
     <Text
       style={[
+        styles.base,
         { color: theme[themeColor ?? (type === 'linkPrimary' ? 'link' : 'text')] },
         type === 'default' && styles.default,
         type === 'title' && styles.title,
@@ -31,6 +32,9 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 }
 
 const styles = StyleSheet.create({
+  base: {
+    flexShrink: 1,
+  },
   code: tokens.typography.code,
   default: tokens.typography.body,
   link: tokens.typography.link,
