@@ -98,11 +98,24 @@ const shadows = {
 } as const;
 
 const sizes = {
+  avatar: {
+    sm: 32,
+    md: 40,
+    lg: 56,
+  },
   authCardMaxWidth: 480,
   bottomTabInset: Platform.select({ ios: 50, android: 80 }) ?? 0,
+  borderWidth: 1,
   controlHeight: 50,
   contentMaxWidth: 800,
+  divider: 1,
+  icon: 20,
   iconButton: 24,
+  iconButtonContainer: {
+    sm: 32,
+    md: 40,
+    lg: 48,
+  },
   iconSmall: 14,
   loadingStateMinHeight: 240,
   logo: {
@@ -128,12 +141,16 @@ export const theme = {
       inputBorder: '#D8D9DF',
       link: '#3C87F7',
       muted: '#60646C',
+      onDanger: '#FFFFFF',
       onPrimary: '#FFFFFF',
+      onSuccess: '#FFFFFF',
+      onWarning: '#000000',
       primary: '#7C3AED',
       success: '#16803A',
       surface: '#F0F0F3',
       surfaceSelected: '#E0E1E6',
       text: '#000000',
+      warning: '#F59E0B',
     },
     dark: {
       background: '#000000',
@@ -142,16 +159,21 @@ export const theme = {
       inputBorder: '#3B3D42',
       link: '#78A9FF',
       muted: '#B0B4BA',
+      onDanger: '#000000',
       onPrimary: '#FFFFFF',
+      onSuccess: '#000000',
+      onWarning: '#000000',
       primary: '#9B6AF3',
       success: '#4ADE80',
       surface: '#212225',
       surfaceSelected: '#2E3135',
       text: '#FFFFFF',
+      warning: '#FBBF24',
     },
     static: {
       brandGradient: 'linear-gradient(180deg, #3C9FFE, #0274DF)',
       splashBackground: '#208AEF',
+      transparent: 'transparent',
     },
   },
   opacity: {

@@ -3,6 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { WebBadge } from '@/components/feedback/web-badge';
+import { AppCard } from '@/components/ui/app-card';
+import { Badge } from '@/components/ui/badge';
 import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
@@ -64,26 +66,23 @@ export function ExploreView() {
                 key={card.id}
                 onPress={() => viewModel.selectCard(card.id)}
                 style={({ pressed }) => pressed && styles.pressed}>
-                <ThemedView
-                  type={card.selected ? 'surfaceSelected' : 'surface'}
+                <AppCard
+                  padding="lg"
+                  variant={card.selected ? 'outlined' : 'filled'}
                   style={styles.card}>
-                  <ThemedView type={card.selected ? 'surfaceSelected' : 'surface'}>
+                  <ThemedView type="surface">
                     <ThemedText type="smallBold">{card.title}</ThemedText>
                     <ThemedText type="small" themeColor="muted">
                       Final {card.lastFourDigits}
                     </ThemedText>
                   </ThemedView>
-                  <ThemedView
-                    type={card.selected ? 'surfaceSelected' : 'surface'}
-                    style={styles.balance}>
+                  <ThemedView type="surface" style={styles.balance}>
                     <ThemedText type="smallBold">{formatBalance(card.balanceInCents)}</ThemedText>
                     {card.selected && (
-                      <ThemedText type="small" themeColor="muted">
-                        Selecionado
-                      </ThemedText>
+                      <Badge label="Selecionado" variant="primary" />
                     )}
                   </ThemedView>
-                </ThemedView>
+                </AppCard>
               </Pressable>
             ))}
           </ThemedView>
@@ -101,10 +100,8 @@ const styles = StyleSheet.create({
   },
   card: {
     alignItems: 'center',
-    borderRadius: tokens.borderRadius.md,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    padding: tokens.spacing.lg,
   },
   cards: {
     gap: tokens.spacing.md,
