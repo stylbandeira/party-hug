@@ -25,6 +25,7 @@ export function ProfileView() {
           {viewModel.profile && (
             <AppCard style={styles.card} variant="outlined">
               <AppAvatar
+                initials={viewModel.profile.initials}
                 name={viewModel.profile.name}
                 size="lg"
                 source={viewModel.profile.avatarUrl}
@@ -36,14 +37,25 @@ export function ProfileView() {
                 </AppText>
               </View>
               <Divider />
-              <AppText color="muted" variant="caption">
-                Identificador: {viewModel.profile.id}
-              </AppText>
+              <View style={styles.details}>
+                <ProfileField label="Telefone" value={viewModel.profile.phone} />
+                <ProfileField label="CPF" value={viewModel.profile.cpf} />
+                <ProfileField label="Data de nascimento" value={viewModel.profile.birthDate} />
+              </View>
             </AppCard>
           )}
         </ViewStateContent>
       </View>
     </AuthenticatedScreen>
+  );
+}
+
+function ProfileField({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.field}>
+      <AppText color="muted" variant="caption">{label}</AppText>
+      <AppText variant="captionStrong">{value}</AppText>
+    </View>
   );
 }
 
@@ -63,6 +75,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: tokens.spacing.xs,
     minWidth: 0,
+  },
+  details: {
+    gap: tokens.spacing.md,
+    width: '100%',
+  },
+  field: {
+    gap: tokens.spacing.xs,
   },
   screen: {
     flexGrow: 1,
