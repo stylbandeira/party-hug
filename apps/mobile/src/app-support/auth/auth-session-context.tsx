@@ -47,6 +47,8 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
   const signOut = useCallback(async () => {
     try {
       await dependencies.authService.logout();
+    } catch {
+      // Local cleanup must still sign the user out when storage is unavailable.
     } finally {
       setSession(undefined);
     }
