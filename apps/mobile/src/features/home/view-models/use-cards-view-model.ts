@@ -80,6 +80,7 @@ export function useCardsViewModel(
     isSelecting: selection.isPending,
     load,
     selectCard,
+    selectedCard,
     selectedCardId: cardsQuery.data?.selectedCardId,
     summary: selectedCard ? createHomeSummary(selectedCard) : undefined,
     state: resolveViewState({
