@@ -4,9 +4,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "apps/api/**"
-      - ".github/workflows/api-ci.yml"
   push:
     branches:
       - main
@@ -24,7 +21,7 @@ permissions:
 
 jobs:
   validate:
-    name: PHP 8.3 / Laravel API
+    name: API CI
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

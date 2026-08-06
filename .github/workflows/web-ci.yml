@@ -4,10 +4,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "apps/web/**"
-      - "docker/web/**"
-      - ".github/workflows/web-ci.yml"
   push:
     branches:
       - main
@@ -26,7 +22,7 @@ permissions:
 
 jobs:
   validate:
-    name: Node 24 / Next.js Web
+    name: Web CI
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

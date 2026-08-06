@@ -51,6 +51,32 @@ Isso apaga banco e Redis, mas preserva o código em `apps/`. Para recriar um pro
 
 A imagem não recompila extensões que já vêm habilitadas no PHP 8.5, como `curl`, `dom`, `mbstring`, `opcache` e `xml`. Isso evita a falha de compilação do DOM por ausência dos headers do Lexbor.
 
+## Proteção da branch `main`
+
+Toda alteração deve entrar por Pull Request. A configuração inicial da proteção
+da `main` exige os checks `API CI`, `Web CI` e `Mobile CI`, resolução das
+conversas e histórico linear por squash merge. Force push e exclusão da branch
+são proibidos.
+
+Os três workflows executam em todos os Pull Requests para `main`. Essa decisão
+é intencional: workflows filtrados por caminho podem não criar um check
+obrigatório e deixar o Pull Request bloqueado indefinidamente. Em pushes, os
+filtros por aplicação continuam ativos para reduzir consumo de CI.
+
+Nesta primeira fase não há número mínimo de aprovações nem exigência de que a
+branch esteja atualizada com a `main`. Essas restrições devem ser habilitadas
+depois que os checks estiverem estáveis e houver outro colaborador disponível.
+
+Configuração esperada no GitHub:
+
+- Pull Request obrigatório, inicialmente sem aprovação mínima;
+- checks obrigatórios: `API CI`, `Web CI` e `Mobile CI`;
+- resolução obrigatória das conversas;
+- bloqueio de force push e exclusão da `main`;
+- somente squash merge habilitado no repositório;
+- administradores sujeitos à regra, sem bypass permanente;
+- branch atualizada antes do merge desabilitada na primeira fase.
+
 
 ## Correção da versão 3
 
