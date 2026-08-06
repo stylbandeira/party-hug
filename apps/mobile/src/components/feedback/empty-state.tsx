@@ -1,28 +1,42 @@
-import { StyleSheet, type ViewProps } from 'react-native';
+import type { ReactNode } from 'react';
+import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { ThemedText } from '@/components/ui/themed-text';
-import { ThemedView } from '@/components/ui/themed-view';
+import { AppButton } from '@/components/ui/app-button';
+import { AppText } from '@/components/ui/app-text';
 import { theme as tokens } from '@/core/theme/theme';
 
 type EmptyStateProps = ViewProps & {
+  actionLabel?: string;
   description?: string;
+  icon?: ReactNode;
+  onAction?: () => void;
   title: string;
 };
 
-export function EmptyState({ description, style, title, ...props }: EmptyStateProps) {
+export function EmptyState({
+  actionLabel = 'Atualizar',
+  description,
+  icon,
+  onAction,
+  style,
+  title,
+  ...props
+}: EmptyStateProps) {
   return (
-    <ThemedView
+    <View
       accessibilityLabel={title}
       accessibilityRole="summary"
       style={[styles.container, style]}
       {...props}>
-      <ThemedText type="smallBold">{title}</ThemedText>
+      {icon}
+      <AppText variant="captionStrong">{title}</AppText>
       {description && (
-        <ThemedText type="small" themeColor="muted" style={styles.text}>
+        <AppText color="muted" variant="caption" style={styles.text}>
           {description}
-        </ThemedText>
+        </AppText>
       )}
-    </ThemedView>
+      {onAction && <AppButton label={actionLabel} onPress={onAction} variant="secondary" />}
+    </View>
   );
 }
 

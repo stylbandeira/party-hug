@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
-import { FormField } from '@/components/ui/form-field';
+import { AppButton } from '@/components/ui/app-button';
+import { AppCard } from '@/components/ui/app-card';
+import { AppInput } from '@/components/ui/app-input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ThemedText } from '@/components/ui/themed-text';
-import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
 import { AUTH_OPTIONS, useAuthViewModel } from '@/features/auth/view-models/use-auth-view-model';
 
@@ -12,7 +12,7 @@ export function AuthForm() {
   const viewModel = useAuthViewModel();
 
   return (
-    <ThemedView type="surface" style={styles.card}>
+    <AppCard style={styles.card}>
       <SegmentedControl
         options={AUTH_OPTIONS}
         value={viewModel.mode}
@@ -30,7 +30,7 @@ export function AuthForm() {
 
       <View style={styles.fields}>
         {viewModel.isSignup && (
-          <FormField
+          <AppInput
             label="Nome"
             autoCapitalize="words"
             onChangeText={viewModel.setName}
@@ -39,7 +39,7 @@ export function AuthForm() {
           />
         )}
 
-        <FormField
+        <AppInput
           label="E-mail"
           autoCapitalize="none"
           autoComplete="email"
@@ -49,7 +49,7 @@ export function AuthForm() {
           value={viewModel.email}
         />
 
-        <FormField
+        <AppInput
           label="Senha"
           autoCapitalize="none"
           autoComplete={viewModel.isSignup ? 'new-password' : 'current-password'}
@@ -72,12 +72,12 @@ export function AuthForm() {
         </ThemedText>
       )}
 
-      <Button
+      <AppButton
         loading={viewModel.isLoading}
         label={viewModel.isSubmitting ? 'Aguarde…' : viewModel.copy.submitLabel}
         onPress={viewModel.submit}
       />
-    </ThemedView>
+    </AppCard>
   );
 }
 
@@ -87,8 +87,6 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: tokens.sizes.authCardMaxWidth,
     gap: tokens.spacing.md,
-    padding: tokens.spacing.lg,
-    borderRadius: tokens.borderRadius.lg,
   },
   heading: {
     gap: tokens.spacing.xs,
