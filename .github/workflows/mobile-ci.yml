@@ -34,6 +34,7 @@ jobs:
     env:
       CI: "true"
       EXPO_NO_TELEMETRY: "1"
+      EXPO_PUBLIC_DATA_SOURCE: mock
       EXPO_PUBLIC_API_URL: http://localhost:8000/api
 
     steps:

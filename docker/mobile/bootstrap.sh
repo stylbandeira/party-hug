@@ -191,6 +191,7 @@ const styles = StyleSheet.create({
 TSX
 
 cat > .env <<'ENV'
+EXPO_PUBLIC_DATA_SOURCE=mock
 EXPO_PUBLIC_API_URL=http://10.0.2.2:8000/api
 ENV
 
