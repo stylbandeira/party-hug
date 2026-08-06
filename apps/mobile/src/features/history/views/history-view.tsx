@@ -35,7 +35,7 @@ export function HistoryView() {
               <Pressable
                 accessibilityRole="button"
                 key={event.id}
-                onPress={() => router.push(ROUTES.historyDetails({ eventId: event.id }))}
+                onPress={() => router.navigate(ROUTES.historyDetails({ eventId: event.id }))}
                 style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
                 <AppCard padding="md" style={styles.card} variant="outlined">
                   <View style={styles.copy}>

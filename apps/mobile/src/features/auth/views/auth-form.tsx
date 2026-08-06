@@ -6,6 +6,7 @@ import { AppInput } from '@/components/ui/app-input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ThemedText } from '@/components/ui/themed-text';
 import { theme as tokens } from '@/core/theme/theme';
+import { showUnavailableFeature } from '@/core/presentation/show-unavailable-feature';
 import type { AuthSession } from '@/features/auth/models/auth';
 import { AUTH_OPTIONS, useAuthViewModel } from '@/features/auth/view-models/use-auth-view-model';
 
@@ -71,7 +72,11 @@ export function AuthForm({ onAuthenticated }: AuthFormProps) {
       </View>
 
       {!viewModel.isSignup && (
-        <Pressable accessibilityRole="button" style={styles.forgotPassword}>
+        <Pressable
+          accessibilityHint="Informa que a recuperação de senha ainda não está disponível"
+          accessibilityRole="button"
+          onPress={() => showUnavailableFeature('A recuperação de senha')}
+          style={styles.forgotPassword}>
           <ThemedText type="linkPrimary">Esqueci minha senha</ThemedText>
         </Pressable>
       )}

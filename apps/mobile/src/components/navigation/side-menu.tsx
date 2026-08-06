@@ -83,7 +83,7 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
               accessibilityRole="menuitem"
               onPress={() => {
                 onClose();
-                signOut();
+                void signOut();
               }}
               style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
               <AppText color="danger" variant="captionStrong">
