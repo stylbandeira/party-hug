@@ -38,12 +38,17 @@ describe('mock service composition', () => {
     jest.resetModules();
 
     const apiDependencies = require('./dependencies').dependencies;
-    const { ApiAuthService } = require('@/features/auth/services/api-auth-service');
     const { HttpCardService } = require('@/features/home/services/http-card-service');
     const { HttpHistoryService } = require('@/features/history/services/http-history-service');
     const { HttpProfileService } = require('@/features/profile/services/http-profile-service');
 
-    expect(apiDependencies.authService).toBeInstanceOf(ApiAuthService);
+    expect(apiDependencies.authService).toEqual(
+      expect.objectContaining({
+        login: expect.any(Function),
+        logout: expect.any(Function),
+        restoreSession: expect.any(Function),
+      }),
+    );
     expect(apiDependencies.cardService).toBeInstanceOf(HttpCardService);
     expect(apiDependencies.historyService).toBeInstanceOf(HttpHistoryService);
     expect(apiDependencies.profileService).toBeInstanceOf(HttpProfileService);

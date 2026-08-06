@@ -4,6 +4,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useAuthSession } from '@/app-support/auth/auth-session-context';
 import { AppProviders } from '@/app-support/providers/app-providers';
 import { AnimatedSplashOverlay } from '@/components/feedback/animated-icon';
+import { ScreenContainer } from '@/components/layout/screen-container';
+import { LoadingIndicator } from '@/components/ui/loading-indicator';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -17,7 +19,15 @@ export function RootLayout() {
 }
 
 function RootNavigator() {
-  const { session } = useAuthSession();
+  const { isLoading, session } = useAuthSession();
+
+  if (isLoading) {
+    return (
+      <ScreenContainer contentStyle={{ justifyContent: 'center' }}>
+        <LoadingIndicator label="Restaurando sessão…" size="large" />
+      </ScreenContainer>
+    );
+  }
 
   return (
     <Stack screenOptions={{ headerShown: false }}>

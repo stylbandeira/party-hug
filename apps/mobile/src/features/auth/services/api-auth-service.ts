@@ -1,8 +1,8 @@
 import { apiFetch } from '@/core/api/api-client';
 import type { AuthCredentials, AuthSession, Registration } from '@/features/auth/models/auth';
-import type { AuthService } from '@/features/auth/services/auth-service';
+import type { AuthGateway } from '@/features/auth/services/auth-service';
 
-export class ApiAuthService implements AuthService {
+export class ApiAuthService implements AuthGateway {
   login(credentials: AuthCredentials) {
     return this.submit('/login', credentials);
   }

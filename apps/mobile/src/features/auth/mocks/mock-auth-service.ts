@@ -1,5 +1,5 @@
 import type { AuthSession } from '@/features/auth/models/auth';
-import type { AuthService } from '@/features/auth/services/auth-service';
+import type { AuthGateway } from '@/features/auth/services/auth-service';
 
 const session: AuthSession = {
   token: 'test-token',
@@ -8,7 +8,7 @@ const session: AuthSession = {
 
 export const MOCK_AUTH_ERROR_EMAIL = 'erro@partyhug.test';
 
-export const mockAuthService: AuthService = {
+export const mockAuthService: AuthGateway = {
   login: async (credentials) => {
     if (credentials.email === MOCK_AUTH_ERROR_EMAIL) throw new Error('Mock authentication error.');
     return session;
