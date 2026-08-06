@@ -10,7 +10,7 @@ const {
 
 describe('profile presentation', () => {
   it('formats Brazilian personal fields outside the view', () => {
-    expect(formatCpf('12345678901')).toBe('123.456.789-01');
+    expect(formatCpf('12345678901')).toBe('***.***.***-01');
     expect(formatPhone('5581999991234')).toBe('+55 (81) 99999-1234');
     expect(formatBirthDate('1995-04-12')).toBe('12/04/1995');
   });
@@ -29,7 +29,7 @@ describe('profile presentation', () => {
       }),
     ).toEqual({
       avatarUrl: undefined,
-      birthDate: 'Não informado',
+      birthDate: undefined,
       cpf: 'Não informado',
       email: 'pessoa@partyhug.test',
       id: 'user-incomplete',

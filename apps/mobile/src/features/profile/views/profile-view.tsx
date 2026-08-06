@@ -23,7 +23,10 @@ export function ProfileView() {
           onRetry={viewModel.load}
           state={viewModel.state}>
           {viewModel.profile && (
-            <AppCard style={styles.card} variant="outlined">
+            <AppCard
+              accessibilityLabel="Dados pessoais"
+              style={styles.card}
+              variant="outlined">
               <AppAvatar
                 initials={viewModel.profile.initials}
                 name={viewModel.profile.name}
@@ -31,8 +34,10 @@ export function ProfileView() {
                 source={viewModel.profile.avatarUrl}
               />
               <View style={styles.copy}>
-                <AppText variant="captionStrong">{viewModel.profile.name}</AppText>
-                <AppText color="muted" variant="caption">
+                <AppText style={styles.centeredText} variant="captionStrong">
+                  {viewModel.profile.name}
+                </AppText>
+                <AppText color="muted" style={styles.centeredText} variant="caption">
                   {viewModel.profile.email}
                 </AppText>
               </View>
@@ -40,7 +45,12 @@ export function ProfileView() {
               <View style={styles.details}>
                 <ProfileField label="Telefone" value={viewModel.profile.phone} />
                 <ProfileField label="CPF" value={viewModel.profile.cpf} />
-                <ProfileField label="Data de nascimento" value={viewModel.profile.birthDate} />
+                {viewModel.profile.birthDate && (
+                  <ProfileField
+                    label="Data de nascimento"
+                    value={viewModel.profile.birthDate}
+                  />
+                )}
               </View>
             </AppCard>
           )}
@@ -71,10 +81,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.spacing.md,
     paddingTop: tokens.spacing.xl,
   },
+  centeredText: {
+    textAlign: 'center',
+  },
   copy: {
     alignItems: 'center',
     gap: tokens.spacing.xs,
     minWidth: 0,
+    width: '100%',
   },
   details: {
     gap: tokens.spacing.md,
@@ -82,6 +96,8 @@ const styles = StyleSheet.create({
   },
   field: {
     gap: tokens.spacing.xs,
+    minWidth: 0,
+    width: '100%',
   },
   screen: {
     flexGrow: 1,

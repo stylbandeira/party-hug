@@ -4,7 +4,7 @@ const MISSING_VALUE = 'Não informado';
 
 export type ProfilePresentation = {
   avatarUrl?: string;
-  birthDate: string;
+  birthDate?: string;
   cpf: string;
   email: string;
   id: string;
@@ -16,9 +16,9 @@ export type ProfilePresentation = {
 export function formatCpf(value?: string) {
   if (!value) return MISSING_VALUE;
   const digits = value.replace(/\D/g, '');
-  if (digits.length !== 11) return value;
+  if (digits.length !== 11) return MISSING_VALUE;
 
-  return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  return `***.***.***-${digits.slice(-2)}`;
 }
 
 export function formatPhone(value?: string) {
@@ -39,7 +39,7 @@ export function formatPhone(value?: string) {
 }
 
 export function formatBirthDate(value?: string) {
-  if (!value) return MISSING_VALUE;
+  if (!value) return undefined;
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
   if (!match) return value;
 
