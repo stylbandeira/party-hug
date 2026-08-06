@@ -6,17 +6,19 @@ import { AppInput } from '@/components/ui/app-input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ThemedText } from '@/components/ui/themed-text';
 import { theme as tokens } from '@/core/theme/theme';
+import type { AuthSession } from '@/features/auth/models/auth';
 import { AUTH_OPTIONS, useAuthViewModel } from '@/features/auth/view-models/use-auth-view-model';
 
 type AuthFormProps = {
-  onAuthenticated?: () => void;
+  onAuthenticated?: (session: AuthSession) => void;
 };
 
 export function AuthForm({ onAuthenticated }: AuthFormProps) {
   const viewModel = useAuthViewModel();
 
   async function handleSubmit() {
-    if (await viewModel.submit()) onAuthenticated?.();
+    const session = await viewModel.submit();
+    if (session) onAuthenticated?.(session);
   }
 
   return (

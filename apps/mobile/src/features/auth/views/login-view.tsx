@@ -1,10 +1,8 @@
-import { useRouter } from 'expo-router';
-
-import { ROUTES } from '@/app-support/navigation/routes';
+import { useAuthSession } from '@/app-support/auth/auth-session-context';
 import { HomeView } from '@/features/home/views/home-view';
 
 export function LoginView() {
-  const router = useRouter();
+  const { signIn } = useAuthSession();
 
-  return <HomeView onAuthenticated={() => router.replace(ROUTES.home)} />;
+  return <HomeView onAuthenticated={signIn} />;
 }

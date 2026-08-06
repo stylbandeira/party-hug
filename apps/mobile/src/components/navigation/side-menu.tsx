@@ -2,6 +2,7 @@ import { Link, usePathname } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
+import { useAuthSession } from '@/app-support/auth/auth-session-context';
 import { ROUTES } from '@/app-support/navigation/routes';
 import { SafeAreaContainer } from '@/components/layout/safe-area-container';
 import { AppIconButton } from '@/components/ui/app-icon-button';
@@ -19,12 +20,12 @@ const items = [
   { href: ROUTES.home, label: 'Início' },
   { href: ROUTES.profile, label: 'Perfil' },
   { href: ROUTES.history, label: 'Histórico' },
-  { href: ROUTES.login, label: 'Sair' },
 ];
 
 export function SideMenu({ onClose, visible }: SideMenuProps) {
   const colors = useTheme();
   const pathname = usePathname();
+  const { signOut } = useAuthSession();
 
   return (
     <Modal
@@ -72,6 +73,17 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
                 </Link>
               );
             })}
+            <Pressable
+              accessibilityRole="menuitem"
+              onPress={() => {
+                onClose();
+                signOut();
+              }}
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+              <AppText color="danger" variant="captionStrong">
+                Sair
+              </AppText>
+            </Pressable>
           </View>
         </SafeAreaContainer>
       </View>
