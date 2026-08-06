@@ -4,9 +4,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "apps/api/**"
-      - ".github/workflows/api-ci.yml"
   push:
     branches:
       - main
@@ -24,7 +21,7 @@ permissions:
 
 jobs:
   validate:
-    name: PHP 8.3 / Laravel API
+    name: API CI
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -80,7 +77,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.3"
+          php-version: "8.5"
           extensions: ctype, dom, fileinfo, mbstring, pdo_pgsql, redis, tokenizer, xml, xmlwriter
           coverage: none
           tools: composer:v2
@@ -89,9 +86,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/composer/files
-          key: ${{ runner.os }}-php-8.3-composer-${{ hashFiles('apps/api/composer.lock') }}
+          key: ${{ runner.os }}-php-8.5-composer-${{ hashFiles('apps/api/composer.lock') }}
           restore-keys: |
-            ${{ runner.os }}-php-8.3-composer-
+            ${{ runner.os }}-php-8.5-composer-
 
       - name: Validate Composer manifests
         run: composer validate --strict --no-check-publish

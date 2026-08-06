@@ -4,10 +4,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "apps/mobile/**"
-      - "docker/mobile/**"
-      - ".github/workflows/mobile-ci.yml"
   push:
     branches:
       - main
@@ -26,7 +22,7 @@ permissions:
 
 jobs:
   validate:
-    name: Node 24 / Expo SDK 57
+    name: Mobile CI
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -68,4 +64,3 @@ jobs:
 
       - name: Run Expo Doctor
         run: npx expo-doctor
-
