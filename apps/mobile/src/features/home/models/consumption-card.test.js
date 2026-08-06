@@ -7,6 +7,7 @@ const { formatBRL } = require('@/core/formatting/currency');
 const baseCard = {
   id: 'card-1',
   customerName: 'Pessoa',
+  eventId: 'event-1',
   venueName: 'Local',
   creditLimit: 100,
   qrCodeValue: 'card-1',

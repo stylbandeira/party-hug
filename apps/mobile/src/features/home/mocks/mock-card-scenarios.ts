@@ -21,6 +21,7 @@ export const mockCardScenarios: Record<MockCardScenario, readonly ConsumptionCar
     card({
       id: 'one-active-card',
       customerName: 'Ana Silva',
+      eventId: 'event-one-active',
       venueName: 'Party Hug Arena',
       eventName: 'Festival Party Hug',
       creditLimit: 200,
@@ -33,6 +34,7 @@ export const mockCardScenarios: Record<MockCardScenario, readonly ConsumptionCar
     card({
       id: 'multiple-active-below-card',
       customerName: 'Ana Silva',
+      eventId: 'event-party-hug-festival',
       venueName: 'Party Hug Arena',
       eventName: 'Festival Party Hug',
       creditLimit: 200,
@@ -43,6 +45,7 @@ export const mockCardScenarios: Record<MockCardScenario, readonly ConsumptionCar
     card({
       id: 'multiple-active-equal-card',
       customerName: 'Ana Silva',
+      eventId: 'event-espaco-eventos',
       venueName: 'Espaço Eventos',
       creditLimit: 100,
       consumedAmount: 100,
@@ -52,6 +55,7 @@ export const mockCardScenarios: Record<MockCardScenario, readonly ConsumptionCar
     card({
       id: 'multiple-active-above-card',
       customerName: 'Ana Silva',
+      eventId: 'event-clube-party-hug',
       venueName: 'Clube Party Hug',
       creditLimit: 50,
       consumedAmount: 72,
@@ -63,6 +67,7 @@ export const mockCardScenarios: Record<MockCardScenario, readonly ConsumptionCar
     card({
       id: 'below-credit-card',
       customerName: 'Bruno Costa',
+      eventId: 'event-arena-recife',
       venueName: 'Arena Recife',
       creditLimit: 150,
       consumedAmount: 75,
@@ -74,6 +79,7 @@ export const mockCardScenarios: Record<MockCardScenario, readonly ConsumptionCar
     card({
       id: 'equal-credit-card',
       customerName: 'Carla Lima',
+      eventId: 'event-marco-zero',
       venueName: 'Marco Zero',
       creditLimit: 120,
       consumedAmount: 120,
@@ -85,6 +91,7 @@ export const mockCardScenarios: Record<MockCardScenario, readonly ConsumptionCar
     card({
       id: 'above-credit-card',
       customerName: 'Diego Souza',
+      eventId: 'event-classic-hall',
       venueName: 'Classic Hall',
       creditLimit: 100,
       consumedAmount: 135.5,
@@ -96,6 +103,7 @@ export const mockCardScenarios: Record<MockCardScenario, readonly ConsumptionCar
     card({
       id: 'no-active-closed-card',
       customerName: 'Elisa Rocha',
+      eventId: 'event-encerrado',
       venueName: 'Centro de Eventos',
       eventName: 'Evento encerrado',
       creditLimit: 100,

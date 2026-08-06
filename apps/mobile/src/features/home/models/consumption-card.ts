@@ -1,6 +1,7 @@
 export type ConsumptionCard = {
   id: string;
   customerName: string;
+  eventId: string;
   venueName: string;
   eventName?: string;
   creditLimit: number;

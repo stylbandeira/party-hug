@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { AppCard } from '@/components/ui/app-card';
+import { AppButton } from '@/components/ui/app-button';
 import { AppText } from '@/components/ui/app-text';
 import { Badge } from '@/components/ui/badge';
 import { ThemedView } from '@/components/ui/themed-view';
@@ -10,11 +11,13 @@ import type { HomeSummary } from '@/features/home/models/home-summary';
 
 type HomeFinancialSummaryProps = {
   hasAmountToPay: boolean;
+  onPressDetails(): void;
   summary: HomeSummary;
 };
 
 export function HomeFinancialSummary({
   hasAmountToPay,
+  onPressDetails,
   summary,
 }: HomeFinancialSummaryProps) {
   return (
@@ -38,11 +41,21 @@ export function HomeFinancialSummary({
         </AppText>
         {hasAmountToPay && <Badge label="Excedente" variant="danger" />}
       </ThemedView>
+      <AppButton
+        accessibilityHint="Abre os detalhes do evento relacionado ao cartão"
+        label="Ver detalhes do evento"
+        onPress={onPressDetails}
+        style={styles.detailsButton}
+        variant="secondary"
+      />
     </AppCard>
   );
 }
 
 const styles = StyleSheet.create({
+  detailsButton: {
+    width: '100%',
+  },
   item: {
     flexBasis: '28%',
     flexGrow: 1,

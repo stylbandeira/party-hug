@@ -2,6 +2,7 @@ const { afterEach, describe, expect, it, jest } = require('@jest/globals');
 
 const { mockCardScenarios } = require('./mock-card-scenarios');
 const { createMockCardService } = require('./mock-card-service');
+const { mockHistoryService } = require('@/features/history/mocks/mock-history-service');
 
 afterEach(() => {
   jest.useRealTimers();
@@ -31,6 +32,13 @@ describe('mock card scenarios', () => {
       cards.map((card) => card.id),
     );
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('links every mocked card to an existing mocked history event', async () => {
+    const eventIds = new Set((await mockHistoryService.getEvents()).map((event) => event.id));
+    const cards = Object.values(mockCardScenarios).flat();
+
+    expect(cards.every((card) => eventIds.has(card.eventId))).toBe(true);
   });
 
   it('simulates the configured network delay', async () => {

@@ -1,5 +1,7 @@
+import { useRouter } from 'expo-router';
 import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
+import { ROUTES } from '@/app-support/navigation/routes';
 import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { WebBadge } from '@/components/feedback/web-badge';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
@@ -12,6 +14,7 @@ import { HomeFinancialSummary } from '@/features/home/components/home-financial-
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
 
 export function ExploreView() {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const viewModel = useCardsViewModel();
   const compact = width <= tokens.breakpoints.compact;
@@ -47,6 +50,13 @@ export function ExploreView() {
             {viewModel.summary && (
               <HomeFinancialSummary
                 hasAmountToPay={viewModel.hasAmountToPay}
+                onPressDetails={() => {
+                  if (viewModel.selectedCard) {
+                    router.navigate(
+                      ROUTES.historyDetails({ eventId: viewModel.selectedCard.eventId }),
+                    );
+                  }
+                }}
                 summary={viewModel.summary}
               />
             )}
