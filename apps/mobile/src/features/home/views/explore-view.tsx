@@ -4,13 +4,11 @@ import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { WebBadge } from '@/components/feedback/web-badge';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
-import { AppCard } from '@/components/ui/app-card';
-import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
-import { formatBRL } from '@/core/formatting/currency';
 import { CardSelector } from '@/features/home/components/card-selector';
 import { ConsumptionCardView } from '@/features/home/components/consumption-card-view';
+import { HomeFinancialSummary } from '@/features/home/components/home-financial-summary';
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
 
 export function ExploreView() {
@@ -47,26 +45,10 @@ export function ExploreView() {
             )}
 
             {viewModel.summary && (
-              <AppCard padding="md" style={styles.summary} variant="outlined">
-                <ThemedView type="surface" style={styles.summaryItem}>
-                  <ThemedText type="small" themeColor="muted">Crédito disponível</ThemedText>
-                  <ThemedText type="smallBold">
-                    {formatBRL(viewModel.summary.availableCredit)}
-                  </ThemedText>
-                </ThemedView>
-                <ThemedView type="surface" style={styles.summaryItem}>
-                  <ThemedText type="small" themeColor="muted">Consumido</ThemedText>
-                  <ThemedText type="smallBold">
-                    {formatBRL(viewModel.summary.consumedAmount)}
-                  </ThemedText>
-                </ThemedView>
-                <ThemedView type="surface" style={styles.summaryItem}>
-                  <ThemedText type="small" themeColor="muted">A pagar</ThemedText>
-                  <ThemedText type="smallBold">
-                    {formatBRL(viewModel.summary.amountToPay)}
-                  </ThemedText>
-                </ThemedView>
-              </AppCard>
+              <HomeFinancialSummary
+                hasAmountToPay={viewModel.hasAmountToPay}
+                summary={viewModel.summary}
+              />
             )}
           </ThemedView>
         </ViewStateContent>
@@ -91,17 +73,5 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.lg,
     paddingHorizontal: tokens.spacing.md,
     paddingTop: tokens.spacing.xl,
-  },
-  summary: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: tokens.spacing.md,
-    width: '100%',
-  },
-  summaryItem: {
-    flexBasis: '28%',
-    flexGrow: 1,
-    gap: tokens.spacing.xs,
-    minWidth: 0,
   },
 });
