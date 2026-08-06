@@ -2,6 +2,12 @@
 
 Este pacote cria automaticamente os três projetos em `apps/api`, `apps/web` e `apps/mobile`.
 
+## Documentação dos projetos
+
+- [API — Laravel](apps/api/README.md)
+- [Web — Next.js](apps/web/README.md)
+- [Mobile — Expo](apps/mobile/README.md)
+
 ## Único comando necessário
 
 ```bash

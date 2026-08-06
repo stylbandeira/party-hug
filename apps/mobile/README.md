@@ -1,4 +1,85 @@
-# Welcome to your Expo app 👋
+# Party Hug Mobile
+
+## Executar em um telefone Android via ADB
+
+Este fluxo usa um cabo USB e o `adb reverse` para que o telefone acesse o
+Metro e a API que estão rodando no computador. Não é necessário expor portas
+na rede Wi-Fi.
+
+### 1. Preparar o telefone e o computador
+
+1. Instale o [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools), que fornece o comando `adb`.
+2. Instale no telefone uma versão do Expo Go compatível com o Expo SDK 57.
+3. Ative **Opções do desenvolvedor** e **Depuração USB** no Android.
+4. Conecte o telefone por USB e aceite a autorização exibida nele.
+5. Confirme que o aparelho foi reconhecido:
+
+   ```bash
+   adb devices
+   ```
+
+   O aparelho deve aparecer com o estado `device`, e não `unauthorized`.
+
+Se você possui o APK compatível do Expo Go no computador, pode instalá-lo com:
+
+```bash
+adb install -r /caminho/para/Expo-Go.apk
+```
+
+### 2. Configurar os endereços para o ADB
+
+No arquivo `.env` da raiz do monorepo, use:
+
+```dotenv
+HOST_LAN_IP=127.0.0.1
+EXPO_PUBLIC_API_URL=http://127.0.0.1:8000/api
+```
+
+Esses valores são locais e o arquivo `.env` não deve ser versionado.
+
+### 3. Redirecionar as portas para o telefone
+
+Execute no computador:
+
+```bash
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:8000 tcp:8000
+```
+
+A porta `8081` é usada pelo Metro/Expo e a `8000` pela API Laravel.
+
+### 4. Iniciar o projeto
+
+Na raiz do monorepo:
+
+```bash
+docker compose up -d --build
+docker compose logs -f mobile
+```
+
+Abra o Expo Go no telefone e acesse `exp://127.0.0.1:8081`. Também é possível
+solicitar a abertura pelo ADB:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "exp://127.0.0.1:8081"
+```
+
+Se a aplicação já estava aberta com outra configuração, reinicie o serviço e
+abra o endereço novamente:
+
+```bash
+docker compose restart mobile
+```
+
+### 5. Encerrar e remover os redirecionamentos
+
+```bash
+adb reverse --remove tcp:8081
+adb reverse --remove tcp:8000
+docker compose down
+```
+
+## Sobre o projeto
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
