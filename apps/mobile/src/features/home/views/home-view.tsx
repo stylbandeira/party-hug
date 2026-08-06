@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { WebBadge } from '@/components/feedback/web-badge';
 import { ThemedView } from '@/components/ui/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/core/theme/theme';
+import { theme as tokens } from '@/core/theme/theme';
 import { AuthForm } from '@/features/auth/views/auth-form';
 
 export function HomeView() {
@@ -38,20 +38,23 @@ export function HomeView() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', flexDirection: 'row' },
-  safeArea: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
+  safeArea: { flex: 1, width: '100%', maxWidth: tokens.sizes.contentMaxWidth },
   content: {
     flexGrow: 1,
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: tokens.spacing.lg,
     alignItems: 'center',
-    gap: 12,
-    paddingBottom: BottomTabInset + Spacing.three,
+    gap: tokens.spacing.md,
+    paddingBottom: tokens.sizes.bottomTabInset + tokens.spacing.md,
   },
   heroSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: Spacing.three,
-    gap: Spacing.one,
+    paddingTop: tokens.spacing.md,
+    gap: tokens.spacing.xs,
   },
-  iconLogo: { width: 88, height: 88 },
-  wordmarkLogo: { width: 192, height: 56 },
+  iconLogo: { width: tokens.sizes.logo.partyIcon, height: tokens.sizes.logo.partyIcon },
+  wordmarkLogo: {
+    width: tokens.sizes.logo.partyWordmarkWidth,
+    height: tokens.sizes.logo.partyWordmarkHeight,
+  },
 });

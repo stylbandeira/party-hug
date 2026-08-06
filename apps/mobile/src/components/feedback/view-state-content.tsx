@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
 import type { ViewState } from '@/core/presentation/view-state';
-import { Spacing } from '@/core/theme/theme';
+import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
 
 type ViewStateContentProps = PropsWithChildren<{
@@ -31,7 +31,7 @@ export function ViewStateContent({
     return (
       <ThemedView accessibilityLabel="Carregando" accessibilityRole="progressbar" style={styles.state}>
         <ActivityIndicator color={theme.primary} size="large" />
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor="muted">
           Carregando…
         </ThemedText>
       </ThemedView>
@@ -41,10 +41,10 @@ export function ViewStateContent({
   if (state === 'error') {
     return (
       <ThemedView accessibilityRole="alert" style={styles.state}>
-        <ThemedText type="smallBold" style={styles.errorTitle}>
+        <ThemedText type="smallBold" themeColor="danger">
           Algo deu errado
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary" style={styles.centerText}>
+        <ThemedText type="small" themeColor="muted" style={styles.centerText}>
           {error ?? 'Não foi possível carregar o conteúdo.'}
         </ThemedText>
         {onRetry && <Button label="Tentar novamente" onPress={onRetry} style={styles.retry} />}
@@ -63,18 +63,15 @@ const styles = StyleSheet.create({
   centerText: {
     textAlign: 'center',
   },
-  errorTitle: {
-    color: '#DC2626',
-  },
   retry: {
     alignSelf: 'stretch',
-    marginTop: Spacing.two,
+    marginTop: tokens.spacing.sm,
   },
   state: {
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: tokens.spacing.sm,
     justifyContent: 'center',
-    minHeight: 240,
-    padding: Spacing.four,
+    minHeight: tokens.sizes.loadingStateMinHeight,
+    padding: tokens.spacing.lg,
   },
 });

@@ -5,14 +5,14 @@ import { FormField } from '@/components/ui/form-field';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ThemedText } from '@/components/ui/themed-text';
 import { ThemedView } from '@/components/ui/themed-view';
-import { Radius, Spacing } from '@/core/theme/theme';
+import { theme as tokens } from '@/core/theme/theme';
 import { AUTH_OPTIONS, useAuthViewModel } from '@/features/auth/view-models/use-auth-view-model';
 
 export function AuthForm() {
   const viewModel = useAuthViewModel();
 
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
+    <ThemedView type="surface" style={styles.card}>
       <SegmentedControl
         options={AUTH_OPTIONS}
         value={viewModel.mode}
@@ -23,7 +23,7 @@ export function AuthForm() {
         <ThemedText type="subtitle">
           {viewModel.copy.title}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor="muted">
           {viewModel.copy.description}
         </ThemedText>
       </View>
@@ -67,7 +67,7 @@ export function AuthForm() {
       )}
 
       {viewModel.error && (
-        <ThemedText accessibilityRole="alert" type="small" style={styles.error}>
+        <ThemedText accessibilityRole="alert" type="small" themeColor="danger">
           {viewModel.error}
         </ThemedText>
       )}
@@ -85,21 +85,18 @@ const styles = StyleSheet.create({
   card: {
     alignSelf: 'stretch',
     width: '100%',
-    maxWidth: 480,
-    gap: Spacing.three,
-    padding: Spacing.four,
-    borderRadius: Radius.large,
+    maxWidth: tokens.sizes.authCardMaxWidth,
+    gap: tokens.spacing.md,
+    padding: tokens.spacing.lg,
+    borderRadius: tokens.borderRadius.lg,
   },
   heading: {
-    gap: Spacing.one,
+    gap: tokens.spacing.xs,
   },
   fields: {
-    gap: Spacing.three,
+    gap: tokens.spacing.md,
   },
   forgotPassword: {
     alignSelf: 'flex-end',
-  },
-  error: {
-    color: '#DC2626',
   },
 });

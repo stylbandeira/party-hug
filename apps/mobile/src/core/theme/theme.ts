@@ -1,45 +1,12 @@
-/** Design tokens shared by every feature. */
+/** Design tokens shared by every feature and platform. */
 
-import '@/global.css';
+import { Platform, type ViewStyle } from 'react-native';
 
-import { Platform } from 'react-native';
-
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-    primary: '#7C3AED',
-    onPrimary: '#FFFFFF',
-    inputBackground: '#F8F8FA',
-    inputBorder: '#D8D9DF',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-    primary: '#9B6AF3',
-    onPrimary: '#FFFFFF',
-    inputBackground: '#18191B',
-    inputBorder: '#3B3D42',
-  },
-} as const;
-
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
+const fontFamilies = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -56,23 +23,145 @@ export const Fonts = Platform.select({
   },
 });
 
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+const typography = {
+  body: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 16,
+    fontWeight: '500',
+    lineHeight: 24,
+  },
+  caption: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 20,
+  },
+  captionStrong: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '700',
+    lineHeight: 20,
+  },
+  code: {
+    fontFamily: fontFamilies.mono,
+    fontSize: 12,
+    fontWeight: Platform.select({ android: '700' as const, default: '500' as const }),
+    lineHeight: 18,
+  },
+  link: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 30,
+  },
+  subtitle: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 32,
+    fontWeight: '600',
+    lineHeight: 44,
+  },
+  title: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 48,
+    fontWeight: '600',
+    lineHeight: 52,
+  },
 } as const;
 
-export const Radius = {
-  small: 8,
-  medium: 12,
-  large: 24,
+const spacing = {
+  xxs: 2,
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+  xxl: 64,
 } as const;
 
-export const ControlHeight = 50;
+const borderRadius = {
+  sm: 8,
+  md: 12,
+  lg: 24,
+  xl: 40,
+  pill: 999,
+} as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+const shadows = {
+  none: {} satisfies ViewStyle,
+  card: {
+    elevation: 3,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+  } satisfies ViewStyle,
+} as const;
+
+const sizes = {
+  authCardMaxWidth: 480,
+  bottomTabInset: Platform.select({ ios: 50, android: 80 }) ?? 0,
+  controlHeight: 50,
+  contentMaxWidth: 800,
+  iconButton: 24,
+  iconSmall: 14,
+  loadingStateMinHeight: 240,
+  logo: {
+    badgeWidth: 123,
+    glow: 201,
+    icon: 128,
+    iconGlyphHeight: 71,
+    iconGlyphWidth: 76,
+    partyIcon: 88,
+    partyWordmarkHeight: 56,
+    partyWordmarkWidth: 192,
+    splashOffsetTop: 202,
+  },
+} as const;
+
+export const theme = {
+  borderRadius,
+  colors: {
+    light: {
+      background: '#FFFFFF',
+      danger: '#DC2626',
+      inputBackground: '#F8F8FA',
+      inputBorder: '#D8D9DF',
+      link: '#3C87F7',
+      muted: '#60646C',
+      onPrimary: '#FFFFFF',
+      primary: '#7C3AED',
+      success: '#16803A',
+      surface: '#F0F0F3',
+      surfaceSelected: '#E0E1E6',
+      text: '#000000',
+    },
+    dark: {
+      background: '#000000',
+      danger: '#F87171',
+      inputBackground: '#18191B',
+      inputBorder: '#3B3D42',
+      link: '#78A9FF',
+      muted: '#B0B4BA',
+      onPrimary: '#FFFFFF',
+      primary: '#9B6AF3',
+      success: '#4ADE80',
+      surface: '#212225',
+      surfaceSelected: '#2E3135',
+      text: '#FFFFFF',
+    },
+    static: {
+      brandGradient: 'linear-gradient(180deg, #3C9FFE, #0274DF)',
+      splashBackground: '#208AEF',
+    },
+  },
+  opacity: {
+    disabled: 0.5,
+    pressed: 0.8,
+  },
+  shadows,
+  sizes,
+  spacing,
+  typography,
+} as const;
+
+export type ThemeColor = keyof (typeof theme.colors)['light'] & keyof (typeof theme.colors)['dark'];
