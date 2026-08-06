@@ -135,6 +135,11 @@ const sizes = {
 
 export const theme = {
   borderRadius,
+  breakpoints: {
+    compact: 360,
+    mobileMax: 430,
+    mobileMin: 320,
+  },
   colors: {
     light: {
       background: '#FFFFFF',

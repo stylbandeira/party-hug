@@ -1,4 +1,4 @@
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useState } from 'react';
 
 import { ViewStateContent } from '@/components/feedback/view-state-content';
@@ -22,7 +22,9 @@ function formatBalance(balanceInCents: number) {
 
 export function ExploreView() {
   const [isMenuVisible, setIsMenuVisible] = useState(false);
+  const { width } = useWindowDimensions();
   const viewModel = useCardsViewModel();
+  const compact = width <= tokens.breakpoints.compact;
 
   return (
     <ScrollableScreen contentContainerStyle={styles.container} padded={false}>
@@ -53,12 +55,12 @@ export function ExploreView() {
                 disabled={viewModel.isSelecting}
                 key={card.id}
                 onPress={() => viewModel.selectCard(card.id)}
-                style={({ pressed }) => pressed && styles.pressed}>
+                style={({ pressed }) => [styles.cardPressable, pressed && styles.pressed]}>
                 <AppCard
-                  padding="lg"
+                  padding={compact ? 'md' : 'lg'}
                   variant={card.selected ? 'outlined' : 'filled'}
                   style={styles.card}>
-                  <ThemedView type="surface">
+                  <ThemedView type="surface" style={styles.cardCopy}>
                     <ThemedText type="smallBold">{card.title}</ThemedText>
                     <ThemedText type="small" themeColor="muted">
                       Final {card.lastFourDigits}
@@ -89,11 +91,20 @@ const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: tokens.spacing.sm,
     justifyContent: 'space-between',
+    width: '100%',
+  },
+  cardCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  cardPressable: {
+    width: '100%',
   },
   cards: {
     gap: tokens.spacing.md,
-    paddingHorizontal: tokens.spacing.lg,
+    width: '100%',
   },
   container: {
     flexGrow: 1,
@@ -102,7 +113,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     gap: tokens.spacing.lg,
-    paddingHorizontal: tokens.spacing.lg,
+    paddingHorizontal: tokens.spacing.md,
     paddingTop: tokens.spacing.xl,
   },
   pressed: {

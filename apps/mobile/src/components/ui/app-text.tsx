@@ -23,6 +23,7 @@ export function AppText({ color, style, variant = 'body', ...props }: AppTextPro
   return (
     <Text
       style={[
+        styles.base,
         styles[variant],
         { color: colors[color ?? (variant === 'link' ? 'link' : 'text')] },
         style,
@@ -33,6 +34,9 @@ export function AppText({ color, style, variant = 'body', ...props }: AppTextPro
 }
 
 const styles = StyleSheet.create({
+  base: {
+    flexShrink: 1,
+  },
   body: tokens.typography.body,
   caption: tokens.typography.caption,
   captionStrong: tokens.typography.captionStrong,

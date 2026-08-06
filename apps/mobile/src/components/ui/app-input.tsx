@@ -52,10 +52,13 @@ export function AppInput({ error, icon, label, style, trailingIcon, ...inputProp
 const styles = StyleSheet.create({
   field: {
     gap: tokens.spacing.sm,
+    minWidth: 0,
+    width: '100%',
   },
   input: {
     ...tokens.typography.body,
     flex: 1,
+    minWidth: 0,
     minHeight: tokens.sizes.controlHeight,
     paddingVertical: tokens.spacing.sm,
   },
@@ -65,6 +68,7 @@ const styles = StyleSheet.create({
     borderWidth: tokens.sizes.borderWidth,
     flexDirection: 'row',
     gap: tokens.spacing.sm,
+    minWidth: 0,
     paddingHorizontal: tokens.spacing.md,
   },
 });

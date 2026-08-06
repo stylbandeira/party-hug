@@ -50,6 +50,7 @@ export function AppHeader({ action, onMenuPress, style, subtitle, title, ...prop
 const styles = StyleSheet.create({
   copy: {
     flex: 1,
+    minWidth: 0,
   },
   header: {
     alignItems: 'center',
