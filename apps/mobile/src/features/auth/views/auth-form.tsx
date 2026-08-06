@@ -8,8 +8,16 @@ import { ThemedText } from '@/components/ui/themed-text';
 import { theme as tokens } from '@/core/theme/theme';
 import { AUTH_OPTIONS, useAuthViewModel } from '@/features/auth/view-models/use-auth-view-model';
 
-export function AuthForm() {
+type AuthFormProps = {
+  onAuthenticated?: () => void;
+};
+
+export function AuthForm({ onAuthenticated }: AuthFormProps) {
   const viewModel = useAuthViewModel();
+
+  async function handleSubmit() {
+    if (await viewModel.submit()) onAuthenticated?.();
+  }
 
   return (
     <AppCard style={styles.card}>
@@ -75,7 +83,7 @@ export function AuthForm() {
       <AppButton
         loading={viewModel.isLoading}
         label={viewModel.isSubmitting ? 'Aguarde…' : viewModel.copy.submitLabel}
-        onPress={viewModel.submit}
+        onPress={handleSubmit}
       />
     </AppCard>
   );

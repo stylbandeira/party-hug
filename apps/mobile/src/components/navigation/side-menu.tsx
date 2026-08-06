@@ -2,6 +2,7 @@ import { Link, usePathname } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
+import { ROUTES } from '@/app-support/navigation/routes';
 import { SafeAreaContainer } from '@/components/layout/safe-area-container';
 import { AppIconButton } from '@/components/ui/app-icon-button';
 import { AppText } from '@/components/ui/app-text';
@@ -15,8 +16,10 @@ type SideMenuProps = {
 };
 
 const items = [
-  { href: '/explore' as const, label: 'Cartões' },
-  { href: '/' as const, label: 'Sair' },
+  { href: ROUTES.home, label: 'Início' },
+  { href: ROUTES.profile, label: 'Perfil' },
+  { href: ROUTES.history, label: 'Histórico' },
+  { href: ROUTES.login, label: 'Sair' },
 ];
 
 export function SideMenu({ onClose, visible }: SideMenuProps) {

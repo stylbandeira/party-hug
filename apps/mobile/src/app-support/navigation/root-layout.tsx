@@ -1,6 +1,6 @@
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 
-import AppTabs from '@/app-support/navigation/app-tabs';
 import { AppProviders } from '@/app-support/providers/app-providers';
 import { AnimatedSplashOverlay } from '@/components/feedback/animated-icon';
 
@@ -10,7 +10,10 @@ export function RootLayout() {
   return (
     <AppProviders>
       <AnimatedSplashOverlay />
-      <AppTabs />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(app)" />
+      </Stack>
     </AppProviders>
   );
 }

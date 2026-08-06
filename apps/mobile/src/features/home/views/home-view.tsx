@@ -7,7 +7,11 @@ import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
 import { AuthForm } from '@/features/auth/views/auth-form';
 
-export function HomeView() {
+type HomeViewProps = {
+  onAuthenticated?: () => void;
+};
+
+export function HomeView({ onAuthenticated }: HomeViewProps) {
   return (
     <ScrollableScreen contentContainerStyle={styles.content} padded={false}>
       <ThemedView style={styles.heroSection}>
@@ -23,7 +27,7 @@ export function HomeView() {
           contentPosition="center"
         />
       </ThemedView>
-      <AuthForm />
+      <AuthForm onAuthenticated={onAuthenticated} />
       {Platform.OS === 'web' && <WebBadge />}
     </ScrollableScreen>
   );
