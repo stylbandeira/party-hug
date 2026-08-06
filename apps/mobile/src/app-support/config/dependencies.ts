@@ -1,6 +1,8 @@
 import { env } from '@/app-support/config/env';
+import { secureKeyValueStorage } from '@/core/storage/secure-key-value-storage';
 import type { AuthService } from '@/features/auth/services/auth-service';
 import { ApiAuthService } from '@/features/auth/services/api-auth-service';
+import { createPersistentAuthService } from '@/features/auth/services/persistent-auth-service';
 import { mockAuthService } from '@/features/auth/mocks/mock-auth-service';
 import { mockHistoryService } from '@/features/history/mocks/mock-history-service';
 import type { HistoryService } from '@/features/history/services/history-service';
@@ -20,14 +22,14 @@ type Dependencies = {
 };
 
 const mockDependencies: Dependencies = {
-  authService: mockAuthService,
+  authService: createPersistentAuthService(mockAuthService, secureKeyValueStorage),
   cardService: mockCardService,
   historyService: mockHistoryService,
   profileService: mockProfileService,
 };
 
 const apiDependencies: Dependencies = {
-  authService: new ApiAuthService(),
+  authService: createPersistentAuthService(new ApiAuthService(), secureKeyValueStorage),
   cardService: new HttpCardService(),
   historyService: new HttpHistoryService(),
   profileService: new HttpProfileService(),
