@@ -63,7 +63,7 @@ export function ProfileView() {
                 onPress={() => {
                   if (!PROFILE_EDITING_ENABLED) {
                     showUnavailableFeature(
-                      'A edição de perfil',
+                      'A edição de perfil.',
                       'Edição de perfil disponível em breve.',
                     );
                   }
