@@ -33,24 +33,31 @@ export function HistoryView() {
           error={viewModel.error}
           onRetry={viewModel.load}
           state={viewModel.state}>
-          {viewModel.events.length > 0 ? (
+          {!viewModel.hasNoSearchResults ? (
             <View style={styles.list}>
-              {viewModel.events.map((event) => (
-              <Pressable
-                accessibilityRole="button"
-                key={event.id}
-                onPress={() => router.navigate(ROUTES.historyDetails({ eventId: event.id }))}
-                style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
-                <AppCard padding="md" style={styles.card} variant="outlined">
-                  <View style={styles.copy}>
-                    <AppText variant="captionStrong">{event.eventName}</AppText>
-                    <AppText color="muted" variant="caption">
-                      {event.venueName} · {new Date(event.date).toLocaleDateString('pt-BR')}
-                    </AppText>
-                  </View>
-                  <AppText variant="captionStrong">{formatBRL(event.consumedAmount)}</AppText>
-                </AppCard>
-              </Pressable>
+              {viewModel.eventGroups.map((group) => (
+                <View key={group.date} style={styles.group}>
+                  <AppText color="muted" variant="captionStrong">
+                    {group.label}
+                  </AppText>
+                  {group.events.map((event) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={event.id}
+                      onPress={() => router.navigate(ROUTES.historyDetails({ eventId: event.id }))}
+                      style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+                      <AppCard padding="md" style={styles.card} variant="outlined">
+                        <View style={styles.copy}>
+                          <AppText variant="captionStrong">{event.eventName}</AppText>
+                          <AppText color="muted" variant="caption">
+                            {event.venueName}
+                          </AppText>
+                        </View>
+                        <AppText variant="captionStrong">{formatBRL(event.consumedAmount)}</AppText>
+                      </AppCard>
+                    </Pressable>
+                  ))}
+                </View>
               ))}
             </View>
           ) : (
@@ -83,6 +90,10 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   item: {
+    width: '100%',
+  },
+  group: {
+    gap: tokens.spacing.sm,
     width: '100%',
   },
   list: {

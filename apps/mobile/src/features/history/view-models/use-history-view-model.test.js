@@ -1,7 +1,11 @@
 const { describe, expect, it } = require('@jest/globals');
 
 const { mockHistoryService } = require('@/features/history/mocks/mock-history-service');
-const { filterConsumptionEvents } = require('./use-history-view-model');
+const {
+  filterConsumptionEvents,
+  groupConsumptionEventsByDate,
+  sortConsumptionEvents,
+} = require('./use-history-view-model');
 
 describe('filterConsumptionEvents', () => {
   it('searches by event, venue and item names ignoring case and accents', async () => {
@@ -16,6 +20,27 @@ describe('filterConsumptionEvents', () => {
     expect(filterConsumptionEvents(events, 'acai com granola').map((event) => event.id)).toEqual([
       'event-beach-run',
     ]);
+  });
+
+  it('ignores extra spaces and restores every event when the search is cleared', async () => {
+    const events = await mockHistoryService.getEvents();
+
+    expect(filterConsumptionEvents(events, '  acai    com   granola  ').map((event) => event.id)).toEqual([
+      'event-beach-run',
+    ]);
+    expect(filterConsumptionEvents(events, '')).toEqual(events);
+    expect(filterConsumptionEvents(events, '    ')).toEqual(events);
+  });
+
+  it('orders the newest events first and groups events from the same date', async () => {
+    const events = await mockHistoryService.getEvents();
+    const sameDateEvent = { ...events[0], id: 'same-date-event' };
+    const sortedEvents = sortConsumptionEvents([...events, sameDateEvent]);
+    const groups = groupConsumptionEventsByDate([...events, sameDateEvent]);
+
+    expect(sortedEvents[0].date).toBe('2026-08-07T20:00:00.000Z');
+    expect(groups[0].date).toBe('2026-08-07');
+    expect(groups.find((group) => group.date === '2026-08-01').events).toHaveLength(2);
   });
 
   it('provides enough varied events for search and scrolling', async () => {
