@@ -2,7 +2,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import type { HistoryDetailsParams } from '@/app-support/navigation/routes';
-import { EmptyState } from '@/components/feedback/empty-state';
 import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
@@ -10,51 +9,75 @@ import { AppCard } from '@/components/ui/app-card';
 import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
 import { theme as tokens } from '@/core/theme/theme';
-import { formatBRLFromCents } from '@/core/formatting/currency';
-import { useHistoryViewModel } from '@/features/history/view-models/use-history-view-model';
+import { formatBRL } from '@/core/formatting/currency';
+import { ConsumptionEventStatusBadge } from '@/features/history/components/consumption-event-status-badge';
+import { useHistoryDetailsViewModel } from '@/features/history/view-models/use-history-details-view-model';
 
 export function HistoryDetailsView() {
   const { eventId } = useLocalSearchParams<HistoryDetailsParams>();
-  const viewModel = useHistoryViewModel();
-  const event = viewModel.events.find((item) => item.id === eventId);
+  const viewModel = useHistoryDetailsViewModel(eventId);
+  const { event, paymentSummary } = viewModel;
 
   return (
     <AuthenticatedScreen contentContainerStyle={styles.screen} subtitle="Detalhes da movimentação">
       <View style={styles.content}>
         <SectionHeader description="Informações completas do consumo." title="Detalhes" />
         <ViewStateContent
-          emptyTitle="Movimentação não encontrada"
+          emptyTitle="Evento não encontrado"
           error={viewModel.error}
           onRetry={viewModel.load}
           state={viewModel.state}>
-          {event ? (
+          {event && paymentSummary && (
             <AppCard style={styles.card} variant="outlined">
-              <AppText variant="subtitle">{formatBRLFromCents(event.amountInCents)}</AppText>
-              <AppText color="muted">{event.description}</AppText>
+              <View style={styles.heading}>
+                <View style={styles.headingCopy}>
+                  <AppText variant="subtitle">{event.eventName}</AppText>
+                  <AppText color="muted">{event.venueName}</AppText>
+                </View>
+                <ConsumptionEventStatusBadge status={event.status} />
+              </View>
               <Divider />
               <View style={styles.row}>
                 <AppText color="muted" variant="caption">
                   Data
                 </AppText>
                 <AppText variant="captionStrong">
-                  {new Date(event.occurredAt).toLocaleString('pt-BR')}
+                  {new Date(event.date).toLocaleString('pt-BR')}
                 </AppText>
               </View>
               <View style={styles.row}>
                 <AppText color="muted" variant="caption">
-                  Cartão
+                  Crédito
                 </AppText>
-                <AppText variant="captionStrong">{event.cardId}</AppText>
+                <AppText variant="captionStrong">{formatBRL(event.creditAmount)}</AppText>
               </View>
               <View style={styles.row}>
                 <AppText color="muted" variant="caption">
-                  Identificador
+                  Consumido
                 </AppText>
-                <AppText variant="captionStrong">{event.id}</AppText>
+                <AppText variant="captionStrong">{formatBRL(event.consumedAmount)}</AppText>
               </View>
+              <View style={styles.row}>
+                <AppText color="muted" variant="caption">
+                  {paymentSummary.label}
+                </AppText>
+                <AppText variant="captionStrong">{formatBRL(paymentSummary.amount)}</AppText>
+              </View>
+              <Divider />
+              <AppText variant="captionStrong">Itens consumidos</AppText>
+              {event.items.map((item) => (
+                <View key={item.id} style={styles.item}>
+                  <View style={styles.itemCopy}>
+                    <AppText variant="captionStrong">{item.name}</AppText>
+                    <AppText color="muted" variant="caption">
+                      {item.quantity} × {formatBRL(item.unitPrice)} ·{' '}
+                      {new Date(item.consumedAt).toLocaleString('pt-BR')}
+                    </AppText>
+                  </View>
+                  <AppText variant="captionStrong">{formatBRL(item.totalPrice)}</AppText>
+                </View>
+              ))}
             </AppCard>
-          ) : (
-            <EmptyState title="Movimentação não encontrada" />
           )}
         </ViewStateContent>
       </View>
@@ -72,6 +95,26 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.lg,
     paddingHorizontal: tokens.spacing.md,
     paddingTop: tokens.spacing.xl,
+  },
+  heading: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: tokens.spacing.sm,
+    justifyContent: 'space-between',
+  },
+  headingCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  item: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: tokens.spacing.sm,
+    justifyContent: 'space-between',
+  },
+  itemCopy: {
+    flex: 1,
+    minWidth: 0,
   },
   row: {
     gap: tokens.spacing.xs,
