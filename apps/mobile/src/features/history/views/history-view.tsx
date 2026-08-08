@@ -6,6 +6,7 @@ import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
 import { AppCard } from '@/components/ui/app-card';
+import { AppInput } from '@/components/ui/app-input';
 import { AppText } from '@/components/ui/app-text';
 import { theme as tokens } from '@/core/theme/theme';
 import { formatBRL } from '@/core/formatting/currency';
@@ -19,14 +20,22 @@ export function HistoryView() {
     <AuthenticatedScreen contentContainerStyle={styles.screen} subtitle="Suas movimentações">
       <View style={styles.content}>
         <SectionHeader description="Acompanhe seus consumos recentes." title="Histórico" />
+        <AppInput
+          accessibilityLabel="Pesquisar histórico"
+          onChangeText={viewModel.setSearchQuery}
+          placeholder="Pesquise por evento, local ou item"
+          returnKeyType="search"
+          value={viewModel.searchQuery}
+        />
         <ViewStateContent
           emptyDescription="Suas movimentações aparecerão aqui."
           emptyTitle="Nenhuma movimentação"
           error={viewModel.error}
           onRetry={viewModel.load}
           state={viewModel.state}>
-          <View style={styles.list}>
-            {viewModel.events.map((event) => (
+          {viewModel.events.length > 0 ? (
+            <View style={styles.list}>
+              {viewModel.events.map((event) => (
               <Pressable
                 accessibilityRole="button"
                 key={event.id}
@@ -42,8 +51,13 @@ export function HistoryView() {
                   <AppText variant="captionStrong">{formatBRL(event.consumedAmount)}</AppText>
                 </AppCard>
               </Pressable>
-            ))}
-          </View>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.noResults}>
+              <AppText color="muted">Nenhum consumo corresponde à pesquisa.</AppText>
+            </View>
+          )}
         </ViewStateContent>
       </View>
     </AuthenticatedScreen>
@@ -74,6 +88,10 @@ const styles = StyleSheet.create({
   list: {
     gap: tokens.spacing.md,
     width: '100%',
+  },
+  noResults: {
+    alignItems: 'center',
+    paddingVertical: tokens.spacing.xl,
   },
   pressed: {
     opacity: tokens.opacity.pressed,
