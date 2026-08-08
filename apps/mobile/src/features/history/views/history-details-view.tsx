@@ -2,7 +2,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import type { HistoryDetailsParams } from '@/app-support/navigation/routes';
-import { EmptyState } from '@/components/feedback/empty-state';
 import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
@@ -11,26 +10,32 @@ import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
 import { theme as tokens } from '@/core/theme/theme';
 import { formatBRL } from '@/core/formatting/currency';
-import { useHistoryViewModel } from '@/features/history/view-models/use-history-view-model';
+import { ConsumptionEventStatusBadge } from '@/features/history/components/consumption-event-status-badge';
+import { useHistoryDetailsViewModel } from '@/features/history/view-models/use-history-details-view-model';
 
 export function HistoryDetailsView() {
   const { eventId } = useLocalSearchParams<HistoryDetailsParams>();
-  const viewModel = useHistoryViewModel();
-  const event = viewModel.events.find((item) => item.id === eventId);
+  const viewModel = useHistoryDetailsViewModel(eventId);
+  const { event, paymentSummary } = viewModel;
 
   return (
     <AuthenticatedScreen contentContainerStyle={styles.screen} subtitle="Detalhes da movimentação">
       <View style={styles.content}>
         <SectionHeader description="Informações completas do consumo." title="Detalhes" />
         <ViewStateContent
-          emptyTitle="Movimentação não encontrada"
+          emptyTitle="Evento não encontrado"
           error={viewModel.error}
           onRetry={viewModel.load}
           state={viewModel.state}>
-          {event ? (
+          {event && paymentSummary && (
             <AppCard style={styles.card} variant="outlined">
-              <AppText variant="subtitle">{event.eventName}</AppText>
-              <AppText color="muted">{event.venueName}</AppText>
+              <View style={styles.heading}>
+                <View style={styles.headingCopy}>
+                  <AppText variant="subtitle">{event.eventName}</AppText>
+                  <AppText color="muted">{event.venueName}</AppText>
+                </View>
+                <ConsumptionEventStatusBadge status={event.status} />
+              </View>
               <Divider />
               <View style={styles.row}>
                 <AppText color="muted" variant="caption">
@@ -54,9 +59,9 @@ export function HistoryDetailsView() {
               </View>
               <View style={styles.row}>
                 <AppText color="muted" variant="caption">
-                  Pago
+                  {paymentSummary.label}
                 </AppText>
-                <AppText variant="captionStrong">{formatBRL(event.amountPaid)}</AppText>
+                <AppText variant="captionStrong">{formatBRL(paymentSummary.amount)}</AppText>
               </View>
               <Divider />
               <AppText variant="captionStrong">Itens consumidos</AppText>
@@ -73,8 +78,6 @@ export function HistoryDetailsView() {
                 </View>
               ))}
             </AppCard>
-          ) : (
-            <EmptyState title="Movimentação não encontrada" />
           )}
         </ViewStateContent>
       </View>
@@ -92,6 +95,16 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.lg,
     paddingHorizontal: tokens.spacing.md,
     paddingTop: tokens.spacing.xl,
+  },
+  heading: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: tokens.spacing.sm,
+    justifyContent: 'space-between',
+  },
+  headingCopy: {
+    flex: 1,
+    minWidth: 0,
   },
   item: {
     alignItems: 'center',

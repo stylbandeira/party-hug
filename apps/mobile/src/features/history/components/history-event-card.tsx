@@ -3,10 +3,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppCard } from '@/components/ui/app-card';
 import { AppText } from '@/components/ui/app-text';
-import { Badge } from '@/components/ui/badge';
 import { formatBRL } from '@/core/formatting/currency';
 import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
+import { ConsumptionEventStatusBadge } from '@/features/history/components/consumption-event-status-badge';
 import type { ConsumptionEvent } from '@/features/history/models/consumption-event';
 
 type HistoryEventCardProps = {
@@ -14,14 +14,8 @@ type HistoryEventCardProps = {
   onPress: () => void;
 };
 
-const statusPresentation = {
-  closed: { label: 'Encerrado', variant: 'neutral' },
-  open: { label: 'Em aberto', variant: 'success' },
-} as const;
-
 export function HistoryEventCard({ event, onPress }: HistoryEventCardProps) {
   const colors = useTheme();
-  const status = statusPresentation[event.status];
 
   return (
     <Pressable
@@ -39,7 +33,7 @@ export function HistoryEventCard({ event, onPress }: HistoryEventCardProps) {
                 {event.venueName}
               </AppText>
             </View>
-            <Badge label={status.label} variant={status.variant} />
+            <ConsumptionEventStatusBadge status={event.status} />
           </View>
 
           <AppText color="muted" variant="caption">
