@@ -32,6 +32,20 @@ describe('filterConsumptionEvents', () => {
     expect(filterConsumptionEvents(events, '    ')).toEqual(events);
   });
 
+  it('searches by numeric, ISO and written dates', async () => {
+    const events = await mockHistoryService.getEvents();
+
+    expect(filterConsumptionEvents(events, '07/08/2026').map((event) => event.id)).toEqual([
+      'event-classic-hall',
+    ]);
+    expect(filterConsumptionEvents(events, '2026-04-26').map((event) => event.id)).toEqual([
+      'event-beach-run',
+    ]);
+    expect(filterConsumptionEvents(events, '25 de julho de 2026').map((event) => event.id)).toEqual([
+      'event-jazz-recife',
+    ]);
+  });
+
   it('orders the newest events first and groups events from the same date', async () => {
     const events = await mockHistoryService.getEvents();
     const sameDateEvent = { ...events[0], id: 'same-date-event' };

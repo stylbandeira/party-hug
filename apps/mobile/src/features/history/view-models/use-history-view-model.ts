@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { dependencies } from '@/app-support/config/dependencies';
 import { resolveViewState } from '@/core/presentation/view-state';
 import type { ConsumptionEvent } from '@/features/history/models/consumption-event';
 import type { HistoryService } from '@/features/history/services/history-service';
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 function normalizeSearchTerm(value: string) {
   return value
@@ -22,11 +24,24 @@ export function filterConsumptionEvents(events: ConsumptionEvent[], searchQuery:
     return events;
   }
 
-  return events.filter((event) =>
-    [event.eventName, event.venueName, ...event.items.map((item) => item.name)].some((value) =>
-      normalizeSearchTerm(value).includes(normalizedQuery),
-    ),
-  );
+  return events.filter((event) => {
+    const eventDate = new Date(event.date);
+    const searchableValues = [
+      event.eventName,
+      event.venueName,
+      ...event.items.map((item) => item.name),
+      event.date.slice(0, 10),
+      eventDate.toLocaleDateString('pt-BR', { timeZone: 'UTC' }),
+      eventDate.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'long',
+        timeZone: 'UTC',
+        year: 'numeric',
+      }),
+    ];
+
+    return searchableValues.some((value) => normalizeSearchTerm(value).includes(normalizedQuery));
+  });
 }
 
 export type ConsumptionEventGroup = {
@@ -63,19 +78,33 @@ export function groupConsumptionEventsByDate(events: ConsumptionEvent[]): Consum
 
 export function useHistoryViewModel(service: HistoryService = dependencies.historyService) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const historyQuery = useQuery({
     queryKey: ['history'],
     queryFn: () => service.getEvents(),
   });
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setDebouncedSearchQuery(searchQuery), SEARCH_DEBOUNCE_MS);
+
+    return () => clearTimeout(timeout);
+  }, [searchQuery]);
+
   const allEvents = historyQuery.data ?? [];
-  const events = sortConsumptionEvents(filterConsumptionEvents(allEvents, searchQuery));
+  const events = sortConsumptionEvents(filterConsumptionEvents(allEvents, debouncedSearchQuery));
   const eventGroups = groupConsumptionEventsByDate(events);
-  const hasSearchQuery = normalizeSearchTerm(searchQuery).length > 0;
+  const hasSearchQuery = normalizeSearchTerm(debouncedSearchQuery).length > 0;
+
+  function clearSearch() {
+    setSearchQuery('');
+    setDebouncedSearchQuery('');
+  }
 
   return {
     error: historyQuery.isError ? 'Não foi possível carregar o histórico.' : undefined,
     eventGroups,
     events,
+    clearSearch,
     hasNoSearchResults: hasSearchQuery && events.length === 0,
     isLoading: historyQuery.isLoading,
     load: historyQuery.refetch,

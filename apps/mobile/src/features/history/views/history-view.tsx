@@ -21,8 +21,9 @@ export function HistoryView() {
         <SectionHeader description="Acompanhe seus consumos recentes." title="Histórico" />
         <SearchInput
           accessibilityLabel="Pesquisar histórico"
+          onClear={viewModel.clearSearch}
           onChangeText={viewModel.setSearchQuery}
-          placeholder="Pesquise por evento, local ou item"
+          placeholder="Pesquise por evento, local, item ou data"
           value={viewModel.searchQuery}
         />
         <ViewStateContent
