@@ -10,7 +10,7 @@ import { AppCard } from '@/components/ui/app-card';
 import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
 import { theme as tokens } from '@/core/theme/theme';
-import { formatBRLFromCents } from '@/core/formatting/currency';
+import { formatBRL } from '@/core/formatting/currency';
 import { useHistoryViewModel } from '@/features/history/view-models/use-history-view-model';
 
 export function HistoryDetailsView() {
@@ -29,29 +29,49 @@ export function HistoryDetailsView() {
           state={viewModel.state}>
           {event ? (
             <AppCard style={styles.card} variant="outlined">
-              <AppText variant="subtitle">{formatBRLFromCents(event.amountInCents)}</AppText>
-              <AppText color="muted">{event.description}</AppText>
+              <AppText variant="subtitle">{event.eventName}</AppText>
+              <AppText color="muted">{event.venueName}</AppText>
               <Divider />
               <View style={styles.row}>
                 <AppText color="muted" variant="caption">
                   Data
                 </AppText>
                 <AppText variant="captionStrong">
-                  {new Date(event.occurredAt).toLocaleString('pt-BR')}
+                  {new Date(event.date).toLocaleString('pt-BR')}
                 </AppText>
               </View>
               <View style={styles.row}>
                 <AppText color="muted" variant="caption">
-                  Cartão
+                  Crédito
                 </AppText>
-                <AppText variant="captionStrong">{event.cardId}</AppText>
+                <AppText variant="captionStrong">{formatBRL(event.creditAmount)}</AppText>
               </View>
               <View style={styles.row}>
                 <AppText color="muted" variant="caption">
-                  Identificador
+                  Consumido
                 </AppText>
-                <AppText variant="captionStrong">{event.id}</AppText>
+                <AppText variant="captionStrong">{formatBRL(event.consumedAmount)}</AppText>
               </View>
+              <View style={styles.row}>
+                <AppText color="muted" variant="caption">
+                  Pago
+                </AppText>
+                <AppText variant="captionStrong">{formatBRL(event.amountPaid)}</AppText>
+              </View>
+              <Divider />
+              <AppText variant="captionStrong">Itens consumidos</AppText>
+              {event.items.map((item) => (
+                <View key={item.id} style={styles.item}>
+                  <View style={styles.itemCopy}>
+                    <AppText variant="captionStrong">{item.name}</AppText>
+                    <AppText color="muted" variant="caption">
+                      {item.quantity} × {formatBRL(item.unitPrice)} ·{' '}
+                      {new Date(item.consumedAt).toLocaleString('pt-BR')}
+                    </AppText>
+                  </View>
+                  <AppText variant="captionStrong">{formatBRL(item.totalPrice)}</AppText>
+                </View>
+              ))}
             </AppCard>
           ) : (
             <EmptyState title="Movimentação não encontrada" />
@@ -72,6 +92,16 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.lg,
     paddingHorizontal: tokens.spacing.md,
     paddingTop: tokens.spacing.xl,
+  },
+  item: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: tokens.spacing.sm,
+    justifyContent: 'space-between',
+  },
+  itemCopy: {
+    flex: 1,
+    minWidth: 0,
   },
   row: {
     gap: tokens.spacing.xs,

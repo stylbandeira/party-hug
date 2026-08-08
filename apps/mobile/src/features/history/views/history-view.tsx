@@ -8,7 +8,7 @@ import { SectionHeader } from '@/components/layout/section-header';
 import { AppCard } from '@/components/ui/app-card';
 import { AppText } from '@/components/ui/app-text';
 import { theme as tokens } from '@/core/theme/theme';
-import { formatBRLFromCents } from '@/core/formatting/currency';
+import { formatBRL } from '@/core/formatting/currency';
 import { useHistoryViewModel } from '@/features/history/view-models/use-history-view-model';
 
 export function HistoryView() {
@@ -34,12 +34,12 @@ export function HistoryView() {
                 style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
                 <AppCard padding="md" style={styles.card} variant="outlined">
                   <View style={styles.copy}>
-                    <AppText variant="captionStrong">{event.description}</AppText>
+                    <AppText variant="captionStrong">{event.eventName}</AppText>
                     <AppText color="muted" variant="caption">
-                      {new Date(event.occurredAt).toLocaleDateString('pt-BR')}
+                      {event.venueName} · {new Date(event.date).toLocaleDateString('pt-BR')}
                     </AppText>
                   </View>
-                  <AppText variant="captionStrong">{formatBRLFromCents(event.amountInCents)}</AppText>
+                  <AppText variant="captionStrong">{formatBRL(event.consumedAmount)}</AppText>
                 </AppCard>
               </Pressable>
             ))}
