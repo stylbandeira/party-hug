@@ -3,6 +3,10 @@ const { fireEvent, render } = require('@testing-library/react-native');
 
 const mockNavigate = jest.fn();
 const mockSignOut = jest.fn(async () => undefined);
+const mockAuthSubmit = jest.fn(async () => ({
+  token: 'journey-token',
+  user: { id: 'user-1', name: 'Pessoa', email: 'pessoa@partyhug.test' },
+}));
 
 jest.mock('expo-router', () => ({
   usePathname: () => '/history',
@@ -17,11 +21,39 @@ jest.mock('react-native/Libraries/Modal/Modal', () => ({
 jest.mock('@/app-support/auth/auth-session-context', () => ({
   useAuthSession: () => ({ signOut: mockSignOut }),
 }));
+jest.mock('@/features/auth/view-models/use-auth-view-model', () => ({
+  AUTH_OPTIONS: [
+    { label: 'Entrar', value: 'login' },
+    { label: 'Criar conta', value: 'signup' },
+  ],
+  useAuthViewModel: () => ({
+    copy: {
+      description: 'Entre para continuar aproveitando seus eventos.',
+      submitLabel: 'Entrar',
+      title: 'Boas-vindas!',
+    },
+    email: '',
+    error: undefined,
+    isLoading: false,
+    isSignup: false,
+    isSubmitting: false,
+    mode: 'login',
+    name: '',
+    password: '',
+    setEmail: jest.fn(),
+    setMode: jest.fn(),
+    setName: jest.fn(),
+    setPassword: jest.fn(),
+    submit: mockAuthSubmit,
+  }),
+}));
 
 const { EmptyState } = require('@/components/feedback/empty-state');
 const { SideMenu } = require('@/components/navigation/side-menu');
 const { SearchInput } = require('@/components/ui/search-input');
 const { HistoryEventCard } = require('@/features/history/components/history-event-card');
+const { AuthForm } = require('@/features/auth/views/auth-form');
+const { CardSelector } = require('@/features/home/components/card-selector');
 const { ConsumptionCardView } = require('@/features/home/components/consumption-card-view');
 const { HomeFinancialSummary } = require('@/features/home/components/home-financial-summary');
 
@@ -55,6 +87,39 @@ beforeEach(() => {
 });
 
 describe('isolated component rendering', () => {
+  it('submits login and returns the authenticated session', async () => {
+    const onAuthenticated = jest.fn();
+    const screen = await render(<AuthForm onAuthenticated={onAuthenticated} />);
+
+    expect(screen.getByText('Boas-vindas!')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(mockAuthSubmit).toHaveBeenCalledTimes(1);
+    expect(onAuthenticated).toHaveBeenCalledWith(
+      expect.objectContaining({ token: 'journey-token' }),
+    );
+  });
+
+  it('changes the selected consumption card', async () => {
+    const onSelect = jest.fn();
+    const secondCard = {
+      ...card,
+      id: 'card-component-2',
+      eventName: 'Festival Party Hug',
+      eventId: 'event-component-2',
+    };
+    const screen = await render(
+      <CardSelector
+        cards={[card, secondCard]}
+        onSelect={onSelect}
+        selectedCardId={card.id}
+      />,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Festival Party Hug' }));
+    expect(onSelect).toHaveBeenCalledWith('card-component-2');
+  });
+
   it('renders the consumption card without an API', async () => {
     const screen = await render(<ConsumptionCardView card={card} selected />);
 
@@ -98,9 +163,13 @@ describe('isolated component rendering', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/profile');
     expect(onClose).toHaveBeenCalledTimes(1);
 
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Histórico' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/history');
+    expect(onClose).toHaveBeenCalledTimes(2);
+
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Sair' }));
     expect(mockSignOut).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledTimes(3);
   });
 
   it('changes and quickly clears the search input', async () => {
