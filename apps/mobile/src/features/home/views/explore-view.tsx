@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { ROUTES } from '@/app-support/navigation/routes';
 import { ViewStateContent } from '@/components/feedback/view-state-content';
@@ -16,9 +16,7 @@ import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-mo
 
 export function ExploreView() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const viewModel = useCardsViewModel();
-  const compact = width <= tokens.breakpoints.compact;
 
   return (
     <AuthenticatedScreen
@@ -45,7 +43,7 @@ export function ExploreView() {
             />
 
             {viewModel.selectedCard && (
-              <ConsumptionCardView card={viewModel.selectedCard} compact={compact} selected />
+              <ConsumptionCardView card={viewModel.selectedCard} selected />
             )}
 
             {viewModel.summary && (
