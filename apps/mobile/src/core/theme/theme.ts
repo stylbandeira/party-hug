@@ -2,6 +2,8 @@
 
 import { Platform, type ViewStyle } from 'react-native';
 
+import { colorTokens } from '@/core/theme/color-tokens';
+
 const fontFamilies = Platform.select({
   ios: {
     sans: 'system-ui',
@@ -90,7 +92,7 @@ const shadows = {
   none: {} satisfies ViewStyle,
   card: {
     elevation: 3,
-    shadowColor: '#000000',
+    shadowColor: colorTokens.static.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 6,
@@ -142,52 +144,7 @@ export const theme = {
     mobileMax: 430,
     mobileMin: 320,
   },
-  colors: {
-    light: {
-      background: '#FFFFFF',
-      danger: '#DC2626',
-      inputBackground: '#F8F8FA',
-      inputBorder: '#D8D9DF',
-      link: '#3C87F7',
-      muted: '#60646C',
-      onDanger: '#FFFFFF',
-      onPrimary: '#FFFFFF',
-      onSuccess: '#FFFFFF',
-      onWarning: '#000000',
-      primary: '#7C3AED',
-      success: '#16803A',
-      surface: '#F0F0F3',
-      surfaceSelected: '#E0E1E6',
-      text: '#000000',
-      warning: '#F59E0B',
-    },
-    dark: {
-      background: '#000000',
-      danger: '#F87171',
-      inputBackground: '#18191B',
-      inputBorder: '#3B3D42',
-      link: '#78A9FF',
-      muted: '#B0B4BA',
-      onDanger: '#000000',
-      onPrimary: '#FFFFFF',
-      onSuccess: '#000000',
-      onWarning: '#000000',
-      primary: '#9B6AF3',
-      success: '#4ADE80',
-      surface: '#212225',
-      surfaceSelected: '#2E3135',
-      text: '#FFFFFF',
-      warning: '#FBBF24',
-    },
-    static: {
-      brandGradient: 'linear-gradient(180deg, #3C9FFE, #0274DF)',
-      splashBackground: '#208AEF',
-      overlay: '#00000066',
-      qrBackground: '#FFFFFF',
-      qrForeground: '#000000',
-      transparent: 'transparent',
-    },
-  },
+  colors: colorTokens,
   opacity: {
     disabled: 0.5,
     pressed: 0.8,

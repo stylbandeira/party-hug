@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/app-button';
 import { AppCard } from '@/components/ui/app-card';
@@ -72,13 +72,13 @@ export function AuthForm({ onAuthenticated }: AuthFormProps) {
       </View>
 
       {!viewModel.isSignup && (
-        <Pressable
+        <AppButton
           accessibilityHint="Informa que a recuperação de senha ainda não está disponível"
-          accessibilityRole="button"
+          label="Esqueci minha senha"
           onPress={() => showUnavailableFeature('A recuperação de senha')}
-          style={styles.forgotPassword}>
-          <ThemedText type="linkPrimary">Esqueci minha senha</ThemedText>
-        </Pressable>
+          style={styles.forgotPassword}
+          variant="ghost"
+        />
       )}
 
       {viewModel.error && (

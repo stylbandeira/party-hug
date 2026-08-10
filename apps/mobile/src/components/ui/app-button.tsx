@@ -6,7 +6,7 @@ import { LoadingIndicator } from '@/components/ui/loading-indicator';
 import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
 
-export type AppButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+export type AppButtonVariant = 'danger' | 'ghost' | 'primary' | 'secondary';
 
 type AppButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   icon?: ReactNode;
@@ -28,17 +28,36 @@ export function AppButton({
   const colors = useTheme();
   const isDisabled = disabled || loading;
   const backgroundColor = {
-    danger: colors.danger,
+    danger: colors.buttonDanger,
     ghost: tokens.colors.static.transparent,
-    primary: colors.primary,
-    secondary: colors.surfaceSelected,
+    primary: colors.buttonPrimary,
+    secondary: colors.buttonSecondary,
   }[variant];
-  const foregroundColor = {
+  const pressedBackgroundColor = {
+    danger: colors.buttonDangerPressed,
+    ghost: colors.buttonSecondary,
+    primary: colors.buttonPrimaryPressed,
+    secondary: colors.buttonSecondaryPressed,
+  }[variant];
+  const disabledBackgroundColor = {
+    danger: colors.buttonDangerDisabled,
+    ghost: tokens.colors.static.transparent,
+    primary: colors.buttonPrimaryDisabled,
+    secondary: colors.buttonSecondaryDisabled,
+  }[variant];
+  const variantForegroundColor = {
     danger: 'onDanger',
     ghost: 'primary',
     primary: 'onPrimary',
-    secondary: 'text',
+    secondary: 'onSecondary',
   } as const;
+  const foregroundColor = isDisabled ? 'onDisabled' : variantForegroundColor[variant];
+  const borderColor = {
+    danger: tokens.colors.static.transparent,
+    ghost: tokens.colors.static.transparent,
+    primary: tokens.colors.static.transparent,
+    secondary: colors.border,
+  }[variant];
 
   return (
     <Pressable
@@ -47,14 +66,19 @@ export function AppButton({
       disabled={isDisabled}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor },
-        pressed && styles.pressed,
-        isDisabled && styles.disabled,
+        {
+          backgroundColor: isDisabled
+            ? disabledBackgroundColor
+            : pressed
+              ? pressedBackgroundColor
+              : backgroundColor,
+          borderColor: isDisabled ? colors.border : borderColor,
+        },
         style,
       ]}
       {...props}>
-      {loading ? <LoadingIndicator color={foregroundColor[variant]} /> : icon}
-      <AppText color={foregroundColor[variant]} variant="captionStrong">
+      {loading ? <LoadingIndicator color={foregroundColor} /> : icon}
+      <AppText color={foregroundColor} variant="captionStrong">
         {label}
       </AppText>
     </Pressable>
@@ -65,16 +89,11 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     borderRadius: tokens.borderRadius.md,
+    borderWidth: tokens.sizes.borderWidth,
     flexDirection: 'row',
     gap: tokens.spacing.sm,
     justifyContent: 'center',
     minHeight: tokens.sizes.controlHeight,
     paddingHorizontal: tokens.spacing.md,
-  },
-  disabled: {
-    opacity: tokens.opacity.disabled,
-  },
-  pressed: {
-    opacity: tokens.opacity.pressed,
   },
 });

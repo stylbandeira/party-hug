@@ -59,7 +59,7 @@ export function HistoryEventCard({ event, onPress }: HistoryEventCardProps) {
         <SymbolView
           name={{ android: 'chevron_right', ios: 'chevron.right', web: 'chevron_right' }}
           size={tokens.sizes.iconSmall}
-          tintColor={colors.muted}
+          tintColor={colors.iconMuted}
           weight="bold"
         />
       </AppCard>

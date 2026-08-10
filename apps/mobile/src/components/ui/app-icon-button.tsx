@@ -31,10 +31,21 @@ export function AppIconButton({
       disabled={isDisabled}
       style={({ pressed }) => [
         styles.button,
-        { height: dimension, width: dimension },
-        variant === 'filled' && { backgroundColor: colors.surfaceSelected },
-        pressed && styles.pressed,
-        isDisabled && styles.disabled,
+        {
+          backgroundColor: isDisabled
+            ? variant === 'filled'
+              ? colors.buttonSecondaryDisabled
+              : tokens.colors.static.transparent
+            : pressed
+              ? colors.buttonSecondaryPressed
+              : variant === 'filled'
+                ? colors.buttonSecondary
+                : tokens.colors.static.transparent,
+          borderColor: variant === 'filled' ? colors.border : tokens.colors.static.transparent,
+          height: dimension,
+          opacity: isDisabled ? tokens.opacity.disabled : 1,
+          width: dimension,
+        },
       ]}
       {...props}>
       {loading ? <LoadingIndicator /> : icon}
@@ -46,8 +57,7 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     borderRadius: tokens.borderRadius.pill,
+    borderWidth: tokens.sizes.borderWidth,
     justifyContent: 'center',
   },
-  disabled: { opacity: tokens.opacity.disabled },
-  pressed: { opacity: tokens.opacity.pressed },
 });

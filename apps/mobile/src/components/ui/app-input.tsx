@@ -27,14 +27,14 @@ export function AppInput({ error, icon, label, style, trailingIcon, ...inputProp
           styles.inputContainer,
           {
             backgroundColor: colors.inputBackground,
-            borderColor: error ? colors.danger : colors.inputBorder,
+            borderColor: error ? colors.error : colors.inputBorder,
           },
         ]}>
         {icon}
         <TextInput
           accessibilityLabel={inputProps.accessibilityLabel ?? label}
           accessibilityState={{ disabled: inputProps.editable === false }}
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.textSecondary}
           style={[styles.input, { color: colors.text }, style]}
           {...inputProps}
         />

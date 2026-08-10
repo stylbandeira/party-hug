@@ -34,7 +34,7 @@ export function HistoryDetailsView() {
             <SymbolView
               name={{ android: 'arrow_back', ios: 'chevron.left', web: 'arrow_back' }}
               size={tokens.sizes.iconButton}
-              tintColor={colors.text}
+              tintColor={colors.icon}
             />
           }
           onPress={() => router.back()}

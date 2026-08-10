@@ -51,6 +51,7 @@ jest.mock('@/features/auth/view-models/use-auth-view-model', () => ({
 const { EmptyState } = require('@/components/feedback/empty-state');
 const { SideMenu } = require('@/components/navigation/side-menu');
 const { SearchInput } = require('@/components/ui/search-input');
+const { AppButton } = require('@/components/ui/app-button');
 const { HistoryEventCard } = require('@/features/history/components/history-event-card');
 const { AuthForm } = require('@/features/auth/views/auth-form');
 const { CardSelector } = require('@/features/home/components/card-selector');
@@ -87,6 +88,27 @@ beforeEach(() => {
 });
 
 describe('isolated component rendering', () => {
+  it('handles reusable button variants and disabled state consistently', async () => {
+    const onPrimaryPress = jest.fn();
+    const onDisabledPress = jest.fn();
+    const primary = await render(
+      <AppButton label="Confirmar" onPress={onPrimaryPress} variant="primary" />,
+    );
+
+    await fireEvent.press(primary.getByRole('button', { name: 'Confirmar' }));
+    expect(onPrimaryPress).toHaveBeenCalledTimes(1);
+    await primary.unmount();
+
+    const disabled = await render(
+      <AppButton disabled label="Indisponível" onPress={onDisabledPress} variant="secondary" />,
+    );
+    const disabledButton = disabled.getByRole('button', { name: 'Indisponível' });
+
+    expect(disabledButton.props.accessibilityState).toEqual({ busy: false, disabled: true });
+    await fireEvent.press(disabledButton);
+    expect(onDisabledPress).not.toHaveBeenCalled();
+  });
+
   it('submits login and returns the authenticated session', async () => {
     const onAuthenticated = jest.fn();
     const screen = await render(<AuthForm onAuthenticated={onAuthenticated} />);

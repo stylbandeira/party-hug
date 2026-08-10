@@ -20,7 +20,7 @@ export function AppCard({ children, padding = 'lg', style, variant = 'filled', .
         styles.card,
         { backgroundColor: colors.surface },
         padding !== 'none' && { padding: tokens.spacing[padding] },
-        variant === 'outlined' && { borderColor: colors.inputBorder, borderWidth: tokens.sizes.borderWidth },
+        variant === 'outlined' && { borderColor: colors.border, borderWidth: tokens.sizes.borderWidth },
         variant === 'elevated' && tokens.shadows.card,
         style,
       ]}
