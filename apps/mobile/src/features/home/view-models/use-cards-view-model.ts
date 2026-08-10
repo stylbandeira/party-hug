@@ -12,6 +12,17 @@ type CardsState = {
   selectedCardId?: string;
 };
 
+export function deriveHomeCardState(cards: ConsumptionCard[], selectedCardId?: string) {
+  const selectedCard = cards.find((card) => card.id === selectedCardId);
+  const summary = selectedCard ? createHomeSummary(selectedCard) : undefined;
+
+  return {
+    hasAmountToPay: Boolean(summary?.amountToPay),
+    selectedCard,
+    summary,
+  };
+}
+
 export const CARDS_QUERY_KEY = ['cards'] as const;
 
 export async function loadCardsState(
@@ -57,8 +68,10 @@ export function useCardsViewModel(
     },
   });
   const cards = cardsQuery.data?.cards ?? [];
-  const selectedCard = cards.find((card) => card.id === cardsQuery.data?.selectedCardId);
-  const summary = selectedCard ? createHomeSummary(selectedCard) : undefined;
+  const { hasAmountToPay, selectedCard, summary } = deriveHomeCardState(
+    cards,
+    cardsQuery.data?.selectedCardId,
+  );
   const hasError = cardsQuery.isError || selection.isError;
 
   async function load() {
@@ -77,7 +90,7 @@ export function useCardsViewModel(
   return {
     cards,
     error: hasError ? 'Não foi possível carregar os cartões.' : undefined,
-    hasAmountToPay: Boolean(summary?.amountToPay),
+    hasAmountToPay,
     isLoading: cardsQuery.isLoading,
     isSelecting: selection.isPending,
     load,

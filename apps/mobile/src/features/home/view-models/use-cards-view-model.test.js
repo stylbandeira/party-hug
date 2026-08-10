@@ -1,7 +1,8 @@
 const { describe, expect, it, jest } = require('@jest/globals');
 
 const { createMockCardService } = require('@/features/home/mocks/mock-card-service');
-const { loadCardsState } = require('./use-cards-view-model');
+const { mockCardScenarios } = require('@/features/home/mocks/mock-card-scenarios');
+const { deriveHomeCardState, loadCardsState } = require('./use-cards-view-model');
 
 function createSelectionService(savedCardId) {
   return {
@@ -43,5 +44,17 @@ describe('cards view model state', () => {
 
     expect(state).toEqual({ cards: [], selectedCardId: undefined });
     expect(selection.clear).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['multiple-active-below-card', { amountToPay: 0, availableCredit: 14.5, consumedAmount: 185.5 }],
+    ['multiple-active-equal-card', { amountToPay: 0, availableCredit: 0, consumedAmount: 100 }],
+    ['multiple-active-above-card', { amountToPay: 22, availableCredit: 0, consumedAmount: 72 }],
+  ])('updates the financial summary when %s becomes selected', (selectedCardId, expectedSummary) => {
+    const state = deriveHomeCardState(mockCardScenarios['multiple-active'], selectedCardId);
+
+    expect(state.selectedCard.id).toBe(selectedCardId);
+    expect(state.summary).toEqual(expectedSummary);
+    expect(state.hasAmountToPay).toBe(expectedSummary.amountToPay > 0);
   });
 });
