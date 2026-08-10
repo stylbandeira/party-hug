@@ -4,6 +4,7 @@ const { fireEvent, render } = require('@testing-library/react-native');
 const mockNavigate = jest.fn();
 const mockDismissTo = jest.fn();
 const mockBack = jest.fn();
+let mockCanGoBack = true;
 const mockSignOut = jest.fn(async () => undefined);
 const mockAuthSubmit = jest.fn(async () => ({
   token: 'journey-token',
@@ -12,7 +13,12 @@ const mockAuthSubmit = jest.fn(async () => ({
 
 jest.mock('expo-router', () => ({
   usePathname: () => '/history',
-  useRouter: () => ({ back: mockBack, dismissTo: mockDismissTo, navigate: mockNavigate }),
+  useRouter: () => ({
+    back: mockBack,
+    canGoBack: () => mockCanGoBack,
+    dismissTo: mockDismissTo,
+    navigate: mockNavigate,
+  }),
 }));
 jest.mock('expo-symbols', () => ({ SymbolView: 'SymbolView' }));
 jest.mock('react-native-qrcode-svg', () => 'QRCode');
@@ -88,6 +94,7 @@ const event = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockCanGoBack = true;
 });
 
 describe('isolated component rendering', () => {
@@ -208,6 +215,17 @@ describe('isolated component rendering', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
     expect(mockBack).toHaveBeenCalledTimes(1);
+    expect(mockDismissTo).not.toHaveBeenCalled();
+  });
+
+  it('returns to Home when an internal screen has no navigation history', async () => {
+    mockCanGoBack = false;
+    const screen = await render(<BackButton />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
+
+    expect(mockBack).not.toHaveBeenCalled();
+    expect(mockDismissTo).toHaveBeenCalledWith('/home');
   });
 
   it('changes and quickly clears the search input', async () => {
