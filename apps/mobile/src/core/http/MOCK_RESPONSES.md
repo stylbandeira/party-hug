@@ -4,6 +4,10 @@ As integrações HTTP estão preparadas, mas permanecem desativadas durante o pr
 O `dependencies.ts` registra somente serviços locais e nunca instancia `ApiClient` ou os
 serviços `*ApiService`.
 
+O modo padrão é `mock`. Definir `EXPO_PUBLIC_DATA_SOURCE=api` sem URL válida gera
+`RuntimeConfigError`; mesmo com URL válida, o modo API permanece bloqueado enquanto
+`API_INTEGRATION_ENABLED` for `false`. A aplicação nunca recua silenciosamente para mocks.
+
 | Endpoint futuro | Resposta tipada | Comportamento local equivalente |
 | --- | --- | --- |
 | `POST /auth/login` | `LoginResponse` | `mockAuthService.login` retorna uma sessão com token e usuário. |
