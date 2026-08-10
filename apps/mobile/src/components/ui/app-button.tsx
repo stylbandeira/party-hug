@@ -6,7 +6,7 @@ import { LoadingIndicator } from '@/components/ui/loading-indicator';
 import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
 
-export type AppButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+export type AppButtonVariant = 'danger' | 'ghost' | 'primary' | 'secondary';
 
 type AppButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   icon?: ReactNode;
@@ -28,19 +28,19 @@ export function AppButton({
   const colors = useTheme();
   const isDisabled = disabled || loading;
   const backgroundColor = {
-    danger: colors.error,
+    danger: colors.buttonDanger,
     ghost: tokens.colors.static.transparent,
     primary: colors.buttonPrimary,
     secondary: colors.buttonSecondary,
   }[variant];
   const pressedBackgroundColor = {
-    danger: colors.error,
+    danger: colors.buttonDangerPressed,
     ghost: colors.buttonSecondary,
     primary: colors.buttonPrimaryPressed,
     secondary: colors.buttonSecondaryPressed,
   }[variant];
   const disabledBackgroundColor = {
-    danger: colors.buttonPrimaryDisabled,
+    danger: colors.buttonDangerDisabled,
     ghost: tokens.colors.static.transparent,
     primary: colors.buttonPrimaryDisabled,
     secondary: colors.buttonSecondaryDisabled,
@@ -52,6 +52,12 @@ export function AppButton({
     secondary: 'onSecondary',
   } as const;
   const foregroundColor = isDisabled ? 'onDisabled' : variantForegroundColor[variant];
+  const borderColor = {
+    danger: tokens.colors.static.transparent,
+    ghost: tokens.colors.static.transparent,
+    primary: tokens.colors.static.transparent,
+    secondary: colors.border,
+  }[variant];
 
   return (
     <Pressable
@@ -60,7 +66,14 @@ export function AppButton({
       disabled={isDisabled}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: isDisabled ? disabledBackgroundColor : pressed ? pressedBackgroundColor : backgroundColor },
+        {
+          backgroundColor: isDisabled
+            ? disabledBackgroundColor
+            : pressed
+              ? pressedBackgroundColor
+              : backgroundColor,
+          borderColor: isDisabled ? colors.border : borderColor,
+        },
         style,
       ]}
       {...props}>
@@ -76,6 +89,7 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     borderRadius: tokens.borderRadius.md,
+    borderWidth: tokens.sizes.borderWidth,
     flexDirection: 'row',
     gap: tokens.spacing.sm,
     justifyContent: 'center',
