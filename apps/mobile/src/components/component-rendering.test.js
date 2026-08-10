@@ -150,6 +150,12 @@ describe('isolated component rendering', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Festival Party Hug' }));
     expect(onSelect).toHaveBeenCalledWith('card-component-2');
+
+    onSelect.mockClear();
+    await fireEvent(screen.getByLabelText('Selecionar cartão'), 'momentumScrollEnd', {
+      nativeEvent: { contentOffset: { x: 500 } },
+    });
+    expect(onSelect).toHaveBeenCalledWith('card-component-2');
   });
 
   it('renders the consumption card without an API', async () => {

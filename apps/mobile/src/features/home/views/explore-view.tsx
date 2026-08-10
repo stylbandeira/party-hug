@@ -10,7 +10,6 @@ import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
 import { featureScreenStyles } from '@/core/theme/feature-screen-styles';
 import { CardSelector } from '@/features/home/components/card-selector';
-import { ConsumptionCardView } from '@/features/home/components/consumption-card-view';
 import { HomeFinancialSummary } from '@/features/home/components/home-financial-summary';
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
 
@@ -41,10 +40,6 @@ export function ExploreView() {
               onSelect={viewModel.selectCard}
               selectedCardId={viewModel.selectedCardId}
             />
-
-            {viewModel.selectedCard && (
-              <ConsumptionCardView card={viewModel.selectedCard} selected />
-            )}
 
             {viewModel.summary && (
               <HomeFinancialSummary

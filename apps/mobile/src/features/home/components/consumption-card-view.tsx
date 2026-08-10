@@ -9,6 +9,7 @@ import type { ConsumptionCard } from '@/features/home/models/consumption-card';
 
 type ConsumptionCardViewProps = {
   card: ConsumptionCard;
+  layoutWidth?: number;
   selected?: boolean;
 };
 
@@ -19,12 +20,16 @@ const statusPresentation = {
 
 export function ConsumptionCardView({
   card,
+  layoutWidth,
   selected = false,
 }: ConsumptionCardViewProps) {
   const { width: viewportWidth } = useWindowDimensions();
   const colors = useTheme();
   const status = statusPresentation[card.status];
-  const layout = getConsumptionCardLayout(viewportWidth);
+  const availableWidth =
+    layoutWidth ??
+    Math.min(viewportWidth - tokens.spacing.md * 2, tokens.sizes.consumptionCard.maxWidth);
+  const layout = getConsumptionCardLayout(availableWidth);
 
   return (
     <View
@@ -131,9 +136,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export function getConsumptionCardLayout(viewportWidth: number) {
-  const availableWidth = Math.max(viewportWidth - tokens.spacing.md * 2, 0);
-  const cardWidth = Math.min(availableWidth, tokens.sizes.consumptionCard.maxWidth);
+export function getConsumptionCardLayout(cardWidth: number) {
   const qrCodeSize = Math.round(
     Math.min(
       tokens.sizes.consumptionCard.qrCodeMax,
