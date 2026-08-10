@@ -1,6 +1,6 @@
 const { describe, expect, it, jest } = require('@jest/globals');
 
-const { API_INTEGRATION_ENABLED, API_ROUTES } = require('./api-routes');
+const { API_ENDPOINTS, API_INTEGRATION_ENABLED } = require('./api-routes');
 const { AuthApiService } = require('@/features/auth/services/auth-api-service');
 const { HistoryApiService } = require('@/features/history/services/history-api-service');
 const { CardApiService } = require('@/features/home/services/card-api-service');
@@ -22,7 +22,7 @@ describe('prepared API services', () => {
 
     await service.login(credentials);
 
-    expect(client.request).toHaveBeenCalledWith(API_ROUTES.auth.login, {
+    expect(client.request).toHaveBeenCalledWith(API_ENDPOINTS.auth.login, {
       authenticated: false,
       body: credentials,
       method: 'POST',
@@ -45,7 +45,7 @@ describe('prepared API services', () => {
     const service = new CardApiService(client);
 
     await expect(service.getCards()).resolves.toEqual([{ ...card, amountToPay: 100 }]);
-    expect(client.request).toHaveBeenCalledWith(API_ROUTES.cards.list);
+    expect(client.request).toHaveBeenCalledWith(API_ENDPOINTS.cards.list);
   });
 
   it('uses centralized profile and history routes', async () => {
@@ -55,7 +55,7 @@ describe('prepared API services', () => {
     await new ProfileApiService(profileClient).getProfile();
     await new HistoryApiService(historyClient).getEvents();
 
-    expect(profileClient.request).toHaveBeenCalledWith(API_ROUTES.profile);
-    expect(historyClient.request).toHaveBeenCalledWith(API_ROUTES.history);
+    expect(profileClient.request).toHaveBeenCalledWith(API_ENDPOINTS.me);
+    expect(historyClient.request).toHaveBeenCalledWith(API_ENDPOINTS.consumptionEvents.list);
   });
 });

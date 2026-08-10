@@ -1,14 +1,19 @@
-export const API_ROUTES = {
+export const API_ENDPOINTS = {
   auth: {
     login: '/auth/login',
+    logout: '/auth/logout',
     register: '/auth/register',
   },
   cards: {
+    activate: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/active`,
     list: '/cards',
-    select: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/select`,
+    summary: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/summary`,
   },
-  history: '/history',
-  profile: '/profile',
+  consumptionEvents: {
+    detail: (eventId: string) => `/consumption-events/${encodeURIComponent(eventId)}`,
+    list: '/consumption-events',
+  },
+  me: '/me',
 } as const;
 
 /**
