@@ -1,4 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 
 import type { HistoryDetailsParams } from '@/app-support/navigation/routes';
@@ -6,21 +7,41 @@ import { ViewStateContent } from '@/components/feedback/view-state-content';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
 import { AppCard } from '@/components/ui/app-card';
+import { AppIconButton } from '@/components/ui/app-icon-button';
 import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
 import { theme as tokens } from '@/core/theme/theme';
+import { featureScreenStyles } from '@/core/theme/feature-screen-styles';
+import { useTheme } from '@/core/theme/use-theme';
 import { formatBRL } from '@/core/formatting/currency';
 import { ConsumptionEventStatusBadge } from '@/features/history/components/consumption-event-status-badge';
 import { useHistoryDetailsViewModel } from '@/features/history/view-models/use-history-details-view-model';
 
 export function HistoryDetailsView() {
   const { eventId } = useLocalSearchParams<HistoryDetailsParams>();
+  const router = useRouter();
+  const colors = useTheme();
   const viewModel = useHistoryDetailsViewModel(eventId);
   const { event, paymentSummary } = viewModel;
 
   return (
-    <AuthenticatedScreen contentContainerStyle={styles.screen} subtitle="Detalhes da movimentação">
-      <View style={styles.content}>
+    <AuthenticatedScreen
+      contentContainerStyle={featureScreenStyles.scrollContent}
+      headerAction={
+        <AppIconButton
+          accessibilityLabel="Voltar"
+          icon={
+            <SymbolView
+              name={{ android: 'arrow_back', ios: 'chevron.left', web: 'arrow_back' }}
+              size={tokens.sizes.iconButton}
+              tintColor={colors.text}
+            />
+          }
+          onPress={() => router.back()}
+        />
+      }
+      subtitle="Detalhes da movimentação">
+      <View style={featureScreenStyles.content}>
         <SectionHeader description="Informações completas do consumo." title="Detalhes" />
         <ViewStateContent
           emptyTitle="Evento não encontrado"
@@ -90,12 +111,6 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.md,
     width: '100%',
   },
-  content: {
-    flex: 1,
-    gap: tokens.spacing.lg,
-    paddingHorizontal: tokens.spacing.md,
-    paddingTop: tokens.spacing.xl,
-  },
   heading: {
     alignItems: 'flex-start',
     flexDirection: 'row',
@@ -118,9 +133,5 @@ const styles = StyleSheet.create({
   },
   row: {
     gap: tokens.spacing.xs,
-  },
-  screen: {
-    flexGrow: 1,
-    paddingBottom: tokens.sizes.bottomTabInset + tokens.spacing.lg,
   },
 });

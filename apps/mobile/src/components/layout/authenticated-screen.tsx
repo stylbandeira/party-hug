@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import { useState } from 'react';
 import type { ScrollViewProps } from 'react-native';
 
@@ -8,12 +8,14 @@ import { SideMenu } from '@/components/navigation/side-menu';
 
 type AuthenticatedScreenProps = PropsWithChildren<{
   contentContainerStyle?: ScrollViewProps['contentContainerStyle'];
+  headerAction?: ReactNode;
   subtitle?: string;
 }>;
 
 export function AuthenticatedScreen({
   children,
   contentContainerStyle,
+  headerAction,
   subtitle,
 }: AuthenticatedScreenProps) {
   const [isMenuVisible, setIsMenuVisible] = useState(false);
@@ -21,6 +23,7 @@ export function AuthenticatedScreen({
   return (
     <ScrollableScreen contentContainerStyle={contentContainerStyle} padded={false}>
       <AppHeader
+        action={headerAction}
         onMenuPress={() => setIsMenuVisible(true)}
         subtitle={subtitle}
         title="Party Hug"

@@ -6,21 +6,21 @@
     "node": ">=24.3.0 <25"
   },
   "dependencies": {
-    "@expo/ui": "~57.0.9",
+    "@expo/ui": "~57.0.10",
     "@hookform/resolvers": "^5.7.1",
     "@tanstack/react-query": "^5.101.4",
-    "expo": "~57.0.11",
+    "expo": "~57.0.12",
     "expo-camera": "~57.0.3",
-    "expo-constants": "~57.0.8",
+    "expo-constants": "~57.0.10",
     "expo-device": "~57.0.1",
     "expo-font": "~57.0.1",
     "expo-glass-effect": "~57.0.1",
     "expo-image": "~57.0.2",
     "expo-linking": "~57.0.5",
-    "expo-notifications": "~57.0.9",
-    "expo-router": "~57.0.11",
+    "expo-notifications": "~57.0.10",
+    "expo-router": "~57.0.12",
     "expo-secure-store": "~57.0.1",
-    "expo-splash-screen": "~57.0.5",
+    "expo-splash-screen": "~57.0.6",
     "expo-status-bar": "~57.0.1",
     "expo-symbols": "~57.0.2",
     "expo-system-ui": "~57.0.2",
@@ -41,11 +41,13 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.0.1",
     "@types/react": "~19.2.2",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~57.0.1",
     "expo-doctor": "^1.20.1",
-    "jest-expo": "~57.0.3",
+    "jest-expo": "~57.0.4",
+    "react-test-renderer": "^19.2.3",
     "typescript": "~6.0.3"
   },
   "scripts": {

@@ -41,6 +41,15 @@ describe('mock card scenarios', () => {
     expect(cards.every((card) => eventIds.has(card.eventId))).toBe(true);
   });
 
+  it('selects an existing card and rejects an unknown card', async () => {
+    const service = createMockCardService({ delayMs: 0, scenario: 'multiple-active' });
+
+    await expect(service.selectCard('multiple-active-equal-card')).resolves.toBeUndefined();
+    await expect(service.selectCard('unknown-card')).rejects.toThrow(
+      'Consumption card not found.',
+    );
+  });
+
   it('simulates the configured network delay', async () => {
     jest.useFakeTimers();
     const request = createMockCardService({ delayMs: 500, scenario: 'one-active' }).getCards();

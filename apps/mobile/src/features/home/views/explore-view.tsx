@@ -8,6 +8,7 @@ import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { SectionHeader } from '@/components/layout/section-header';
 import { ThemedView } from '@/components/ui/themed-view';
 import { theme as tokens } from '@/core/theme/theme';
+import { featureScreenStyles } from '@/core/theme/feature-screen-styles';
 import { CardSelector } from '@/features/home/components/card-selector';
 import { ConsumptionCardView } from '@/features/home/components/consumption-card-view';
 import { HomeFinancialSummary } from '@/features/home/components/home-financial-summary';
@@ -21,9 +22,9 @@ export function ExploreView() {
 
   return (
     <AuthenticatedScreen
-      contentContainerStyle={styles.container}
+      contentContainerStyle={featureScreenStyles.scrollContent}
       subtitle="Gerencie sua experiência">
-      <ThemedView style={styles.content}>
+      <ThemedView style={featureScreenStyles.content}>
         <SectionHeader
           description="Escolha o cartão que será usado nas próximas compras."
           title="Seus cartões"
@@ -73,15 +74,5 @@ const styles = StyleSheet.create({
   cards: {
     gap: tokens.spacing.md,
     width: '100%',
-  },
-  container: {
-    flexGrow: 1,
-    paddingBottom: tokens.sizes.bottomTabInset + tokens.spacing.lg,
-  },
-  content: {
-    flex: 1,
-    gap: tokens.spacing.lg,
-    paddingHorizontal: tokens.spacing.md,
-    paddingTop: tokens.spacing.xl,
   },
 });

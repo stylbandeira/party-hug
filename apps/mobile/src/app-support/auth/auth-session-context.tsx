@@ -7,7 +7,9 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
+import { clearSessionData } from '@/app-support/auth/session-lifecycle';
 import { dependencies } from '@/app-support/config/dependencies';
 import type { AuthSession } from '@/features/auth/models/auth';
 
@@ -21,6 +23,7 @@ type AuthSessionContextValue = {
 const AuthSessionContext = createContext<AuthSessionContextValue | undefined>(undefined);
 
 export function AuthSessionProvider({ children }: PropsWithChildren) {
+  const queryClient = useQueryClient();
   const [session, setSession] = useState<AuthSession>();
   const [isLoading, setIsLoading] = useState(true);
 
@@ -46,13 +49,12 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
 
   const signOut = useCallback(async () => {
     try {
-      await dependencies.authService.logout();
-    } catch {
-      // Local cleanup must still sign the user out when storage is unavailable.
+      await clearSessionData(dependencies.authService, dependencies.cardSelectionService);
     } finally {
+      queryClient.clear();
       setSession(undefined);
     }
-  }, []);
+  }, [queryClient]);
 
   const value = useMemo(
     () => ({ isLoading, session, signIn: setSession, signOut }),

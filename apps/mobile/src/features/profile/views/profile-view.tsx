@@ -8,18 +8,18 @@ import { AppButton } from '@/components/ui/app-button';
 import { AppCard } from '@/components/ui/app-card';
 import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
-import { showUnavailableFeature } from '@/core/presentation/show-unavailable-feature';
 import { theme as tokens } from '@/core/theme/theme';
+import { featureScreenStyles } from '@/core/theme/feature-screen-styles';
 import { useProfileViewModel } from '@/features/profile/view-models/use-profile-view-model';
-
-const PROFILE_EDITING_ENABLED = false;
 
 export function ProfileView() {
   const viewModel = useProfileViewModel();
 
   return (
-    <AuthenticatedScreen contentContainerStyle={styles.screen} subtitle="Sua conta">
-      <View style={styles.content}>
+    <AuthenticatedScreen
+      contentContainerStyle={featureScreenStyles.scrollContent}
+      subtitle="Sua conta">
+      <View style={featureScreenStyles.content}>
         <SectionHeader description="Confira seus dados pessoais." title="Perfil" />
         <ViewStateContent
           emptyTitle="Perfil não encontrado"
@@ -60,14 +60,7 @@ export function ProfileView() {
               <AppButton
                 accessibilityHint="Funcionalidade desativada nesta versão"
                 label="Editar perfil · Em breve"
-                onPress={() => {
-                  if (!PROFILE_EDITING_ENABLED) {
-                    showUnavailableFeature(
-                      'A edição de perfil.',
-                      'Edição de perfil disponível em breve.',
-                    );
-                  }
-                }}
+                onPress={viewModel.editProfile}
                 style={styles.editButton}
                 variant="secondary"
               />
@@ -94,12 +87,6 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.md,
     width: '100%',
   },
-  content: {
-    flex: 1,
-    gap: tokens.spacing.lg,
-    paddingHorizontal: tokens.spacing.md,
-    paddingTop: tokens.spacing.xl,
-  },
   centeredText: {
     textAlign: 'center',
   },
@@ -120,9 +107,5 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.xs,
     minWidth: 0,
     width: '100%',
-  },
-  screen: {
-    flexGrow: 1,
-    paddingBottom: tokens.sizes.bottomTabInset + tokens.spacing.lg,
   },
 });

@@ -3,8 +3,8 @@
 ## Executar em um telefone Android via ADB
 
 Este fluxo usa um cabo USB e o `adb reverse` para que o telefone acesse o
-Metro e a API que estão rodando no computador. Não é necessário expor portas
-na rede Wi-Fi.
+Metro que está rodando no computador. Não é necessário expor portas na rede
+Wi-Fi, e o aplicativo usa dados locais.
 
 ### 1. Preparar o telefone e o computador
 
@@ -26,30 +26,17 @@ Se você possui o APK compatível do Expo Go no computador, pode instalá-lo com
 adb install -r /caminho/para/Expo-Go.apk
 ```
 
-### 2. Configurar os endereços para o ADB
-
-No arquivo `.env` da raiz do monorepo, use:
-
-```dotenv
-HOST_LAN_IP=127.0.0.1
-EXPO_PUBLIC_DATA_SOURCE=mock
-EXPO_PUBLIC_API_URL=http://127.0.0.1:8000/api
-```
-
-Esses valores são locais e o arquivo `.env` não deve ser versionado.
-
-### 3. Redirecionar as portas para o telefone
+### 2. Redirecionar a porta para o telefone
 
 Execute no computador:
 
 ```bash
 adb reverse tcp:8081 tcp:8081
-adb reverse tcp:8000 tcp:8000
 ```
 
-A porta `8081` é usada pelo Metro/Expo e a `8000` pela API Laravel.
+A porta `8081` é usada pelo Metro/Expo.
 
-### 4. Iniciar o projeto
+### 3. Iniciar o projeto
 
 Na raiz do monorepo:
 
@@ -72,11 +59,10 @@ abra o endereço novamente:
 docker compose restart mobile
 ```
 
-### 5. Encerrar e remover os redirecionamentos
+### 4. Encerrar e remover os redirecionamentos
 
 ```bash
 adb reverse --remove tcp:8081
-adb reverse --remove tcp:8000
 docker compose down
 ```
 
@@ -97,10 +83,8 @@ npm ci
 npx expo start --tunnel
 ```
 
-O túnel publica o Metro para o Expo Go, mas não publica automaticamente a API.
-Ao usar esse modo, `EXPO_PUBLIC_API_URL` precisa apontar para uma URL HTTPS
-acessível pelo telefone ou para o IP do computador na mesma rede. Para conexão
-USB com a API local, prefira o fluxo com `adb reverse` descrito acima.
+O túnel publica o Metro para o Expo Go. Todos os dados usados nesta versão
+são fornecidos por serviços locais substituíveis.
 
 ## Arquitetura
 
@@ -110,7 +94,7 @@ O código de aplicação fica em `src/` e segue separação por responsabilidade
 src/
 ├── app/                  # somente rotas finas do Expo Router
 ├── app-support/          # navegação, providers e configuração
-├── core/                 # API, armazenamento, tema e erros
+├── core/                 # armazenamento, formatação e tema
 ├── components/           # UI, layout e feedback compartilhados
 └── features/             # models, views, view-models e services por domínio
 ```
@@ -124,38 +108,27 @@ Regras de dependência:
 - Views renderizam estado e encaminham eventos apenas para ViewModels.
 - ViewModels concentram estado e regras de apresentação.
 - Models representam os dados do domínio sem depender de React ou Expo.
-- Services expõem interfaces; suas implementações encapsulam API ou storage.
+- Services expõem interfaces; suas implementações encapsulam mocks ou storage.
 - Componentes compartilhados não importam código de uma feature específica.
 
-### Mocks e API
+### Mocks e serviços
 
 O arquivo `src/app-support/config/dependencies.ts` é o composition root do
-aplicativo. A fonte de dados é escolhida em um único lugar pela variável:
-
-```dotenv
-EXPO_PUBLIC_DATA_SOURCE=mock
-```
-
-Os valores aceitos são `mock` e `api`. O valor padrão e todos os ambientes
-atuais usam `mock`, permitindo executar integralmente o Mobile sem backend. Um
-valor diferente dos dois previstos interrompe a inicialização com erro de
-configuração.
+aplicativo. Todos os serviços ativos usam dados locais, permitindo executar
+integralmente o Mobile sem backend ou chamadas HTTP.
 
 Cada feature mantém separadamente:
 
 - o contrato em `services/*-service.ts`;
 - os dados locais em `mocks/mock-*-service.ts`;
-- a implementação desativada em `services/http-*-service.ts` ou
-  `services/api-*-service.ts`.
+- a implementação local isolada em `mocks/`.
 
 No login mockado, qualquer e-mail autentica com sucesso, exceto
 `erro@partyhug.test`, reservado para validar o feedback visual de falha.
 
 Os ViewModels recebem o contrato como argumento e usam a dependência registrada
-somente como valor padrão. Quando `api` for habilitado deliberadamente, o
-composition root selecionará todas as implementações HTTP preparadas; Views e
-ViewModels não precisam ser alterados. Como toda variável `EXPO_PUBLIC_*`, esta
-configuração é pública e não deve conter segredos.
+somente como valor padrão. Assim, outra implementação pode ser injetada sem
+alterar Views, ViewModels ou contratos.
 
 ## Get started
 

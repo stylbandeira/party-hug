@@ -37,6 +37,23 @@ describe('ConsumptionCard', () => {
     expect(summary).toEqual({ availableCredit: 0, consumedAmount: 125, amountToPay: 25 });
   });
 
+  it.each([
+    { creditLimit: 90, consumedAmount: 50, amountToPay: 0, availableCredit: 40 },
+    { creditLimit: 90, consumedAmount: 90, amountToPay: 0, availableCredit: 0 },
+    { creditLimit: 90, consumedAmount: 190, amountToPay: 100, availableCredit: 0 },
+  ])(
+    'calculates the required financial case: credit $creditLimit and consumption $consumedAmount',
+    ({ creditLimit, consumedAmount, amountToPay, availableCredit }) => {
+      const card = createConsumptionCard({ ...baseCard, creditLimit, consumedAmount });
+
+      expect(createHomeSummary(card)).toEqual({
+        amountToPay,
+        availableCredit,
+        consumedAmount,
+      });
+    },
+  );
+
   it('formats monetary values in Brazilian currency', () => {
     expect(formatBRL(1234.56)).toMatch(/^R\$\s?1\.234,56$/);
   });
