@@ -3,6 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { useAuthSession } from '@/app-support/auth/auth-session-context';
+import { navigateToHome } from '@/app-support/navigation/navigation-actions';
 import { ROUTES } from '@/app-support/navigation/routes';
 import { SafeAreaContainer } from '@/components/layout/safe-area-container';
 import { isMenuItemSelected } from '@/components/navigation/menu-selection';
@@ -31,6 +32,12 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
 
   function navigateTo(href: (typeof items)[number]['href']) {
     onClose();
+
+    if (href === ROUTES.home) {
+      navigateToHome(router);
+      return;
+    }
+
     router.navigate(href);
   }
 

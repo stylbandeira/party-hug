@@ -2,6 +2,7 @@ const { beforeEach, describe, expect, it, jest } = require('@jest/globals');
 const { fireEvent, render } = require('@testing-library/react-native');
 
 const mockNavigate = jest.fn();
+const mockDismissTo = jest.fn();
 const mockBack = jest.fn();
 const mockSignOut = jest.fn(async () => undefined);
 const mockAuthSubmit = jest.fn(async () => ({
@@ -11,7 +12,7 @@ const mockAuthSubmit = jest.fn(async () => ({
 
 jest.mock('expo-router', () => ({
   usePathname: () => '/history',
-  useRouter: () => ({ back: mockBack, navigate: mockNavigate }),
+  useRouter: () => ({ back: mockBack, dismissTo: mockDismissTo, navigate: mockNavigate }),
 }));
 jest.mock('expo-symbols', () => ({ SymbolView: 'SymbolView' }));
 jest.mock('react-native-qrcode-svg', () => 'QRCode');
@@ -185,7 +186,8 @@ describe('isolated component rendering', () => {
     expect(screen.getByText('Sair')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Início' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/home');
+    expect(mockDismissTo).toHaveBeenCalledWith('/home');
+    expect(mockNavigate).not.toHaveBeenCalledWith('/home');
     expect(onClose).toHaveBeenCalledTimes(1);
 
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Perfil' }));
