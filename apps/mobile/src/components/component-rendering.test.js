@@ -2,6 +2,7 @@ const { beforeEach, describe, expect, it, jest } = require('@jest/globals');
 const { fireEvent, render } = require('@testing-library/react-native');
 
 const mockNavigate = jest.fn();
+const mockBack = jest.fn();
 const mockSignOut = jest.fn(async () => undefined);
 const mockAuthSubmit = jest.fn(async () => ({
   token: 'journey-token',
@@ -10,7 +11,7 @@ const mockAuthSubmit = jest.fn(async () => ({
 
 jest.mock('expo-router', () => ({
   usePathname: () => '/history',
-  useRouter: () => ({ navigate: mockNavigate }),
+  useRouter: () => ({ back: mockBack, navigate: mockNavigate }),
 }));
 jest.mock('expo-symbols', () => ({ SymbolView: 'SymbolView' }));
 jest.mock('react-native-qrcode-svg', () => 'QRCode');
@@ -50,6 +51,9 @@ jest.mock('@/features/auth/view-models/use-auth-view-model', () => ({
 
 const { EmptyState } = require('@/components/feedback/empty-state');
 const { SideMenu } = require('@/components/navigation/side-menu');
+const {
+  NavigationBackButton,
+} = require('@/components/navigation/navigation-back-button');
 const { SearchInput } = require('@/components/ui/search-input');
 const { AppButton } = require('@/components/ui/app-button');
 const { HistoryEventCard } = require('@/features/history/components/history-event-card');
@@ -177,21 +181,33 @@ describe('isolated component rendering', () => {
     const screen = await render(<SideMenu onClose={onClose} visible />);
 
     expect(screen.getByText('Menu')).toBeTruthy();
+    expect(screen.getByText('Início')).toBeTruthy();
     expect(screen.getByText('Perfil')).toBeTruthy();
     expect(screen.getByText('Histórico')).toBeTruthy();
     expect(screen.getByText('Sair')).toBeTruthy();
 
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Início' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/home');
+    expect(onClose).toHaveBeenCalledTimes(1);
+
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Perfil' }));
     expect(mockNavigate).toHaveBeenCalledWith('/profile');
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(2);
 
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Histórico' }));
     expect(mockNavigate).toHaveBeenCalledWith('/history');
-    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledTimes(3);
 
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Sair' }));
     expect(mockSignOut).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(3);
+    expect(onClose).toHaveBeenCalledTimes(4);
+  });
+
+  it('uses Expo Router history for the shared internal-screen back action', async () => {
+    const screen = await render(<NavigationBackButton />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
+    expect(mockBack).toHaveBeenCalledTimes(1);
   });
 
   it('changes and quickly clears the search input', async () => {

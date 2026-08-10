@@ -18,6 +18,7 @@ type SideMenuProps = {
 };
 
 const items = [
+  { href: ROUTES.home, label: 'Início' },
   { href: ROUTES.profile, label: 'Perfil' },
   { href: ROUTES.history, label: 'Histórico' },
 ];
