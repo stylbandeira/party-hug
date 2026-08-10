@@ -8,6 +8,7 @@ import { SectionHeader } from '@/components/layout/section-header';
 import { SearchInput } from '@/components/ui/search-input';
 import { AppText } from '@/components/ui/app-text';
 import { theme as tokens } from '@/core/theme/theme';
+import { featureScreenStyles } from '@/core/theme/feature-screen-styles';
 import { HistoryEventCard } from '@/features/history/components/history-event-card';
 import { useHistoryViewModel } from '@/features/history/view-models/use-history-view-model';
 
@@ -16,8 +17,10 @@ export function HistoryView() {
   const viewModel = useHistoryViewModel();
 
   return (
-    <AuthenticatedScreen contentContainerStyle={styles.screen} subtitle="Suas movimentações">
-      <View style={styles.content}>
+    <AuthenticatedScreen
+      contentContainerStyle={featureScreenStyles.scrollContent}
+      subtitle="Suas movimentações">
+      <View style={featureScreenStyles.content}>
         <SectionHeader description="Acompanhe seus consumos recentes." title="Histórico" />
         <SearchInput
           accessibilityLabel="Pesquisar histórico"
@@ -61,12 +64,6 @@ export function HistoryView() {
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    gap: tokens.spacing.lg,
-    paddingHorizontal: tokens.spacing.md,
-    paddingTop: tokens.spacing.xl,
-  },
   group: {
     gap: tokens.spacing.sm,
     width: '100%',
@@ -78,9 +75,5 @@ const styles = StyleSheet.create({
   noResults: {
     alignItems: 'center',
     paddingVertical: tokens.spacing.xl,
-  },
-  screen: {
-    flexGrow: 1,
-    paddingBottom: tokens.sizes.bottomTabInset + tokens.spacing.lg,
   },
 });
