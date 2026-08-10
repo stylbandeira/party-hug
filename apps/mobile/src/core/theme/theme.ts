@@ -110,7 +110,12 @@ const sizes = {
   borderWidth: 1,
   controlHeight: 50,
   contentMaxWidth: 800,
-  consumptionCardMinHeight: 200,
+  consumptionCard: {
+    aspectRatio: 85.6 / 53.98,
+    maxWidth: 480,
+    qrCodeMax: 96,
+    qrCodeMin: 72,
+  },
   divider: 1,
   icon: 20,
   iconButton: 24,
@@ -121,7 +126,6 @@ const sizes = {
   },
   headerHeight: 56,
   iconSmall: 14,
-  qrCode: 104,
   loadingStateMinHeight: 240,
   sideMenuMaxWidth: 320,
   logo: {
