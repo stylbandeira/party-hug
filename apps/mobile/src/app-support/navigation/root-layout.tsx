@@ -5,13 +5,16 @@ import { useAuthSession } from '@/app-support/auth/auth-session-context';
 import { AppProviders } from '@/app-support/providers/app-providers';
 import { AnimatedSplashOverlay } from '@/components/feedback/animated-icon';
 import { ScreenContainer } from '@/components/layout/screen-container';
+import { SystemChrome } from '@/components/layout/system-chrome';
 import { LoadingIndicator } from '@/components/ui/loading-indicator';
+import { colorTokens } from '@/core/theme/color-tokens';
 
 void SplashScreen.preventAutoHideAsync();
 
 export function RootLayout() {
   return (
     <AppProviders>
+      <SystemChrome />
       <AnimatedSplashOverlay />
       <RootNavigator />
     </AppProviders>
@@ -30,7 +33,11 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        contentStyle: { backgroundColor: colorTokens.dark.background },
+        headerShown: false,
+      }}>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
