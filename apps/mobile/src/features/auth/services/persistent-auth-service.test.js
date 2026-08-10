@@ -1,6 +1,9 @@
 const { describe, expect, it, jest } = require('@jest/globals');
 
 const { createPersistentAuthService } = require('./persistent-auth-service');
+const {
+  createPersistentSessionService,
+} = require('@/app-support/auth/persistent-session-service');
 
 const session = {
   token: 'persisted-token',
@@ -31,7 +34,10 @@ function createGateway() {
 describe('createPersistentAuthService', () => {
   it('persists and restores a successful login', async () => {
     const storage = createStorage();
-    const service = createPersistentAuthService(createGateway(), storage);
+    const service = createPersistentAuthService(
+      createGateway(),
+      createPersistentSessionService(storage),
+    );
 
     await service.login({ email: session.user.email, password: 'senha' });
 
@@ -41,7 +47,10 @@ describe('createPersistentAuthService', () => {
 
   it('removes the persisted session on logout', async () => {
     const storage = createStorage(JSON.stringify(session));
-    const service = createPersistentAuthService(createGateway(), storage);
+    const service = createPersistentAuthService(
+      createGateway(),
+      createPersistentSessionService(storage),
+    );
 
     await service.logout();
 
@@ -51,7 +60,10 @@ describe('createPersistentAuthService', () => {
 
   it('discards invalid local session data', async () => {
     const storage = createStorage('{invalid-json');
-    const service = createPersistentAuthService(createGateway(), storage);
+    const service = createPersistentAuthService(
+      createGateway(),
+      createPersistentSessionService(storage),
+    );
 
     await expect(service.restoreSession()).resolves.toBeUndefined();
     expect(storage.remove).toHaveBeenCalled();

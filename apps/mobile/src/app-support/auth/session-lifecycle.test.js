@@ -1,6 +1,7 @@
 const { describe, expect, it, jest } = require('@jest/globals');
 
 const { clearSessionData } = require('./session-lifecycle');
+const { createPersistentSessionService } = require('./persistent-session-service');
 const { createPersistentAuthService } = require('@/features/auth/services/persistent-auth-service');
 const {
   createPersistentCardSelectionService,
@@ -31,7 +32,10 @@ describe('authenticated session lifecycle', () => {
       login: jest.fn(async () => session),
       register: jest.fn(async () => session),
     };
-    const authService = createPersistentAuthService(gateway, storage);
+    const authService = createPersistentAuthService(
+      gateway,
+      createPersistentSessionService(storage),
+    );
     const selectionService = createPersistentCardSelectionService(storage);
 
     await authService.login({ email: session.user.email, password: 'senha' });

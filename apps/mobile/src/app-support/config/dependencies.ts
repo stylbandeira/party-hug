@@ -1,3 +1,5 @@
+import { createPersistentSessionService } from '@/app-support/auth/persistent-session-service';
+import type { SessionService } from '@/app-support/auth/session-service';
 import { secureKeyValueStorage } from '@/core/storage/secure-key-value-storage';
 import type { AuthService } from '@/features/auth/services/auth-service';
 import { createPersistentAuthService } from '@/features/auth/services/persistent-auth-service';
@@ -17,12 +19,16 @@ type Dependencies = {
   cardService: CardService;
   historyService: HistoryService;
   profileService: ProfileService;
+  sessionService: SessionService;
 };
 
+const sessionService = createPersistentSessionService(secureKeyValueStorage);
+
 export const dependencies: Dependencies = {
-  authService: createPersistentAuthService(mockAuthService, secureKeyValueStorage),
+  authService: createPersistentAuthService(mockAuthService, sessionService),
   cardSelectionService: createPersistentCardSelectionService(secureKeyValueStorage),
   cardService: mockCardService,
   historyService: mockHistoryService,
   profileService: mockProfileService,
+  sessionService,
 };
