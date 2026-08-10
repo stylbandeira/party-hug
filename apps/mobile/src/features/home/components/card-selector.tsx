@@ -48,8 +48,10 @@ export function CardSelector({ cards, disabled = false, onSelect, selectedCardId
         if (card && card.id !== selectedCardId) onSelect(card.id);
       }}
       ref={listRef}
+      removeClippedSubviews={false}
       renderItem={({ index, item: card }) => {
         const selected = card.id === selectedCardId;
+        const depthStyle = getCardDepthStyle(selected);
 
         return (
           <Pressable
@@ -65,6 +67,7 @@ export function CardSelector({ cards, disabled = false, onSelect, selectedCardId
             style={({ pressed }) => [
               styles.cardButton,
               { width: layout.cardWidth },
+              depthStyle,
               pressed && !disabled && styles.pressed,
             ]}>
             <ConsumptionCardView card={card} layoutWidth={layout.cardWidth} selected={selected} />
@@ -87,7 +90,13 @@ export function getCardCarouselLayout(viewportWidth: number) {
     Math.max(availableWidth - peek, 0),
   );
 
-  return { cardWidth, snapInterval: cardWidth + tokens.spacing.sm };
+  return { cardWidth, snapInterval: Math.max(cardWidth - tokens.spacing.sm, 0) };
+}
+
+export function getCardDepthStyle(selected: boolean) {
+  return selected
+    ? { opacity: 1, transform: [{ scale: 1 }, { translateY: 0 }], zIndex: 2 }
+    : { opacity: 0.62, transform: [{ scale: 0.94 }, { translateY: tokens.spacing.sm }], zIndex: 1 };
 }
 
 export function getCardIndexForOffset(offset: number, snapInterval: number, cardCount: number) {
@@ -99,16 +108,17 @@ export function getCardIndexForOffset(offset: number, snapInterval: number, card
 const styles = StyleSheet.create({
   cardButton: {
     borderRadius: tokens.borderRadius.lg,
+    marginRight: -tokens.spacing.sm,
   },
   content: {
-    gap: tokens.spacing.sm,
     paddingRight: tokens.spacing.xl,
-    paddingVertical: tokens.spacing.xs,
+    paddingVertical: tokens.spacing.md,
   },
   pressed: {
     opacity: tokens.opacity.pressed,
   },
   selector: {
+    overflow: 'visible',
     width: '100%',
   },
 });
