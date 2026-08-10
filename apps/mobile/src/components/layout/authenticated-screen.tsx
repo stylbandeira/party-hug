@@ -4,7 +4,6 @@ import type { ScrollViewProps } from 'react-native';
 
 import { ScrollableScreen } from '@/components/layout/scrollable-screen';
 import { AppHeader } from '@/components/navigation/app-header';
-import { NavigationBackButton } from '@/components/navigation/navigation-back-button';
 import { SideMenu } from '@/components/navigation/side-menu';
 
 type AuthenticatedScreenProps = PropsWithChildren<{
@@ -24,7 +23,7 @@ export function AuthenticatedScreen({
   return (
     <ScrollableScreen contentContainerStyle={contentContainerStyle} padded={false}>
       <AppHeader
-        action={navigationLevel === 'detail' ? <NavigationBackButton /> : undefined}
+        navigationLevel={navigationLevel}
         onMenuPress={() => setIsMenuVisible(true)}
         subtitle={subtitle}
         title="Party Hug"

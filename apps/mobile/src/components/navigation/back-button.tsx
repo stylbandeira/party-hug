@@ -5,7 +5,7 @@ import { AppIconButton } from '@/components/ui/app-icon-button';
 import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
 
-export function NavigationBackButton() {
+export function BackButton() {
   const router = useRouter();
   const colors = useTheme();
 

@@ -51,9 +51,7 @@ jest.mock('@/features/auth/view-models/use-auth-view-model', () => ({
 
 const { EmptyState } = require('@/components/feedback/empty-state');
 const { SideMenu } = require('@/components/navigation/side-menu');
-const {
-  NavigationBackButton,
-} = require('@/components/navigation/navigation-back-button');
+const { BackButton } = require('@/components/navigation/back-button');
 const { SearchInput } = require('@/components/ui/search-input');
 const { AppButton } = require('@/components/ui/app-button');
 const { HistoryEventCard } = require('@/features/history/components/history-event-card');
@@ -204,7 +202,7 @@ describe('isolated component rendering', () => {
   });
 
   it('uses Expo Router history for the shared internal-screen back action', async () => {
-    const screen = await render(<NavigationBackButton />);
+    const screen = await render(<BackButton />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
     expect(mockBack).toHaveBeenCalledTimes(1);
