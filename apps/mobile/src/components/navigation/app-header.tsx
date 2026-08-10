@@ -5,17 +5,27 @@ import { StyleSheet, View, type ViewProps } from 'react-native';
 import { AppIconButton } from '@/components/ui/app-icon-button';
 import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
+import { BackButton } from '@/components/navigation/back-button';
 import { theme as tokens } from '@/core/theme/theme';
 import { useTheme } from '@/core/theme/use-theme';
 
 type AppHeaderProps = ViewProps & {
   action?: ReactNode;
+  navigationLevel?: 'detail' | 'main';
   onMenuPress: () => void;
   subtitle?: string;
   title: string;
 };
 
-export function AppHeader({ action, onMenuPress, style, subtitle, title, ...props }: AppHeaderProps) {
+export function AppHeader({
+  action,
+  navigationLevel = 'main',
+  onMenuPress,
+  style,
+  subtitle,
+  title,
+  ...props
+}: AppHeaderProps) {
   const colors = useTheme();
 
   return (
@@ -40,7 +50,7 @@ export function AppHeader({ action, onMenuPress, style, subtitle, title, ...prop
             </AppText>
           )}
         </View>
-        {action}
+        {action ?? (navigationLevel === 'detail' ? <BackButton /> : undefined)}
       </View>
       <Divider />
     </View>
