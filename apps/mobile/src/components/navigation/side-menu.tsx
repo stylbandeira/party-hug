@@ -51,7 +51,7 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
                 <SymbolView
                   name={{ android: 'close', ios: 'xmark', web: 'close' }}
                   size={tokens.sizes.iconButton}
-                  tintColor={colors.text}
+                  tintColor={colors.icon}
                 />
               }
               onPress={onClose}

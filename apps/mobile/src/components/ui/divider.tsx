@@ -14,7 +14,7 @@ export function Divider({ orientation = 'horizontal', style, ...props }: Divider
     <View
       accessibilityRole="none"
       style={[
-        { backgroundColor: colors.inputBorder },
+        { backgroundColor: colors.border },
         orientation === 'horizontal'
           ? { height: tokens.sizes.divider, width: '100%' }
           : { height: '100%', width: tokens.sizes.divider },

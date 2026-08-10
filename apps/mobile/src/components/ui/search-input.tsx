@@ -20,7 +20,7 @@ export function SearchInput({ onClear, placeholder = 'Buscar', value, ...props }
         <SymbolView
           name={{ android: 'search', ios: 'magnifyingglass', web: 'search' }}
           size={tokens.sizes.icon}
-          tintColor={colors.muted}
+          tintColor={colors.iconMuted}
         />
       }
       placeholder={placeholder}
@@ -33,7 +33,7 @@ export function SearchInput({ onClear, placeholder = 'Buscar', value, ...props }
               <SymbolView
                 name={{ android: 'close', ios: 'xmark.circle.fill', web: 'close' }}
                 size={tokens.sizes.icon}
-                tintColor={colors.muted}
+                tintColor={colors.iconMuted}
               />
             }
             onPress={onClear}

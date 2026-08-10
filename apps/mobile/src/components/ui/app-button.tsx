@@ -28,17 +28,30 @@ export function AppButton({
   const colors = useTheme();
   const isDisabled = disabled || loading;
   const backgroundColor = {
-    danger: colors.danger,
+    danger: colors.error,
     ghost: tokens.colors.static.transparent,
-    primary: colors.primary,
-    secondary: colors.surfaceSelected,
+    primary: colors.buttonPrimary,
+    secondary: colors.buttonSecondary,
   }[variant];
-  const foregroundColor = {
+  const pressedBackgroundColor = {
+    danger: colors.error,
+    ghost: colors.buttonSecondary,
+    primary: colors.buttonPrimaryPressed,
+    secondary: colors.buttonSecondaryPressed,
+  }[variant];
+  const disabledBackgroundColor = {
+    danger: colors.buttonPrimaryDisabled,
+    ghost: tokens.colors.static.transparent,
+    primary: colors.buttonPrimaryDisabled,
+    secondary: colors.buttonSecondaryDisabled,
+  }[variant];
+  const variantForegroundColor = {
     danger: 'onDanger',
     ghost: 'primary',
     primary: 'onPrimary',
-    secondary: 'text',
+    secondary: 'onSecondary',
   } as const;
+  const foregroundColor = isDisabled ? 'onDisabled' : variantForegroundColor[variant];
 
   return (
     <Pressable
@@ -47,14 +60,12 @@ export function AppButton({
       disabled={isDisabled}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor },
-        pressed && styles.pressed,
-        isDisabled && styles.disabled,
+        { backgroundColor: isDisabled ? disabledBackgroundColor : pressed ? pressedBackgroundColor : backgroundColor },
         style,
       ]}
       {...props}>
-      {loading ? <LoadingIndicator color={foregroundColor[variant]} /> : icon}
-      <AppText color={foregroundColor[variant]} variant="captionStrong">
+      {loading ? <LoadingIndicator color={foregroundColor} /> : icon}
+      <AppText color={foregroundColor} variant="captionStrong">
         {label}
       </AppText>
     </Pressable>
@@ -70,11 +81,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: tokens.sizes.controlHeight,
     paddingHorizontal: tokens.spacing.md,
-  },
-  disabled: {
-    opacity: tokens.opacity.disabled,
-  },
-  pressed: {
-    opacity: tokens.opacity.pressed,
   },
 });

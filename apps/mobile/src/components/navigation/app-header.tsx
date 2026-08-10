@@ -27,7 +27,7 @@ export function AppHeader({ action, onMenuPress, style, subtitle, title, ...prop
             <SymbolView
               name={{ android: 'menu', ios: 'line.3.horizontal', web: 'menu' }}
               size={tokens.sizes.iconButton}
-              tintColor={colors.text}
+              tintColor={colors.icon}
             />
           }
           onPress={onMenuPress}
