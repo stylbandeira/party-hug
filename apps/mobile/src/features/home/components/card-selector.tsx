@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { FlatList, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { useRef, useState } from 'react';
+import { Animated, FlatList, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { theme as tokens } from '@/core/theme/theme';
 import { ConsumptionCardView } from '@/features/home/components/consumption-card-view';
@@ -12,14 +12,21 @@ type CardSelectorProps = {
   selectedCardId?: string;
 };
 
+export const CARD_DEPTH = {
+  inactiveOpacity: 0.62,
+  inactiveScale: 0.94,
+  inactiveTranslateY: tokens.spacing.sm,
+} as const;
+
 export function CardSelector({ cards, disabled = false, onSelect, selectedCardId }: CardSelectorProps) {
   const listRef = useRef<FlatList<ConsumptionCard>>(null);
+  const [scrollX] = useState(() => new Animated.Value(0));
   const { width } = useWindowDimensions();
   const layout = getCardCarouselLayout(width);
   const initialIndex = Math.max(cards.findIndex((card) => card.id === selectedCardId), 0);
 
   return (
-    <FlatList
+    <Animated.FlatList
       accessibilityLabel="Selecionar cartão"
       contentContainerStyle={styles.content}
       data={cards}
@@ -47,33 +54,61 @@ export function CardSelector({ cards, disabled = false, onSelect, selectedCardId
 
         if (card && card.id !== selectedCardId) onSelect(card.id);
       }}
+      onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
+        useNativeDriver: true,
+      })}
       ref={listRef}
       removeClippedSubviews={false}
       renderItem={({ index, item: card }) => {
         const selected = card.id === selectedCardId;
-        const depthStyle = getCardDepthStyle(selected);
+        const inputRange = [
+          (index - 1) * layout.snapInterval,
+          index * layout.snapInterval,
+          (index + 1) * layout.snapInterval,
+        ];
+        const opacity = scrollX.interpolate({
+          extrapolate: 'clamp',
+          inputRange,
+          outputRange: [CARD_DEPTH.inactiveOpacity, 1, CARD_DEPTH.inactiveOpacity],
+        });
+        const scale = scrollX.interpolate({
+          extrapolate: 'clamp',
+          inputRange,
+          outputRange: [CARD_DEPTH.inactiveScale, 1, CARD_DEPTH.inactiveScale],
+        });
+        const translateY = scrollX.interpolate({
+          extrapolate: 'clamp',
+          inputRange,
+          outputRange: [CARD_DEPTH.inactiveTranslateY, 0, CARD_DEPTH.inactiveTranslateY],
+        });
 
         return (
-          <Pressable
-            accessibilityHint="Toque para usar este cartão"
-            accessibilityLabel={card.eventName ?? card.venueName}
-            accessibilityRole="button"
-            accessibilityState={{ disabled, selected }}
-            disabled={disabled}
-            onPress={() => {
-              listRef.current?.scrollToIndex({ animated: true, index });
-              if (!selected) onSelect(card.id);
-            }}
-            style={({ pressed }) => [
-              styles.cardButton,
-              { width: layout.cardWidth },
-              depthStyle,
-              pressed && !disabled && styles.pressed,
+          <Animated.View
+            style={[
+              styles.cardLayer,
+              { opacity, transform: [{ scale }, { translateY }], width: layout.cardWidth },
+              { zIndex: selected ? 2 : 1 },
             ]}>
-            <ConsumptionCardView card={card} layoutWidth={layout.cardWidth} selected={selected} />
-          </Pressable>
+            <Pressable
+              accessibilityHint="Toque para usar este cartão"
+              accessibilityLabel={card.eventName ?? card.venueName}
+              accessibilityRole="button"
+              accessibilityState={{ disabled, selected }}
+              disabled={disabled}
+              onPress={() => {
+                listRef.current?.scrollToIndex({ animated: true, index });
+                if (!selected) onSelect(card.id);
+              }}
+              style={({ pressed }) => [
+                styles.cardButton,
+                pressed && !disabled && styles.pressed,
+              ]}>
+              <ConsumptionCardView card={card} layoutWidth={layout.cardWidth} selected={selected} />
+            </Pressable>
+          </Animated.View>
         );
       }}
+      scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false}
       snapToAlignment="start"
       snapToInterval={layout.snapInterval}
@@ -93,12 +128,6 @@ export function getCardCarouselLayout(viewportWidth: number) {
   return { cardWidth, snapInterval: Math.max(cardWidth - tokens.spacing.sm, 0) };
 }
 
-export function getCardDepthStyle(selected: boolean) {
-  return selected
-    ? { opacity: 1, transform: [{ scale: 1 }, { translateY: 0 }], zIndex: 2 }
-    : { opacity: 0.62, transform: [{ scale: 0.94 }, { translateY: tokens.spacing.sm }], zIndex: 1 };
-}
-
 export function getCardIndexForOffset(offset: number, snapInterval: number, cardCount: number) {
   if (cardCount <= 0 || snapInterval <= 0) return 0;
 
@@ -108,6 +137,9 @@ export function getCardIndexForOffset(offset: number, snapInterval: number, card
 const styles = StyleSheet.create({
   cardButton: {
     borderRadius: tokens.borderRadius.lg,
+    width: '100%',
+  },
+  cardLayer: {
     marginRight: -tokens.spacing.sm,
   },
   content: {

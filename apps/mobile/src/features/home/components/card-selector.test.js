@@ -1,8 +1,8 @@
 const { describe, expect, it } = require('@jest/globals');
 
 const {
+  CARD_DEPTH,
   getCardCarouselLayout,
-  getCardDepthStyle,
   getCardIndexForOffset,
 } = require('./card-selector');
 
@@ -21,16 +21,11 @@ describe('card carousel layout', () => {
     expect(getCardIndexForOffset(-100, 256, 3)).toBe(0);
   });
 
-  it('places inactive cards behind the selected card', () => {
-    expect(getCardDepthStyle(true)).toEqual({
-      opacity: 1,
-      transform: [{ scale: 1 }, { translateY: 0 }],
-      zIndex: 2,
-    });
-    expect(getCardDepthStyle(false)).toEqual({
-      opacity: 0.62,
-      transform: [{ scale: 0.94 }, { translateY: 8 }],
-      zIndex: 1,
+  it('defines the continuous inactive-card animation targets', () => {
+    expect(CARD_DEPTH).toEqual({
+      inactiveOpacity: 0.62,
+      inactiveScale: 0.94,
+      inactiveTranslateY: 8,
     });
   });
 });
