@@ -7,6 +7,38 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Acessar o container da API
+
+Execute os comandos abaixo na raiz do monorepo, onde está o arquivo
+`docker-compose.yml`.
+
+Com o serviço da API já iniciado, abra um shell no container em execução:
+
+```bash
+docker compose exec api sh
+```
+
+Se o serviço não estiver em execução, crie um container temporário para acessar
+o mesmo ambiente da API:
+
+```bash
+docker compose run --rm --no-deps api sh
+```
+
+Para confirmar o estado do serviço antes de entrar:
+
+```bash
+docker compose ps api
+```
+
+Depois de acessar o container, comandos Laravel podem ser executados
+diretamente, por exemplo:
+
+```bash
+php artisan migrate
+php artisan test
+```
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
