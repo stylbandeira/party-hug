@@ -1,7 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AuthError, authClient } from "@/lib/auth/client";
+import type { RegisterRequest } from "@/lib/auth/types";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -44,7 +47,8 @@ const registerSchema = z.object({
 type RegisterFields = z.infer<typeof registerSchema>;
 
 export function RegisterForm() {
-  const { register, handleSubmit, control, setValue, clearErrors, formState: { errors, isSubmitting } } =
+  const router = useRouter();
+  const { register, handleSubmit, control, setValue, setError, clearErrors, formState: { errors, isSubmitting } } =
     useForm<RegisterFields>({
       resolver: zodResolver(registerSchema),
       defaultValues: { userType: "admin", companyDocument: "cnpj", name: "", email: "", phone: "", cpf: "", cnpj: "", password: "", passwordConfirmation: "" },
@@ -58,8 +62,59 @@ export function RegisterForm() {
     clearErrors(["cpf", "cnpj"]);
   };
 
+  const submit = async (fields: RegisterFields) => {
+    const payload: RegisterRequest = {
+      name: fields.name.trim(),
+      email: fields.email.trim(),
+      password: fields.password,
+      password_confirmation: fields.passwordConfirmation,
+      user_type: fields.userType,
+      phone: fields.phone || undefined,
+      ...(usesCpf ? { cpf: fields.cpf } : { cnpj: fields.cnpj }),
+    };
+
+    try {
+      await authClient.register(payload);
+      router.replace("/");
+    } catch (error) {
+      if (!(error instanceof AuthError)) {
+        setError("root", { message: "Não foi possível criar sua conta. Tente novamente." });
+        return;
+      }
+
+      const fieldMap: Record<string, keyof RegisterFields> = {
+        name: "name",
+        email: "email",
+        password: "password",
+        password_confirmation: "passwordConfirmation",
+        user_type: "userType",
+        cpf: "cpf",
+        cnpj: "cnpj",
+        phone: "phone",
+      };
+      let mappedError = false;
+
+      for (const [apiField, messages] of Object.entries(error.errors ?? {})) {
+        const field = fieldMap[apiField];
+        const message = messages[0];
+        if (field && message) {
+          setError(field, { type: "server", message });
+          mappedError = true;
+        }
+      }
+
+      if (!mappedError) setError("root", { message: error.message });
+    }
+  };
+
   return (
-    <form className="register-form" onSubmit={handleSubmit(() => undefined)} noValidate>
+    <form className="register-form" onSubmit={handleSubmit(submit)} noValidate>
+      {errors.root && (
+        <div className="form-alert" role="alert">
+          <strong>Não foi possível criar sua conta</strong>
+          <span>{errors.root.message}</span>
+        </div>
+      )}
       <fieldset className="profile-picker">
         <legend>Qual é o seu perfil?</legend>
         <div className="profile-grid">
@@ -71,6 +126,7 @@ export function RegisterForm() {
             </button>
           ))}
         </div>
+        {errors.userType && <p className="field-error" role="alert">{errors.userType.message}</p>}
       </fieldset>
 
       <div className="register-form__divider" />

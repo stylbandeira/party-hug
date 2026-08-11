@@ -1,4 +1,4 @@
-import type { ApiLoginResponse } from "./types";
+import type { ApiLoginResponse, ApiRegisterResponse, RegisterRequest } from "./types";
 
 export const AUTH_COOKIE = "party_hug_session";
 
@@ -18,6 +18,13 @@ export async function loginAtApi(email: string, password: string): Promise<ApiLo
   return upstreamRequest<ApiLoginResponse>("/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function registerAtApi(data: RegisterRequest): Promise<ApiRegisterResponse> {
+  return upstreamRequest<ApiRegisterResponse>("/register", {
+    method: "POST",
+    body: JSON.stringify(data),
   });
 }
 

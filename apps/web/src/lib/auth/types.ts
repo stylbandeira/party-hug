@@ -34,3 +34,16 @@ export type ApiAuthenticatedUserResponse = {
     profile: Record<string, string | null>;
   };
 };
+
+export type RegisterRequest = {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  user_type: UserProfile;
+  cpf?: string;
+  cnpj?: string;
+  phone?: string;
+};
+
+export type ApiRegisterResponse = { data: AuthenticatedUser };

@@ -36,4 +36,49 @@ describe("authClient", () => {
     await expect(authClient.logout()).resolves.toBeNull();
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/logout", expect.objectContaining({ method: "POST" }));
   });
+
+  it("registers through the BFF with the Laravel request contract", async () => {
+    const user = { id: 2, name: "Cliente", email: "client@partyhug.test" };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(user, { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const payload = {
+      name: "Cliente",
+      email: "client@partyhug.test",
+      password: "Password1!",
+      password_confirmation: "Password1!",
+      user_type: "client" as const,
+      cpf: "52998224725",
+    };
+
+    await expect(authClient.register(payload)).resolves.toEqual(user);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/auth/register",
+      expect.objectContaining({ method: "POST", body: JSON.stringify(payload) }),
+    );
+  });
+
+  it("preserves Laravel validation errors for their corresponding fields", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
+      message: "The given data was invalid.",
+      errors: { email: ["O e-mail já está em uso."], cpf: ["O CPF informado é inválido."] },
+    }, { status: 422 })));
+
+    try {
+      await authClient.register({
+        name: "Cliente",
+        email: "client@partyhug.test",
+        password: "Password1!",
+        password_confirmation: "Password1!",
+        user_type: "client",
+        cpf: "00000000000",
+      });
+      expect.unreachable("The request should reject");
+    } catch (error) {
+      expect(error).toBeInstanceOf(AuthError);
+      expect((error as AuthError).errors).toEqual({
+        email: ["O e-mail já está em uso."],
+        cpf: ["O CPF informado é inválido."],
+      });
+    }
+  });
 });

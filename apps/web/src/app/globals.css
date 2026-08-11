@@ -413,6 +413,7 @@ a {
 .register-heading h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.055em; }
 .register-heading > p:last-child { margin: 0.8rem 0 0; color: var(--color-text-muted); }
 .register-form { margin-top: 2.5rem; }
+.register-form > .form-alert { margin-bottom: 1.5rem; }
 .profile-picker { margin: 0; padding: 0; border: 0; }
 .profile-picker legend, .field-label { margin-bottom: 0.75rem; color: var(--color-text); font-size: 0.85rem; font-weight: 650; }
 .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
