@@ -117,4 +117,60 @@ class RegisterEndpointTest extends TestCase
         $response->assertUnprocessable()->assertJsonValidationErrors($invalidField);
         $this->assertDatabaseCount('users', 0);
     }
+
+    public function test_rejects_a_duplicated_email(): void
+    {
+        User::factory()->client()->create(['email' => 'client@partyhug.test']);
+
+        $this->postJson('/api/register', $this->validClientPayload([
+            'email' => ' CLIENT@PARTYHUG.TEST ',
+        ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    /** @return iterable<string, array{array<string, string>, string}> */
+    public static function invalidRegistrationData(): iterable
+    {
+        yield 'invalid CPF' => [['cpf' => '529.982.247-24'], 'cpf'];
+        yield 'invalid CNPJ' => [[
+            'user_type' => 'company',
+            'cpf' => '',
+            'cnpj' => '11.222.333/0001-80',
+        ], 'cnpj'];
+        yield 'weak password' => [[
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ], 'password'];
+    }
+
+    /** @param array<string, string> $overrides */
+    #[DataProvider('invalidRegistrationData')]
+    public function test_rejects_invalid_documents_and_weak_passwords(array $overrides, string $field): void
+    {
+        $this->postJson('/api/register', $this->validClientPayload($overrides))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($field);
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    /**
+     * @param  array<string, string>  $overrides
+     * @return array<string, string>
+     */
+    private function validClientPayload(array $overrides = []): array
+    {
+        return [
+            'name' => 'Cliente Party Hug',
+            'email' => 'client@partyhug.test',
+            'password' => 'Password1!',
+            'password_confirmation' => 'Password1!',
+            'user_type' => 'client',
+            'cpf' => '529.982.247-25',
+            ...$overrides,
+        ];
+    }
 }
