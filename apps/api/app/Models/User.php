@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\UserStatus;
 use App\Enums\UserType;
+use App\Services\Documents\DocumentNormalizer;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -57,22 +58,11 @@ class User extends Authenticatable
 
     protected function cpf(): Attribute
     {
-        return Attribute::make(set: fn (?string $value): ?string => self::normalizeDocument($value));
+        return Attribute::make(set: DocumentNormalizer::normalize(...));
     }
 
     protected function cnpj(): Attribute
     {
-        return Attribute::make(set: fn (?string $value): ?string => self::normalizeDocument($value));
-    }
-
-    private static function normalizeDocument(?string $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $digits = preg_replace('/\D+/', '', $value);
-
-        return $digits !== '' ? $digits : null;
+        return Attribute::make(set: DocumentNormalizer::normalize(...));
     }
 }

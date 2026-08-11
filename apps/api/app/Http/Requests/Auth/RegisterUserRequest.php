@@ -4,6 +4,10 @@ namespace App\Http\Requests\Auth;
 
 use App\DTOs\Auth\RegisterUserData;
 use App\Enums\UserType;
+use App\Rules\UniqueDocument;
+use App\Rules\ValidCnpj;
+use App\Rules\ValidCpf;
+use App\Services\Documents\DocumentNormalizer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -23,14 +27,31 @@ class RegisterUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
             'user_type' => ['required', Rule::enum(UserType::class)],
-            'cpf' => ['nullable', 'string', 'required_if:user_type,admin,client', 'required_without:cnpj'],
+            'cpf' => [
+                'nullable',
+                'string',
+                'required_if:user_type,admin,client',
+                'required_without:cnpj',
+                new ValidCpf,
+                UniqueDocument::cpf(),
+            ],
             'cnpj' => [
                 'nullable',
                 'string',
                 Rule::requiredIf(fn (): bool => $this->input('user_type') === UserType::Company->value && ! $this->filled('cpf')),
+                new ValidCnpj,
+                UniqueDocument::cnpj(),
             ],
             'phone' => ['nullable', 'string', 'max:20'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'cpf' => DocumentNormalizer::normalize($this->stringValue('cpf')),
+            'cnpj' => DocumentNormalizer::normalize($this->stringValue('cnpj')),
+        ]);
     }
 
     public function toDto(): RegisterUserData
@@ -51,5 +72,12 @@ class RegisterUserRequest extends FormRequest
         $value = $this->input($key);
 
         return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    private function stringValue(string $key): ?string
+    {
+        $value = $this->input($key);
+
+        return is_string($value) ? $value : null;
     }
 }
