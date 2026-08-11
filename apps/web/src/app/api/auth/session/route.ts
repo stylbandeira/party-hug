@@ -1,4 +1,5 @@
-import { AUTH_COOKIE, authenticatedApiRequest, UpstreamApiError } from "@/lib/auth/server";
+import { AUTH_COOKIE } from "@/lib/auth/constants";
+import { authenticatedApiRequest, UpstreamApiError } from "@/lib/auth/server";
 import type { ApiAuthenticatedUserResponse } from "@/lib/auth/types";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";

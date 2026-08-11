@@ -1,7 +1,5 @@
 import type { ApiLoginResponse, ApiRegisterResponse, RegisterRequest } from "./types";
 
-export const AUTH_COOKIE = "party_hug_session";
-
 const apiUrl = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL;
 
 export class UpstreamApiError extends Error {

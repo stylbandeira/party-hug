@@ -1,12 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AuthError, authClient } from "@/lib/auth/client";
+import { AuthError } from "@/lib/auth/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useAuth } from "./auth-provider";
 
 const loginSchema = z.object({
   email: z
@@ -22,6 +23,7 @@ type LoginFields = z.infer<typeof loginSchema>;
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
+  const { login, status } = useAuth();
   const {
     register,
     handleSubmit,
@@ -33,12 +35,12 @@ export function LoginForm() {
   });
 
   useEffect(() => {
-    authClient.session().then(() => router.replace("/dashboard")).catch(() => undefined);
-  }, [router]);
+    if (status === "authenticated") router.replace("/dashboard");
+  }, [router, status]);
 
   const submit = async (fields: LoginFields) => {
     try {
-      await authClient.login(fields);
+      await login(fields);
       router.replace("/dashboard");
     } catch (error) {
       setError("root", {
