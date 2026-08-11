@@ -1,8 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AuthError, authClient } from "@/lib/auth/client";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -19,21 +21,40 @@ type LoginFields = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginFields>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
 
-  const submit = () => {
-    // A autenticação será conectada ao serviço Web em uma tarefa dedicada.
+  useEffect(() => {
+    authClient.session().then(() => router.replace("/dashboard")).catch(() => undefined);
+  }, [router]);
+
+  const submit = async (fields: LoginFields) => {
+    try {
+      await authClient.login(fields);
+      router.replace("/dashboard");
+    } catch (error) {
+      setError("root", {
+        message: error instanceof AuthError ? error.message : "Não foi possível entrar. Tente novamente.",
+      });
+    }
   };
 
   return (
     <form className="login-form" onSubmit={handleSubmit(submit)} noValidate>
+      {errors.root && (
+        <div className="form-alert" role="alert">
+          <strong>Não foi possível entrar</strong>
+          <span>{errors.root.message}</span>
+        </div>
+      )}
       <div className="form-field">
         <label htmlFor="email">E-mail</label>
         <div className="input-wrap">
