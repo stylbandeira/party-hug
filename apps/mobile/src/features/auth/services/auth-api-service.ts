@@ -31,12 +31,24 @@ export class AuthApiService implements AuthGateway {
     };
   }
 
-  register(registration: Registration) {
-    return this.client.request<RegisterResponse, RegisterRequest>(API_ENDPOINTS.auth.register, {
+  async register(registration: Registration) {
+    const body: RegisterRequest = {
+      name: registration.name,
+      email: registration.email,
+      password: registration.password,
+      password_confirmation: registration.passwordConfirmation,
+      user_type: 'client',
+      cpf: registration.cpf,
+      ...(registration.phone ? { phone: registration.phone } : {}),
+    };
+
+    await this.client.request<RegisterResponse, RegisterRequest>(API_ENDPOINTS.auth.register, {
       authenticated: false,
-      body: registration,
+      body,
       method: 'POST',
     });
+
+    return this.login({ email: registration.email, password: registration.password });
   }
 
   logout() {

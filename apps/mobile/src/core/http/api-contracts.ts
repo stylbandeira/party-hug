@@ -1,4 +1,4 @@
-import type { AuthCredentials, AuthSession, Registration } from '@/features/auth/models/auth';
+import type { AuthCredentials } from '@/features/auth/models/auth';
 import type { ConsumptionEvent } from '@/features/history/models/consumption-event';
 import type { ConsumptionCard } from '@/features/home/models/consumption-card';
 import type { HomeSummary } from '@/features/home/models/home-summary';
@@ -18,8 +18,18 @@ export type LoginResponse = {
   };
 };
 
-export type RegisterRequest = Registration;
-export type RegisterResponse = AuthSession;
+export type RegisterRequest = {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  user_type: 'client';
+  cpf: string;
+  phone?: string;
+};
+export type RegisterResponse = {
+  data: LoginResponse['data']['user'];
+};
 
 export type LogoutRequest = undefined;
 export type LogoutResponse = undefined;

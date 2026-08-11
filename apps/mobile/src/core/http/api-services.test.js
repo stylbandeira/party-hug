@@ -39,6 +39,54 @@ describe('API services', () => {
     });
   });
 
+  it('registers only client users and logs in after a successful registration', async () => {
+    const loginResponse = {
+      data: {
+        profile: 'client',
+        token: 'registered-token',
+        token_type: 'Bearer',
+        user: { id: 7, name: 'Cliente', email: 'cliente@partyhug.test' },
+      },
+    };
+    const client = {
+      request: jest.fn()
+        .mockResolvedValueOnce({ data: loginResponse.data.user })
+        .mockResolvedValueOnce(loginResponse),
+    };
+    const service = new AuthApiService(client);
+
+    await expect(service.register({
+      name: 'Cliente',
+      email: 'cliente@partyhug.test',
+      password: 'Password1!',
+      passwordConfirmation: 'Password1!',
+      cpf: '529.982.247-25',
+      phone: '(81) 99999-9999',
+    })).resolves.toEqual({
+      token: 'registered-token',
+      user: { id: '7', name: 'Cliente', email: 'cliente@partyhug.test' },
+    });
+
+    expect(client.request).toHaveBeenNthCalledWith(1, API_ENDPOINTS.auth.register, {
+      authenticated: false,
+      body: {
+        name: 'Cliente',
+        email: 'cliente@partyhug.test',
+        password: 'Password1!',
+        password_confirmation: 'Password1!',
+        user_type: 'client',
+        cpf: '529.982.247-25',
+        phone: '(81) 99999-9999',
+      },
+      method: 'POST',
+    });
+    expect(client.request).toHaveBeenNthCalledWith(2, API_ENDPOINTS.auth.login, {
+      authenticated: false,
+      body: { email: 'cliente@partyhug.test', password: 'Password1!' },
+      method: 'POST',
+    });
+  });
+
   it('uses centralized card routes and normalizes financial values', async () => {
     const card = {
       id: 'card-1',

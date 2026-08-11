@@ -43,6 +43,9 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
+  const [cpf, setCpf] = useState('');
+  const [phone, setPhone] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -56,7 +59,14 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
       let session: AuthSession;
 
       if (mode === 'signup') {
-        session = await service.register({ name: name.trim(), email: email.trim(), password });
+        session = await service.register({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          passwordConfirmation,
+          cpf: cpf.trim(),
+          phone: phone.trim() || undefined,
+        });
       } else {
         session = await service.login({ email: email.trim(), password });
       }
@@ -71,6 +81,7 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
 
   return {
     copy,
+    cpf,
     email,
     error,
     isLoading: isSubmitting,
@@ -79,10 +90,15 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
     mode,
     name,
     password,
+    passwordConfirmation,
+    phone,
+    setCpf,
     setEmail,
     setMode,
     setName,
     setPassword,
+    setPasswordConfirmation,
+    setPhone,
     submit,
     state: resolveViewState({
       hasError: error !== undefined,
