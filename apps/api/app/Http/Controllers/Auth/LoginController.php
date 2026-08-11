@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Auth;
 use App\Actions\Auth\LoginAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
-use Illuminate\Http\JsonResponse;
+use App\Http\Resources\AuthenticatedSessionResource;
 
 final class LoginController extends Controller
 {
-    public function __invoke(LoginRequest $request, LoginAction $action): JsonResponse
+    public function __invoke(LoginRequest $request, LoginAction $action): AuthenticatedSessionResource
     {
-        $user = $action->execute($request->toDto());
+        $session = $action->execute($request->toDto());
 
-        return response()->json(['user' => $user]);
+        return new AuthenticatedSessionResource($session);
     }
 }

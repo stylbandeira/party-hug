@@ -39,12 +39,14 @@ class AuthActionsTest extends TestCase
             'password' => 'StrongPassword1',
         ]);
 
-        $authenticated = app(LoginAction::class)->execute(new LoginData(
+        $session = app(LoginAction::class)->execute(new LoginData(
             email: ' CLIENT@PARTYHUG.TEST ',
             password: 'StrongPassword1',
         ));
 
-        $this->assertTrue($authenticated->is($user));
+        $this->assertTrue($session->user->is($user));
+        $this->assertNotSame('', $session->token);
+        $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 
     public function test_login_action_rejects_invalid_credentials(): void

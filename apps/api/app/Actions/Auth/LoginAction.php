@@ -2,6 +2,7 @@
 
 namespace App\Actions\Auth;
 
+use App\DTOs\Auth\AuthenticatedSessionData;
 use App\DTOs\Auth\LoginData;
 use App\Enums\UserStatus;
 use App\Models\User;
@@ -13,7 +14,7 @@ final class LoginAction
     /**
      * @throws AuthenticationException
      */
-    public function execute(LoginData $data): User
+    public function execute(LoginData $data): AuthenticatedSessionData
     {
         $user = User::query()->where('email', mb_strtolower(trim($data->email)))->first();
 
@@ -27,6 +28,9 @@ final class LoginAction
             throw new AuthenticationException('Invalid credentials.');
         }
 
-        return $user;
+        return new AuthenticatedSessionData(
+            user: $user,
+            token: $user->createToken('party-hug-client')->plainTextToken,
+        );
     }
 }
