@@ -49,6 +49,12 @@ export function ProfileView() {
               <View style={styles.details}>
                 <ProfileField label="Telefone" value={viewModel.profile.phone} />
                 <ProfileField label="CPF" value={viewModel.profile.cpf} />
+                {viewModel.profile.userType && (
+                  <ProfileField label="Tipo de conta" value={viewModel.profile.userType} />
+                )}
+                {viewModel.profile.status && (
+                  <ProfileField label="Situação" value={viewModel.profile.status} />
+                )}
                 {viewModel.profile.birthDate && (
                   <ProfileField
                     label="Data de nascimento"

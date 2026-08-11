@@ -6,4 +6,6 @@ export type UserProfile = {
   cpf?: string;
   birthDate?: string;
   avatarUrl?: string;
+  status?: 'active' | 'inactive';
+  userType?: 'admin' | 'company' | 'client';
 };

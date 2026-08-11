@@ -107,10 +107,31 @@ describe('API services', () => {
   });
 
   it('uses centralized profile and history routes', async () => {
-    const profileClient = createClient({ id: 'profile-1' });
+    const profileClient = createClient({
+      data: {
+        user: {
+          id: 10,
+          name: 'Cliente Party Hug',
+          email: 'cliente@partyhug.test',
+          phone: '81999991234',
+          cpf: '52998224725',
+          status: 'active',
+        },
+        user_type: 'client',
+        profile: { cpf: '52998224725', phone: '81999991234' },
+      },
+    });
     const historyClient = createClient([]);
 
-    await new ProfileApiService(profileClient).getProfile();
+    await expect(new ProfileApiService(profileClient).getProfile()).resolves.toEqual({
+      id: '10',
+      name: 'Cliente Party Hug',
+      email: 'cliente@partyhug.test',
+      phone: '81999991234',
+      cpf: '52998224725',
+      status: 'active',
+      userType: 'client',
+    });
     await new HistoryApiService(historyClient).getEvents();
 
     expect(profileClient.request).toHaveBeenCalledWith(API_ENDPOINTS.me);

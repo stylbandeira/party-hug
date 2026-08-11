@@ -14,6 +14,7 @@ import type { CardSelectionService } from '@/features/home/services/card-selecti
 import type { CardService } from '@/features/home/services/card-service';
 import { createPersistentCardSelectionService } from '@/features/home/services/persistent-card-selection-service';
 import { mockProfileService } from '@/features/profile/mocks/mock-profile-service';
+import { ProfileApiService } from '@/features/profile/services/profile-api-service';
 import type { ProfileService } from '@/features/profile/services/profile-service';
 
 type Dependencies = {
@@ -27,24 +28,30 @@ type Dependencies = {
 
 const sessionService = createPersistentSessionService(secureKeyValueStorage);
 
-function createAuthGateway() {
-  if (runtimeConfig.dataSource === 'mock') return mockAuthService;
+function createApiDependencies() {
+  if (runtimeConfig.dataSource === 'mock') return undefined;
   if (!runtimeConfig.apiBaseUrl) throw new Error('Invariant violation: API URL is missing.');
 
-  return new AuthApiService(createApiClient({
+  const client = createApiClient({
     baseUrl: runtimeConfig.apiBaseUrl,
     sessionService,
-  }));
+  });
+
+  return {
+    authService: new AuthApiService(client),
+    profileService: new ProfileApiService(client),
+  };
 }
 
-const authGateway = createAuthGateway();
+const apiDependencies = createApiDependencies();
+const authGateway = apiDependencies?.authService ?? mockAuthService;
 
 export const dependencies: Dependencies = {
   authService: createPersistentAuthService(authGateway, sessionService),
-  // Task 3.1 migrates authentication only; these feature gateways remain explicitly mocked.
+  // Card and history gateways remain explicitly mocked until their integration tasks.
   cardSelectionService: createPersistentCardSelectionService(secureKeyValueStorage),
   cardService: mockCardService,
   historyService: mockHistoryService,
-  profileService: mockProfileService,
+  profileService: apiDependencies?.profileService ?? mockProfileService,
   sessionService,
 };

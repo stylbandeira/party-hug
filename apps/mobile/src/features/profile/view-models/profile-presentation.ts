@@ -11,7 +11,12 @@ export type ProfilePresentation = {
   initials: string;
   name: string;
   phone: string;
+  status?: string;
+  userType?: string;
 };
+
+const USER_TYPE_LABELS = { admin: 'Administrador', company: 'Empresa', client: 'Cliente' } as const;
+const STATUS_LABELS = { active: 'Ativo', inactive: 'Inativo' } as const;
 
 export function formatCpf(value?: string) {
   if (!value) return MISSING_VALUE;
@@ -69,5 +74,7 @@ export function createProfilePresentation(profile: UserProfile): ProfilePresenta
     initials: getInitials(profile.name),
     name: profile.name,
     phone: formatPhone(profile.phone),
+    status: profile.status ? STATUS_LABELS[profile.status] : undefined,
+    userType: profile.userType ? USER_TYPE_LABELS[profile.userType] : undefined,
   };
 }
