@@ -49,6 +49,7 @@ class RegisterUserRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
+            'email' => $this->normalizedEmail(),
             'cpf' => DocumentNormalizer::normalize($this->stringValue('cpf')),
             'cnpj' => DocumentNormalizer::normalize($this->stringValue('cnpj')),
         ]);
@@ -79,5 +80,12 @@ class RegisterUserRequest extends FormRequest
         $value = $this->input($key);
 
         return is_string($value) ? $value : null;
+    }
+
+    private function normalizedEmail(): mixed
+    {
+        $email = $this->input('email');
+
+        return is_string($email) ? mb_strtolower(trim($email)) : $email;
     }
 }
