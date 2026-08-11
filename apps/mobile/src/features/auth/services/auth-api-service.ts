@@ -10,16 +10,25 @@ import { API_ENDPOINTS } from '@/core/http/api-routes';
 import type { AuthCredentials, Registration } from '@/features/auth/models/auth';
 import type { AuthGateway } from '@/features/auth/services/auth-service';
 
-/** Prepared for future integration; intentionally not registered in dependencies.ts. */
+/** Authentication gateway backed by the Laravel API. */
 export class AuthApiService implements AuthGateway {
   constructor(private readonly client: ApiClient) {}
 
-  login(credentials: AuthCredentials) {
-    return this.client.request<LoginResponse, LoginRequest>(API_ENDPOINTS.auth.login, {
+  async login(credentials: AuthCredentials) {
+    const response = await this.client.request<LoginResponse, LoginRequest>(API_ENDPOINTS.auth.login, {
       authenticated: false,
       body: credentials,
       method: 'POST',
     });
+
+    return {
+      token: response.data.token,
+      user: {
+        id: String(response.data.user.id),
+        name: response.data.user.name,
+        email: response.data.user.email,
+      },
+    };
   }
 
   register(registration: Registration) {

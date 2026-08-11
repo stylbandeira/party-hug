@@ -4,6 +4,7 @@ import { dependencies } from '@/app-support/config/dependencies';
 import { resolveViewState } from '@/core/presentation/view-state';
 import type { AuthMode, AuthSession } from '@/features/auth/models/auth';
 import type { AuthService } from '@/features/auth/services/auth-service';
+import { ApiClientError } from '@/core/http/api-client';
 
 const COPY = {
   login: {
@@ -22,6 +23,20 @@ export const AUTH_OPTIONS = [
   { label: 'Entrar', value: 'login' },
   { label: 'Criar conta', value: 'signup' },
 ] as const;
+
+export function getAuthenticationErrorMessage(error: unknown) {
+  if (!(error instanceof ApiClientError)) {
+    return 'Não foi possível autenticar. Confira os dados e tente novamente.';
+  }
+
+  if (error.status === 401) return 'E-mail ou senha inválidos.';
+  if (error.code === 'timeout') return 'A conexão demorou demais. Tente novamente.';
+  if (error.code === 'network') {
+    return 'Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.';
+  }
+
+  return 'Não foi possível entrar agora. Tente novamente em instantes.';
+}
 
 export function useAuthViewModel(service: AuthService = dependencies.authService) {
   const [mode, setMode] = useState<AuthMode>('login');
@@ -46,8 +61,8 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
         session = await service.login({ email: email.trim(), password });
       }
       return session;
-    } catch {
-      setError('Não foi possível autenticar. Confira os dados e tente novamente.');
+    } catch (submitError) {
+      setError(getAuthenticationErrorMessage(submitError));
       return undefined;
     } finally {
       setIsSubmitting(false);

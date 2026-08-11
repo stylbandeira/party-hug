@@ -2,6 +2,8 @@ import { createPersistentSessionService } from '@/app-support/auth/persistent-se
 import type { SessionService } from '@/app-support/auth/session-service';
 import { runtimeConfig } from '@/app-support/config/runtime-config';
 import { secureKeyValueStorage } from '@/core/storage/secure-key-value-storage';
+import { createApiClient } from '@/core/http/api-client';
+import { AuthApiService } from '@/features/auth/services/auth-api-service';
 import type { AuthService } from '@/features/auth/services/auth-service';
 import { createPersistentAuthService } from '@/features/auth/services/persistent-auth-service';
 import { mockAuthService } from '@/features/auth/mocks/mock-auth-service';
@@ -25,12 +27,21 @@ type Dependencies = {
 
 const sessionService = createPersistentSessionService(secureKeyValueStorage);
 
-if (runtimeConfig.dataSource !== 'mock') {
-  throw new Error('Invariant violation: API dependencies are not registered in the prototype.');
+function createAuthGateway() {
+  if (runtimeConfig.dataSource === 'mock') return mockAuthService;
+  if (!runtimeConfig.apiBaseUrl) throw new Error('Invariant violation: API URL is missing.');
+
+  return new AuthApiService(createApiClient({
+    baseUrl: runtimeConfig.apiBaseUrl,
+    sessionService,
+  }));
 }
 
+const authGateway = createAuthGateway();
+
 export const dependencies: Dependencies = {
-  authService: createPersistentAuthService(mockAuthService, sessionService),
+  authService: createPersistentAuthService(authGateway, sessionService),
+  // Task 3.1 migrates authentication only; these feature gateways remain explicitly mocked.
   cardSelectionService: createPersistentCardSelectionService(secureKeyValueStorage),
   cardService: mockCardService,
   historyService: mockHistoryService,

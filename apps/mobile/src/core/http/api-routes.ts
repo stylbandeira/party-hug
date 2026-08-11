@@ -1,8 +1,8 @@
 export const API_ENDPOINTS = {
   auth: {
-    login: '/auth/login',
-    logout: '/auth/logout',
-    register: '/auth/register',
+    login: '/login',
+    logout: '/logout',
+    register: '/register',
   },
   cards: {
     activate: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/active`,
@@ -16,8 +16,5 @@ export const API_ENDPOINTS = {
   me: '/me',
 } as const;
 
-/**
- * API implementations are prepared for a future backend contract validation.
- * Keep them out of the application composition root while this flag is false.
- */
-export const API_INTEGRATION_ENABLED = false as const;
+/** Authentication API integration is enabled; remaining feature services stay explicitly mocked. */
+export const API_INTEGRATION_ENABLED = true as const;

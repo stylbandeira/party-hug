@@ -10,17 +10,27 @@ function createClient(result) {
   return { request: jest.fn(async () => result) };
 }
 
-describe('prepared API services', () => {
-  it('keeps API integration explicitly disabled', () => {
-    expect(API_INTEGRATION_ENABLED).toBe(false);
+describe('API services', () => {
+  it('enables API integration explicitly', () => {
+    expect(API_INTEGRATION_ENABLED).toBe(true);
   });
 
   it('uses centralized public authentication routes', async () => {
-    const client = createClient({ token: 'token', user: {} });
+    const client = createClient({
+      data: {
+        profile: 'client',
+        token: 'token',
+        token_type: 'Bearer',
+        user: { id: 42, name: 'Pessoa', email: 'pessoa@partyhug.test' },
+      },
+    });
     const service = new AuthApiService(client);
     const credentials = { email: 'pessoa@partyhug.test', password: 'senha' };
 
-    await service.login(credentials);
+    await expect(service.login(credentials)).resolves.toEqual({
+      token: 'token',
+      user: { id: '42', name: 'Pessoa', email: 'pessoa@partyhug.test' },
+    });
 
     expect(client.request).toHaveBeenCalledWith(API_ENDPOINTS.auth.login, {
       authenticated: false,

@@ -5,7 +5,18 @@ import type { HomeSummary } from '@/features/home/models/home-summary';
 import type { UserProfile } from '@/features/profile/models/user-profile';
 
 export type LoginRequest = AuthCredentials;
-export type LoginResponse = AuthSession;
+export type LoginResponse = {
+  data: {
+    profile: 'admin' | 'company' | 'client';
+    token: string;
+    token_type: 'Bearer';
+    user: {
+      id: number | string;
+      name: string;
+      email: string;
+    };
+  };
+};
 
 export type RegisterRequest = Registration;
 export type RegisterResponse = AuthSession;

@@ -33,13 +33,13 @@ describe('runtime data source configuration', () => {
     ).toThrow('Invalid EXPO_PUBLIC_API_URL');
   });
 
-  it('rejects valid API configuration while integration remains pending', () => {
-    expect(() =>
+  it('accepts valid API configuration now that authentication integration is enabled', () => {
+    expect(
       resolveRuntimeConfig({
         EXPO_PUBLIC_API_URL: 'https://api.partyhug.test/v1',
         EXPO_PUBLIC_DATA_SOURCE: 'api',
       }),
-    ).toThrow('API mode is not available: backend integration is explicitly pending.');
+    ).toEqual({ apiBaseUrl: 'https://api.partyhug.test/v1', dataSource: 'api' });
   });
 
   it('returns only API configuration when future integration is explicitly enabled', () => {
