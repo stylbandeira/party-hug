@@ -2,6 +2,8 @@ import { createPersistentSessionService } from '@/app-support/auth/persistent-se
 import type { SessionService } from '@/app-support/auth/session-service';
 import { runtimeConfig } from '@/app-support/config/runtime-config';
 import { secureKeyValueStorage } from '@/core/storage/secure-key-value-storage';
+import { createApiClient } from '@/core/http/api-client';
+import { AuthApiService } from '@/features/auth/services/auth-api-service';
 import type { AuthService } from '@/features/auth/services/auth-service';
 import { createPersistentAuthService } from '@/features/auth/services/persistent-auth-service';
 import { mockAuthService } from '@/features/auth/mocks/mock-auth-service';
@@ -12,6 +14,7 @@ import type { CardSelectionService } from '@/features/home/services/card-selecti
 import type { CardService } from '@/features/home/services/card-service';
 import { createPersistentCardSelectionService } from '@/features/home/services/persistent-card-selection-service';
 import { mockProfileService } from '@/features/profile/mocks/mock-profile-service';
+import { ProfileApiService } from '@/features/profile/services/profile-api-service';
 import type { ProfileService } from '@/features/profile/services/profile-service';
 
 type Dependencies = {
@@ -25,15 +28,30 @@ type Dependencies = {
 
 const sessionService = createPersistentSessionService(secureKeyValueStorage);
 
-if (runtimeConfig.dataSource !== 'mock') {
-  throw new Error('Invariant violation: API dependencies are not registered in the prototype.');
+function createApiDependencies() {
+  if (runtimeConfig.dataSource === 'mock') return undefined;
+  if (!runtimeConfig.apiBaseUrl) throw new Error('Invariant violation: API URL is missing.');
+
+  const client = createApiClient({
+    baseUrl: runtimeConfig.apiBaseUrl,
+    sessionService,
+  });
+
+  return {
+    authService: new AuthApiService(client),
+    profileService: new ProfileApiService(client),
+  };
 }
 
+const apiDependencies = createApiDependencies();
+const authGateway = apiDependencies?.authService ?? mockAuthService;
+
 export const dependencies: Dependencies = {
-  authService: createPersistentAuthService(mockAuthService, sessionService),
+  authService: createPersistentAuthService(authGateway, sessionService),
+  // Card and history gateways remain explicitly mocked until their integration tasks.
   cardSelectionService: createPersistentCardSelectionService(secureKeyValueStorage),
   cardService: mockCardService,
   historyService: mockHistoryService,
-  profileService: mockProfileService,
+  profileService: apiDependencies?.profileService ?? mockProfileService,
   sessionService,
 };

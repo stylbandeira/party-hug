@@ -6,7 +6,10 @@ export type AuthCredentials = {
 };
 
 export type Registration = AuthCredentials & {
+  cpf: string;
   name: string;
+  passwordConfirmation: string;
+  phone?: string;
 };
 
 export type User = {

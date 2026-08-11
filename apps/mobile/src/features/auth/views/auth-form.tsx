@@ -41,13 +41,31 @@ export function AuthForm({ onAuthenticated }: AuthFormProps) {
 
       <View style={styles.fields}>
         {viewModel.isSignup && (
-          <AppInput
-            label="Nome"
-            autoCapitalize="words"
-            onChangeText={viewModel.setName}
-            placeholder="Seu nome"
-            value={viewModel.name}
-          />
+          <>
+            <AppInput
+              label="Nome"
+              autoCapitalize="words"
+              autoComplete="name"
+              onChangeText={viewModel.setName}
+              placeholder="Seu nome completo"
+              value={viewModel.name}
+            />
+            <AppInput
+              label="CPF"
+              keyboardType="number-pad"
+              onChangeText={viewModel.setCpf}
+              placeholder="000.000.000-00"
+              value={viewModel.cpf}
+            />
+            <AppInput
+              label="Telefone (opcional)"
+              autoComplete="tel"
+              keyboardType="phone-pad"
+              onChangeText={viewModel.setPhone}
+              placeholder="(00) 00000-0000"
+              value={viewModel.phone}
+            />
+          </>
         )}
 
         <AppInput
@@ -69,6 +87,18 @@ export function AuthForm({ onAuthenticated }: AuthFormProps) {
           secureTextEntry
           value={viewModel.password}
         />
+
+        {viewModel.isSignup && (
+          <AppInput
+            label="Confirmar senha"
+            autoCapitalize="none"
+            autoComplete="new-password"
+            onChangeText={viewModel.setPasswordConfirmation}
+            placeholder="Digite a senha novamente"
+            secureTextEntry
+            value={viewModel.passwordConfirmation}
+          />
+        )}
       </View>
 
       {!viewModel.isSignup && (

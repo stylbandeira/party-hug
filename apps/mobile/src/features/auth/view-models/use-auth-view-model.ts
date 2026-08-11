@@ -4,6 +4,7 @@ import { dependencies } from '@/app-support/config/dependencies';
 import { resolveViewState } from '@/core/presentation/view-state';
 import type { AuthMode, AuthSession } from '@/features/auth/models/auth';
 import type { AuthService } from '@/features/auth/services/auth-service';
+import { ApiClientError } from '@/core/http/api-client';
 
 const COPY = {
   login: {
@@ -23,11 +24,28 @@ export const AUTH_OPTIONS = [
   { label: 'Criar conta', value: 'signup' },
 ] as const;
 
+export function getAuthenticationErrorMessage(error: unknown) {
+  if (!(error instanceof ApiClientError)) {
+    return 'Não foi possível autenticar. Confira os dados e tente novamente.';
+  }
+
+  if (error.status === 401) return 'E-mail ou senha inválidos.';
+  if (error.code === 'timeout') return 'A conexão demorou demais. Tente novamente.';
+  if (error.code === 'network') {
+    return 'Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.';
+  }
+
+  return 'Não foi possível entrar agora. Tente novamente em instantes.';
+}
+
 export function useAuthViewModel(service: AuthService = dependencies.authService) {
   const [mode, setMode] = useState<AuthMode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
+  const [cpf, setCpf] = useState('');
+  const [phone, setPhone] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -41,13 +59,20 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
       let session: AuthSession;
 
       if (mode === 'signup') {
-        session = await service.register({ name: name.trim(), email: email.trim(), password });
+        session = await service.register({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          passwordConfirmation,
+          cpf: cpf.trim(),
+          phone: phone.trim() || undefined,
+        });
       } else {
         session = await service.login({ email: email.trim(), password });
       }
       return session;
-    } catch {
-      setError('Não foi possível autenticar. Confira os dados e tente novamente.');
+    } catch (submitError) {
+      setError(getAuthenticationErrorMessage(submitError));
       return undefined;
     } finally {
       setIsSubmitting(false);
@@ -56,6 +81,7 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
 
   return {
     copy,
+    cpf,
     email,
     error,
     isLoading: isSubmitting,
@@ -64,10 +90,15 @@ export function useAuthViewModel(service: AuthService = dependencies.authService
     mode,
     name,
     password,
+    passwordConfirmation,
+    phone,
+    setCpf,
     setEmail,
     setMode,
     setName,
     setPassword,
+    setPasswordConfirmation,
+    setPhone,
     submit,
     state: resolveViewState({
       hasError: error !== undefined,

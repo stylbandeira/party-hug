@@ -10,21 +10,79 @@ function createClient(result) {
   return { request: jest.fn(async () => result) };
 }
 
-describe('prepared API services', () => {
-  it('keeps API integration explicitly disabled', () => {
-    expect(API_INTEGRATION_ENABLED).toBe(false);
+describe('API services', () => {
+  it('enables API integration explicitly', () => {
+    expect(API_INTEGRATION_ENABLED).toBe(true);
   });
 
   it('uses centralized public authentication routes', async () => {
-    const client = createClient({ token: 'token', user: {} });
+    const client = createClient({
+      data: {
+        profile: 'client',
+        token: 'token',
+        token_type: 'Bearer',
+        user: { id: 42, name: 'Pessoa', email: 'pessoa@partyhug.test' },
+      },
+    });
     const service = new AuthApiService(client);
     const credentials = { email: 'pessoa@partyhug.test', password: 'senha' };
 
-    await service.login(credentials);
+    await expect(service.login(credentials)).resolves.toEqual({
+      token: 'token',
+      user: { id: '42', name: 'Pessoa', email: 'pessoa@partyhug.test' },
+    });
 
     expect(client.request).toHaveBeenCalledWith(API_ENDPOINTS.auth.login, {
       authenticated: false,
       body: credentials,
+      method: 'POST',
+    });
+  });
+
+  it('registers only client users and logs in after a successful registration', async () => {
+    const loginResponse = {
+      data: {
+        profile: 'client',
+        token: 'registered-token',
+        token_type: 'Bearer',
+        user: { id: 7, name: 'Cliente', email: 'cliente@partyhug.test' },
+      },
+    };
+    const client = {
+      request: jest.fn()
+        .mockResolvedValueOnce({ data: loginResponse.data.user })
+        .mockResolvedValueOnce(loginResponse),
+    };
+    const service = new AuthApiService(client);
+
+    await expect(service.register({
+      name: 'Cliente',
+      email: 'cliente@partyhug.test',
+      password: 'Password1!',
+      passwordConfirmation: 'Password1!',
+      cpf: '529.982.247-25',
+      phone: '(81) 99999-9999',
+    })).resolves.toEqual({
+      token: 'registered-token',
+      user: { id: '7', name: 'Cliente', email: 'cliente@partyhug.test' },
+    });
+
+    expect(client.request).toHaveBeenNthCalledWith(1, API_ENDPOINTS.auth.register, {
+      authenticated: false,
+      body: {
+        name: 'Cliente',
+        email: 'cliente@partyhug.test',
+        password: 'Password1!',
+        password_confirmation: 'Password1!',
+        user_type: 'client',
+        cpf: '529.982.247-25',
+        phone: '(81) 99999-9999',
+      },
+      method: 'POST',
+    });
+    expect(client.request).toHaveBeenNthCalledWith(2, API_ENDPOINTS.auth.login, {
+      authenticated: false,
+      body: { email: 'cliente@partyhug.test', password: 'Password1!' },
       method: 'POST',
     });
   });
@@ -49,10 +107,31 @@ describe('prepared API services', () => {
   });
 
   it('uses centralized profile and history routes', async () => {
-    const profileClient = createClient({ id: 'profile-1' });
+    const profileClient = createClient({
+      data: {
+        user: {
+          id: 10,
+          name: 'Cliente Party Hug',
+          email: 'cliente@partyhug.test',
+          phone: '81999991234',
+          cpf: '52998224725',
+          status: 'active',
+        },
+        user_type: 'client',
+        profile: { cpf: '52998224725', phone: '81999991234' },
+      },
+    });
     const historyClient = createClient([]);
 
-    await new ProfileApiService(profileClient).getProfile();
+    await expect(new ProfileApiService(profileClient).getProfile()).resolves.toEqual({
+      id: '10',
+      name: 'Cliente Party Hug',
+      email: 'cliente@partyhug.test',
+      phone: '81999991234',
+      cpf: '52998224725',
+      status: 'active',
+      userType: 'client',
+    });
     await new HistoryApiService(historyClient).getEvents();
 
     expect(profileClient.request).toHaveBeenCalledWith(API_ENDPOINTS.me);

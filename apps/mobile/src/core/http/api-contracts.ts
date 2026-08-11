@@ -1,20 +1,53 @@
-import type { AuthCredentials, AuthSession, Registration } from '@/features/auth/models/auth';
+import type { AuthCredentials } from '@/features/auth/models/auth';
 import type { ConsumptionEvent } from '@/features/history/models/consumption-event';
 import type { ConsumptionCard } from '@/features/home/models/consumption-card';
 import type { HomeSummary } from '@/features/home/models/home-summary';
-import type { UserProfile } from '@/features/profile/models/user-profile';
 
 export type LoginRequest = AuthCredentials;
-export type LoginResponse = AuthSession;
+export type LoginResponse = {
+  data: {
+    profile: 'admin' | 'company' | 'client';
+    token: string;
+    token_type: 'Bearer';
+    user: {
+      id: number | string;
+      name: string;
+      email: string;
+    };
+  };
+};
 
-export type RegisterRequest = Registration;
-export type RegisterResponse = AuthSession;
+export type RegisterRequest = {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  user_type: 'client';
+  cpf: string;
+  phone?: string;
+};
+export type RegisterResponse = {
+  data: LoginResponse['data']['user'];
+};
 
 export type LogoutRequest = undefined;
 export type LogoutResponse = undefined;
 
 export type MeRequest = undefined;
-export type MeResponse = UserProfile;
+export type MeResponse = {
+  data: {
+    user: {
+      id: number | string;
+      name: string;
+      email: string;
+      phone: string | null;
+      cpf: string | null;
+      status: 'active' | 'inactive';
+    };
+    user_type: 'admin' | 'company' | 'client';
+    profile: Record<string, string | null>;
+  };
+};
 
 export type CardsRequest = undefined;
 export type CardsResponse = ConsumptionCard[];

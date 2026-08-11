@@ -36,6 +36,18 @@ describe('profile presentation', () => {
       initials: 'PD',
       name: 'Pessoa de Teste',
       phone: 'Não informado',
+      status: undefined,
+      userType: undefined,
     });
+  });
+
+  it('translates account type and status returned by the API', () => {
+    expect(createProfilePresentation({
+      id: 'client-1',
+      name: 'Cliente',
+      email: 'cliente@partyhug.test',
+      userType: 'client',
+      status: 'active',
+    })).toEqual(expect.objectContaining({ userType: 'Cliente', status: 'Ativo' }));
   });
 });

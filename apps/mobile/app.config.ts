@@ -31,6 +31,9 @@ const config: ExpoConfig = {
     typedRoutes: true,
   },
   ios: {
+    config: {
+      usesNonExemptEncryption: false,
+    },
     icon: './assets/expo.icon',
     userInterfaceStyle: 'dark',
   },
@@ -44,7 +47,12 @@ const config: ExpoConfig = {
         imageWidth: 76,
       },
     ],
-    'expo-secure-store',
+    [
+      'expo-secure-store',
+      {
+        configureAndroidBackup: true,
+      },
+    ],
     'expo-image',
   ],
   web: {
