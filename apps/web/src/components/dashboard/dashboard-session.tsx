@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BrandLogo } from "../brand-logo";
 import { ProtectedRoute } from "../auth/protected-route";
 import { useAuth } from "../auth/auth-provider";
+import type { UserProfile } from "@/lib/auth/types";
 
 const profileNames = {
   admin: "Administrador",
@@ -12,7 +13,9 @@ const profileNames = {
   client: "Cliente",
 };
 
-export function DashboardSession() {
+const adminProfiles: readonly UserProfile[] = ["admin"];
+
+export function DashboardSession({ adminOnly = false }: { adminOnly?: boolean }) {
   const router = useRouter();
   const { user, userType, logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -28,7 +31,7 @@ export function DashboardSession() {
   };
 
   return (
-    <ProtectedRoute>
+    <ProtectedRoute allowedProfiles={adminOnly ? adminProfiles : undefined}>
       {user && userType && (
         <main className="dashboard-shell">
           <header className="dashboard-header">
@@ -38,9 +41,9 @@ export function DashboardSession() {
             </button>
           </header>
           <section className="dashboard-welcome">
-            <p className="eyebrow">Painel Party Hug</p>
+            <p className="eyebrow">{adminOnly ? "Painel administrativo" : "Painel Party Hug"}</p>
             <h1>Olá, {user.name}.</h1>
-            <p>Sua autenticação está ativa e persistida com segurança.</p>
+            <p>{adminOnly ? "Acesso administrativo autorizado." : "Sua autenticação está ativa e persistida com segurança."}</p>
             <span className="profile-badge">{profileNames[userType]}</span>
           </section>
         </main>

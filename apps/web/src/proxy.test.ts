@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { AUTH_COOKIE } from "./lib/auth/constants";
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 describe("authenticated route proxy", () => {
   it("redirects requests without an authentication cookie", () => {
@@ -17,5 +17,9 @@ describe("authenticated route proxy", () => {
     });
 
     expect(proxy(request).headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("protects the entire admin route tree", () => {
+    expect(config.matcher).toContain("/admin/:path*");
   });
 });
