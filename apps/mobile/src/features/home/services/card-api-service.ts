@@ -1,6 +1,7 @@
 import type { ApiClient } from '@/core/http/api-client';
 import type {
   ActivateCardResponse,
+  ApiConsumptionCard,
   CardsResponse,
   CardSummaryResponse,
 } from '@/core/http/api-contracts';
@@ -13,8 +14,8 @@ export class CardApiService implements CardService {
   constructor(private readonly client: ApiClient) {}
 
   async getCards() {
-    const cards = await this.client.request<CardsResponse>(API_ENDPOINTS.cards.list);
-    return cards.map(normalizeConsumptionCard);
+    const response = await this.client.request<CardsResponse>(API_ENDPOINTS.cards.listMine);
+    return response.data.map(mapApiConsumptionCard);
   }
 
   selectCard(cardId: string) {
@@ -26,4 +27,22 @@ export class CardApiService implements CardService {
   getSummary(cardId: string) {
     return this.client.request<CardSummaryResponse>(API_ENDPOINTS.cards.summary(cardId));
   }
+}
+
+function mapApiConsumptionCard(card: ApiConsumptionCard) {
+  return normalizeConsumptionCard({
+    id: String(card.id),
+    customerName: card.user.name,
+    eventId: String(card.event_id),
+    venueName: card.event.venue_name,
+    eventName: card.event.name,
+    creditLimit:
+      Number(card.credit_balance) +
+      Number(card.amount_consumed) -
+      Number(card.amount_due),
+    consumedAmount: Number(card.amount_consumed),
+    amountToPay: Number(card.amount_due),
+    qrCodeValue: card.qr_code,
+    status: card.status,
+  });
 }

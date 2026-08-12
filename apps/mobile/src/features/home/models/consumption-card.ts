@@ -8,7 +8,7 @@ export type ConsumptionCard = {
   consumedAmount: number;
   amountToPay: number;
   qrCodeValue: string;
-  status: 'active' | 'closed';
+  status: 'active' | 'blocked' | 'closed';
 };
 
 export type ConsumptionCardInput = Omit<ConsumptionCard, 'amountToPay'>;

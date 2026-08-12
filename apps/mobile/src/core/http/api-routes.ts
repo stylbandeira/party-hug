@@ -6,7 +6,8 @@ export const API_ENDPOINTS = {
   },
   cards: {
     activate: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/active`,
-    list: '/cards',
+    /** Pending backend endpoint for the authenticated client's cards. */
+    listMine: '/me/cards',
     summary: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/summary`,
   },
   consumptionEvents: {
