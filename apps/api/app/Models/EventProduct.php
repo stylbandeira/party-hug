@@ -37,10 +37,10 @@ class EventProduct extends Model
         return $this->belongsTo(Product::class);
     }
 
-    /** @return HasMany<ConsumptionTransaction, $this> */
-    public function transactions(): HasMany
+    /** @return HasMany<ConsumptionTransactionItem, $this> */
+    public function transactionItems(): HasMany
     {
-        return $this->hasMany(ConsumptionTransaction::class);
+        return $this->hasMany(ConsumptionTransactionItem::class);
     }
 
     public function effectivePrice(): string
