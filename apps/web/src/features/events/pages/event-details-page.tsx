@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, Card, ConfirmDialog, ErrorState, Loading } from "@/components/ui";
-import { APP_ROUTES } from "@/routes/app-routes";
+import { adminEventCardsRoute, APP_ROUTES } from "@/routes/app-routes";
 import { eventClient } from "@/services/events/event-client";
 import type { EventResponse, EventStatus } from "@/types/event";
 import Link from "next/link";
@@ -61,7 +61,7 @@ export function EventDetailsPage({ eventId }: { eventId: string }) {
       {!loading && !error && event && <>
         <div className="admin-page__heading event-details-page__heading">
           <div><p className="eyebrow">Detalhes do evento</p><h1>{event.name}</h1></div>
-          <div className="event-details-page__actions"><Badge variant={statusVariants[event.status]}>{statusLabels[event.status]}</Badge><Button variant="danger" onClick={() => setConfirmDelete(true)}>Excluir evento</Button></div>
+          <div className="event-details-page__actions"><Badge variant={statusVariants[event.status]}>{statusLabels[event.status]}</Badge><Link className="ui-button" data-variant="secondary" data-size="md" href={adminEventCardsRoute(event.id)}>Cartões</Link><Button variant="danger" onClick={() => setConfirmDelete(true)}>Excluir evento</Button></div>
         </div>
         {deleteError && <p className="ui-field__error" role="alert">{deleteError}</p>}
         <Card className="event-details-card">
