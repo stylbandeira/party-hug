@@ -1,0 +1,28 @@
+import { EVENT_API_ROUTES } from "../../routes/event-routes";
+import type { CreateEventRequest, EventResponse } from "../../types/event";
+
+export class EventApiError extends Error {
+  constructor(public readonly status: number, message: string, public readonly errors?: Record<string, string[]>) {
+    super(message);
+  }
+}
+
+export const eventClient = {
+  create: (data: CreateEventRequest) => request<EventResponse>(EVENT_API_ROUTES.create, {
+    method: "POST",
+    body: JSON.stringify(data),
+  }),
+};
+
+async function request<T>(path: string, init: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    ...init,
+    credentials: "same-origin",
+    headers: { Accept: "application/json", "Content-Type": "application/json", ...init.headers },
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new EventApiError(response.status, payload?.message ?? "Não foi possível concluir a solicitação.", payload?.errors);
+  }
+  return payload as T;
+}

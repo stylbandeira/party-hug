@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use InvalidArgumentException;
@@ -65,5 +66,15 @@ class User extends Authenticatable
     protected function cnpj(): Attribute
     {
         return Attribute::make(set: DocumentNormalizer::normalize(...));
+    }
+
+    /**
+     * Events created by this admin user.
+     *
+     * @return HasMany<Event, $this>
+     */
+    public function createdEvents(): HasMany
+    {
+        return $this->hasMany(Event::class, 'created_by');
     }
 }

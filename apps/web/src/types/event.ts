@@ -1,0 +1,22 @@
+export type EventPaymentMode = "prepaid" | "postpaid";
+export type EventStatus = "draft" | "active" | "finished" | "cancelled";
+
+export type CreateEventRequest = {
+  name: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  payment_mode: EventPaymentMode;
+};
+
+export type EventResponse = {
+  id: number;
+  name: string;
+  starts_at: string;
+  ends_at: string;
+  payment_mode: EventPaymentMode;
+  status: EventStatus;
+  created_by: number;
+  created_at: string;
+  updated_at: string;
+};
