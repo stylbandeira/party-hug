@@ -2,11 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Button, DatePicker, Input, TimePicker } from "@/components/ui";
 import { APP_ROUTES } from "@/routes/app-routes";
 import { EventApiError, eventClient } from "@/services/events/event-client";
+import { TicketConfiguration, type TicketTypeDraft } from "./ticket-configuration";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do evento.").max(255, "Use no máximo 255 caracteres."),
@@ -32,6 +34,7 @@ const paymentModes = [
 
 export function CreateEventForm() {
   const router = useRouter();
+  const [ticketTypes, setTicketTypes] = useState<TicketTypeDraft[]>([]);
   const { register, control, handleSubmit, setValue, setError, formState: { errors, isSubmitting } } = useForm<Fields>({
     resolver: zodResolver(schema),
     defaultValues: { name: "", date: "", endDate: "", startTime: "", endTime: "", paymentMode: "prepaid" },
@@ -91,6 +94,8 @@ export function CreateEventForm() {
         </div>
         {errors.paymentMode && <span className="ui-field__error">{errors.paymentMode.message}</span>}
       </fieldset>
+
+      <TicketConfiguration value={ticketTypes} onChange={setTicketTypes} disabled={isSubmitting} />
 
       <div className="event-form__actions">
         <Button type="button" variant="ghost" onClick={() => router.push(APP_ROUTES.adminEvents)} disabled={isSubmitting}>Cancelar</Button>
