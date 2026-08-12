@@ -48,7 +48,8 @@ const authGateway = apiDependencies?.authService ?? mockAuthService;
 
 export const dependencies: Dependencies = {
   authService: createPersistentAuthService(authGateway, sessionService),
-  // Card and history gateways remain explicitly mocked until their integration tasks.
+  // CardApiService is prepared for GET /me/cards but intentionally remains inactive
+  // until the backend publishes that client endpoint. No API/mock fallback is mixed.
   cardSelectionService: createPersistentCardSelectionService(secureKeyValueStorage),
   cardService: mockCardService,
   historyService: mockHistoryService,

@@ -15,6 +15,7 @@ type ConsumptionCardViewProps = {
 
 const statusPresentation = {
   active: { label: 'Ativo', variant: 'success' as const },
+  blocked: { label: 'Bloqueado', variant: 'warning' as const },
   closed: { label: 'Encerrado', variant: 'neutral' as const },
 };
 

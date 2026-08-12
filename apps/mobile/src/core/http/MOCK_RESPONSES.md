@@ -14,7 +14,7 @@ O modo padrão é `mock`. Definir `EXPO_PUBLIC_DATA_SOURCE=api` sem URL válida 
 | `POST /auth/register` | `RegisterResponse` | `mockAuthService.register` retorna uma sessão para o novo usuário. |
 | `POST /auth/logout` | `LogoutResponse` | O serviço persistente remove a sessão e a seleção de cartão. |
 | `GET /me` | `MeResponse` | `mockProfileService.getProfile` retorna o perfil completo. |
-| `GET /cards` | `CardsResponse` | `mockCardService.getCards` retorna cartões dos cenários locais. |
+| `GET /me/cards` (integração pendente) | `CardsResponse` | `mockCardService.getCards` retorna cartões dos cenários locais enquanto o endpoint do cliente não é ativado. |
 | `PUT /cards/{card}/active` | `ActivateCardResponse` | `mockCardService.selectCard` valida o cartão e a seleção é persistida localmente. |
 | `GET /cards/{card}/summary` | `CardSummaryResponse` | `createHomeSummary` calcula saldo, consumo e excedente no dispositivo. |
 | `GET /consumption-events` | `ConsumptionEventsResponse` | `mockHistoryService.getEvents` retorna os eventos com seus itens. |
