@@ -39,6 +39,19 @@ php artisan migrate
 php artisan test
 ```
 
+## Documentação Swagger
+
+Com a API em execução, acesse a documentação interativa:
+
+- [Abrir Swagger UI](http://localhost:8000/api/documentation)
+- [Abrir especificação OpenAPI em YAML](http://localhost:8000/openapi.yaml)
+
+O botão **Authorize** do Swagger aceita o token retornado por `POST /api/login`.
+Informe somente o token; o prefixo `Bearer` é aplicado automaticamente.
+
+A fonte da documentação está em [`public/openapi.yaml`](public/openapi.yaml) e
+deve ser atualizada sempre que o contrato de uma rota for alterado.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
