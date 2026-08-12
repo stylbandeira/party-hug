@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\EventPaymentMode;
+use App\Enums\EventStatus;
+use App\Enums\UserType;
+use Database\Factories\EventFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use InvalidArgumentException;
+
+#[Fillable(['name', 'starts_at', 'ends_at', 'payment_mode', 'status', 'created_by'])]
+class Event extends Model
+{
+    /** @use HasFactory<EventFactory> */
+    use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::saving(function (Event $event): void {
+            $creator = $event->creator()->first();
+            $creatorType = $creator?->getAttribute('user_type');
+
+            if ($creatorType !== UserType::Admin) {
+                throw new InvalidArgumentException('Only admin users can create events.');
+            }
+        });
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'starts_at' => 'immutable_datetime',
+            'ends_at' => 'immutable_datetime',
+            'payment_mode' => EventPaymentMode::class,
+            'status' => EventStatus::class,
+        ];
+    }
+}

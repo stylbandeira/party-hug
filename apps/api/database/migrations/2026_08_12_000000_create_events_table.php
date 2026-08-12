@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EventPaymentMode;
+use App\Enums\EventStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +17,9 @@ return new class extends Migration
             $table->timestampTz('ends_at');
             $table->enum('payment_mode', array_column(EventPaymentMode::cases(), 'value'))
                 ->default(EventPaymentMode::Prepaid->value);
-            $table->string('status')->index();
+            $table->enum('status', array_column(EventStatus::cases(), 'value'))
+                ->default(EventStatus::Draft->value)
+                ->index();
             $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
             $table->timestamps();
 
