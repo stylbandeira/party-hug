@@ -1,19 +1,9 @@
 "use client";
 
-import { Button, DatePicker, Input, TimePicker } from "@/components/ui";
+import { Button, Input } from "@/components/ui";
+import { TicketBatchForm, type TicketBatchDraft } from "./ticket-batch-form";
 
-export type TicketBatchDraft = {
-  id: string;
-  name: string;
-  ticketPrice: string;
-  ticketPriceWithCredit: string;
-  consumptionCredit: string;
-  quantity: string;
-  startsAtDate: string;
-  startsAtTime: string;
-  endsAtDate: string;
-  endsAtTime: string;
-};
+export type { TicketBatchDraft } from "./ticket-batch-form";
 
 export type TicketTypeDraft = {
   id: string;
@@ -86,21 +76,14 @@ export function TicketConfiguration({ value, onChange, disabled = false }: Ticke
 
             <div className="ticket-batches">
               {ticketType.batches.map((batch, batchIndex) => (
-                <fieldset className="ticket-batch" key={batch.id}>
-                  <legend>Lote {batchIndex + 1}</legend>
-                  <Button className="ticket-batch__remove" type="button" variant="ghost" size="sm" disabled={disabled} onClick={() => updateType(ticketType.id, { batches: ticketType.batches.filter(({ id }) => id !== batch.id) })}>Remover lote</Button>
-                  <div className="ticket-batch__fields">
-                    <Input label="Nome do lote" placeholder="Ex.: Primeiro lote" value={batch.name} disabled={disabled} onChange={(event) => updateBatch(ticketType.id, batch.id, { name: event.target.value })} />
-                    <Input label="Quantidade" type="number" min="1" step="1" inputMode="numeric" value={batch.quantity} disabled={disabled} onChange={(event) => updateBatch(ticketType.id, batch.id, { quantity: event.target.value })} />
-                    <Input label="Preço sem consumação" type="number" min="0" step="0.01" inputMode="decimal" placeholder="0,00" value={batch.ticketPrice} disabled={disabled} onChange={(event) => updateBatch(ticketType.id, batch.id, { ticketPrice: event.target.value })} />
-                    <Input label="Preço com consumação" type="number" min="0" step="0.01" inputMode="decimal" placeholder="0,00" value={batch.ticketPriceWithCredit} disabled={disabled} onChange={(event) => updateBatch(ticketType.id, batch.id, { ticketPriceWithCredit: event.target.value })} />
-                    <Input label="Crédito de consumação" type="number" min="0" step="0.01" inputMode="decimal" placeholder="0,00" value={batch.consumptionCredit} disabled={disabled} onChange={(event) => updateBatch(ticketType.id, batch.id, { consumptionCredit: event.target.value })} />
-                    <DatePicker label="Início das vendas" value={batch.startsAtDate} disabled={disabled} onChange={(event) => updateBatch(ticketType.id, batch.id, { startsAtDate: event.target.value })} />
-                    <TimePicker label="Horário inicial" value={batch.startsAtTime} disabled={disabled} onChange={(event) => updateBatch(ticketType.id, batch.id, { startsAtTime: event.target.value })} />
-                    <DatePicker label="Fim das vendas" value={batch.endsAtDate} disabled={disabled} onChange={(event) => updateBatch(ticketType.id, batch.id, { endsAtDate: event.target.value })} />
-                    <TimePicker label="Horário final" value={batch.endsAtTime} disabled={disabled} onChange={(event) => updateBatch(ticketType.id, batch.id, { endsAtTime: event.target.value })} />
-                  </div>
-                </fieldset>
+                <TicketBatchForm
+                  key={batch.id}
+                  title={`Lote ${batchIndex + 1}`}
+                  value={batch}
+                  disabled={disabled}
+                  onChange={(updatedBatch) => updateBatch(ticketType.id, batch.id, updatedBatch)}
+                  onRemove={() => updateType(ticketType.id, { batches: ticketType.batches.filter(({ id }) => id !== batch.id) })}
+                />
               ))}
             </div>
 
