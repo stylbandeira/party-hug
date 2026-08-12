@@ -12,6 +12,7 @@ use App\Http\Controllers\ConsumptionTransaction\ListConsumptionTransactionsContr
 use App\Http\Controllers\Event\CreateEventController;
 use App\Http\Controllers\Event\DeleteEventController;
 use App\Http\Controllers\Event\ListEventHistoryController;
+use App\Http\Controllers\Event\ListEventSalesSummaryController;
 use App\Http\Controllers\Event\ListEventsController;
 use App\Http\Controllers\Event\ShowEventController;
 use App\Http\Controllers\Event\ShowEventSummaryController;
@@ -35,6 +36,7 @@ Route::post('/events', CreateEventController::class)->middleware(['auth:sanctum'
 Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/events/history', ListEventHistoryController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/events/{event}/summary', ShowEventSummaryController::class)->middleware(['auth:sanctum', 'profile:admin']);
+Route::get('/events/{event}/sales-summary', ListEventSalesSummaryController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/events/{event}', ShowEventController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::match(['put', 'patch'], '/events/{event}', UpdateEventController::class)
     ->middleware(['auth:sanctum', 'profile:admin']);

@@ -173,6 +173,34 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /events/{event}/sales-summary:
+    get:
+      tags: [Eventos]
+      summary: Consultar vendas agrupadas por produto
+      description: Agrupa os itens de consumo efetivamente vendidos no evento, somando quantidade e valor.
+      operationId: listEventSalesSummary
+      security:
+        - bearerAuth: []
+      parameters:
+        - { in: path, name: event, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Resumo de vendas por produto
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/ProductSalesSummary' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /events/{event}/summary:
     get:
       tags: [Eventos]
@@ -776,6 +804,14 @@ components:
         amount_paid: { type: string, pattern: '^\d+\.\d{2}$', example: '25.00' }
         amount_pending: { type: string, pattern: '^\d+\.\d{2}$', example: '50.00' }
         active_cards: { type: integer, minimum: 0, example: 2 }
+    ProductSalesSummary:
+      type: object
+      required: [product_id, product_name, quantity, amount]
+      properties:
+        product_id: { type: integer, minimum: 1 }
+        product_name: { type: string, example: Água mineral }
+        quantity: { type: integer, minimum: 1, example: 4 }
+        amount: { type: string, pattern: '^\d+\.\d{2}$', example: '40.00' }
     Error:
       type: object
       required: [message]
