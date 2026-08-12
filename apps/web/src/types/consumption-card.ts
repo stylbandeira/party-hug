@@ -32,3 +32,24 @@ export type ConsumptionCardListResponse = {
     total: number;
   };
 };
+
+export type CardMovementType = "credit" | "consumption" | "payment" | "adjustment";
+
+export type CardMovementResponse = {
+  id: number;
+  type: CardMovementType;
+  amount: string;
+  description: string | null;
+  occurred_at: string;
+};
+
+export type ConsumptionCardDetailsResponse = ConsumptionCardResponse & {
+  holder: ConsumptionCardHolder & { email: string; phone: string | null };
+  event: {
+    id: number;
+    name: string;
+    starts_at: string;
+    ends_at: string;
+  };
+  movements: CardMovementResponse[];
+};

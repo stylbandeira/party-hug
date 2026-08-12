@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, EmptyState, ErrorState, Loading, Pagination, Search, Table, type TableColumn } from "@/components/ui";
-import { adminEventDetailsRoute } from "@/routes/app-routes";
+import { adminCardDetailsRoute, adminEventDetailsRoute } from "@/routes/app-routes";
 import { consumptionCardClient } from "@/services/consumption-cards/consumption-card-client";
 import type { ConsumptionCardResponse, ConsumptionCardStatus } from "@/types/consumption-card";
 import Link from "next/link";
@@ -22,6 +22,7 @@ const columns: readonly TableColumn<ConsumptionCardResponse>[] = [
   { key: "consumed", header: "Consumo", align: "right", render: (card) => currency.format(Number(card.amount_consumed)) },
   { key: "due", header: "A pagar", align: "right", render: (card) => currency.format(Number(card.amount_due)) },
   { key: "status", header: "Status", align: "center", render: (card) => <Badge variant={statusVariants[card.status]}>{statusLabels[card.status]}</Badge> },
+  { key: "action", header: "", align: "right", render: (card) => <Link className="event-cards-table__action" href={adminCardDetailsRoute(card.id)}>Ver detalhes →</Link> },
 ];
 
 export function EventCardsPage({ eventId }: { eventId: string }) {

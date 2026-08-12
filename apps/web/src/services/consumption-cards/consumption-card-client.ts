@@ -1,5 +1,5 @@
-import { eventCardsApiRoute } from "../../routes/consumption-card-routes";
-import type { ConsumptionCardListResponse } from "../../types/consumption-card";
+import { cardDetailsApiRoute, eventCardsApiRoute } from "../../routes/consumption-card-routes";
+import type { ConsumptionCardDetailsResponse, ConsumptionCardListResponse } from "../../types/consumption-card";
 
 export class ConsumptionCardApiError extends Error {
   constructor(public readonly status: number, message: string) {
@@ -9,6 +9,7 @@ export class ConsumptionCardApiError extends Error {
 
 export const consumptionCardClient = {
   listByEvent: (eventId: number | string, page = 1, search = "") => request<ConsumptionCardListResponse>(eventCardsApiRoute(eventId, page, search)),
+  show: (cardId: number | string) => request<ConsumptionCardDetailsResponse>(cardDetailsApiRoute(cardId)),
 };
 
 async function request<T>(path: string): Promise<T> {

@@ -12,3 +12,4 @@ export const APP_ROUTES = {
 
 export const adminEventDetailsRoute = (eventId: number | string) => `/admin/eventos/${eventId}`;
 export const adminEventCardsRoute = (eventId: number | string) => `/admin/eventos/${eventId}/cartoes`;
+export const adminCardDetailsRoute = (cardId: number | string) => `/admin/cartoes/${cardId}`;
