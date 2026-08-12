@@ -1,5 +1,5 @@
-import { registerAtApi, UpstreamApiError } from "@/lib/auth/server";
-import type { RegisterRequest } from "@/lib/auth/types";
+import { registerAtApi, UpstreamApiError } from "@/services/auth/auth-server";
+import type { RegisterRequest } from "@/types/auth";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {

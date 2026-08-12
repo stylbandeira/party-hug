@@ -1,0 +1,127 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { BrandLogo } from "@/components/brand-logo";
+import { ProtectedRoute } from "@/features/auth/components/protected-route";
+import { useAuth } from "@/hooks/use-auth";
+import { APP_ROUTES } from "@/routes/app-routes";
+import { AdminIcon } from "./admin-icon";
+import { ADMIN_NAV_ITEMS } from "./admin-navigation";
+
+const adminOnly = ["admin"] as const;
+
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+}
+
+export function AdminShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() ?? APP_ROUTES.admin;
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+        setUserMenuOpen(false);
+      }
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      router.replace(APP_ROUTES.login);
+      router.refresh();
+    }
+  };
+
+  return (
+    <ProtectedRoute allowedProfiles={adminOnly}>
+      {user && (
+        <div className="admin-shell">
+          <button
+            className="admin-backdrop"
+            data-visible={drawerOpen}
+            aria-label="Fechar menu"
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <aside className="admin-sidebar" data-open={drawerOpen} aria-label="Navegação administrativa">
+            <div className="admin-sidebar__brand">
+              <BrandLogo compact />
+              <button className="admin-icon-button admin-sidebar__close" type="button" aria-label="Fechar menu" onClick={() => setDrawerOpen(false)}>
+                <AdminIcon name="close" />
+              </button>
+            </div>
+            <nav className="admin-nav">
+              {ADMIN_NAV_ITEMS.map((item) => {
+                const active = item.href === APP_ROUTES.admin
+                  ? pathname === item.href
+                  : pathname.startsWith(item.href);
+                return (
+                  <Link key={item.href} href={item.href} className="admin-nav__link" aria-current={active ? "page" : undefined} onClick={() => setDrawerOpen(false)}>
+                    <AdminIcon name={item.icon} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="admin-sidebar__footer">
+              <span>Party Hug Admin</span>
+              <small>Gestão inteligente de eventos</small>
+            </div>
+          </aside>
+
+          <div className="admin-workspace">
+            <header className="admin-header">
+              <button className="admin-icon-button admin-menu-button" type="button" aria-label="Abrir menu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
+                <AdminIcon name="menu" />
+              </button>
+              <div className="admin-header__context">
+                <span>Painel administrativo</span>
+                <strong>{ADMIN_NAV_ITEMS.find((item) => item.href === pathname)?.label ?? "Party Hug"}</strong>
+              </div>
+              <div className="admin-user" ref={userMenuRef}>
+                <button className="admin-user__trigger" type="button" aria-haspopup="menu" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen((open) => !open)}>
+                  <span className="admin-avatar" aria-hidden="true">{initials(user.name)}</span>
+                  <span className="admin-user__identity"><strong>{user.name}</strong><small>Administrador</small></span>
+                  <AdminIcon name="chevron" />
+                </button>
+                {userMenuOpen && (
+                  <div className="admin-user-menu" role="menu">
+                    <div className="admin-user-menu__summary"><strong>{user.name}</strong><span>{user.email}</span></div>
+                    <Link href={APP_ROUTES.adminProfile} role="menuitem" onClick={() => setUserMenuOpen(false)}><AdminIcon name="profile" /> Meu perfil</Link>
+                    <button role="menuitem" type="button" onClick={handleLogout} disabled={loggingOut}>
+                      <AdminIcon name="logout" /> {loggingOut ? "Saindo…" : "Sair"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </header>
+            <main className="admin-content">{children}</main>
+          </div>
+        </div>
+      )}
+    </ProtectedRoute>
+  );
+}

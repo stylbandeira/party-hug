@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { AUTH_COOKIE } from "./lib/auth/constants";
+import { AUTH_COOKIE } from "./routes/auth-routes";
 import { config, proxy } from "./proxy";
 
 describe("authenticated route proxy", () => {

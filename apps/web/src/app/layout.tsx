@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
-import { AuthProvider } from "@/components/auth/auth-provider";
-import "./globals.css";
+import { RootProviders } from "@/layouts/root-providers";
+import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "Entrar | Party Hug",
   description: "Acesse sua conta Party Hug.",
+  icons: {
+    icon: [{ url: "/brand/party-hug-icon.png", type: "image/png" }],
+    apple: "/brand/party-hug-icon.png",
+  },
 };
 
 export default function RootLayout({
@@ -15,7 +19,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
-        <AuthProvider>{children}</AuthProvider>
+        <RootProviders>{children}</RootProviders>
       </body>
     </html>
   );
