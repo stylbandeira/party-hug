@@ -2,7 +2,11 @@
 
 namespace Tests\Feature\Event;
 
+use App\Enums\CardTransactionType;
 use App\Enums\EventStatus;
+use App\Models\CardTransaction;
+use App\Models\ConsumptionCard;
+use App\Models\ConsumptionTransaction;
 use App\Models\Event;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -51,6 +55,25 @@ class ListEventHistoryEndpointTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.name', 'Festival Party Hug');
+    }
+
+    public function test_history_returns_participants_revenue_and_consumption_calculated_by_api(): void
+    {
+        CarbonImmutable::setTestNow('2026-08-12 12:00:00');
+        Sanctum::actingAs(User::factory()->admin()->create());
+        $event = $this->event('Evento financeiro', '2026-08-01', EventStatus::Finished);
+        $firstCard = ConsumptionCard::factory()->for($event)->create();
+        ConsumptionCard::factory()->for($event)->create();
+        CardTransaction::factory()->for($firstCard, 'card')->create(['type' => CardTransactionType::Credit, 'amount' => '90.00']);
+        CardTransaction::factory()->for($firstCard, 'card')->create(['type' => CardTransactionType::Payment, 'amount' => '20.00']);
+        CardTransaction::factory()->for($firstCard, 'card')->create(['type' => CardTransactionType::Consumption, 'amount' => '50.00']);
+        ConsumptionTransaction::factory()->for($firstCard, 'card')->create(['total_amount' => '50.00']);
+
+        $this->getJson('/api/events/history')
+            ->assertOk()
+            ->assertJsonPath('data.0.participants_count', 2)
+            ->assertJsonPath('data.0.revenue_amount', '110.00')
+            ->assertJsonPath('data.0.consumption_amount', '50.00');
     }
 
     public function test_history_validates_filters(): void

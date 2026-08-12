@@ -31,3 +31,15 @@ export type EventListResponse = {
   links?: Record<string, unknown>;
   meta?: Record<string, unknown>;
 };
+
+export type EventHistoryResponse = EventResponse & {
+  participants_count: number;
+  revenue_amount: string;
+  consumption_amount: string;
+};
+
+export type EventHistoryListResponse = {
+  data: EventHistoryResponse[];
+  links: Record<string, unknown>;
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+};

@@ -166,7 +166,7 @@ paths:
           description: Página do histórico de eventos
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/EventCollection' }
+              schema: { $ref: '#/components/schemas/EventHistoryCollection' }
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -719,6 +719,24 @@ components:
         data:
           type: array
           items: { $ref: '#/components/schemas/Event' }
+        links: { type: object, additionalProperties: true }
+        meta: { type: object, additionalProperties: true }
+    EventHistory:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          required: [participants_count, revenue_amount, consumption_amount]
+          properties:
+            participants_count: { type: integer, minimum: 0 }
+            revenue_amount: { type: string, pattern: '^\d+\.\d{2}$', example: '110.00' }
+            consumption_amount: { type: string, pattern: '^\d+\.\d{2}$', example: '50.00' }
+    EventHistoryCollection:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/EventHistory' }
         links: { type: object, additionalProperties: true }
         meta: { type: object, additionalProperties: true }
     Error:

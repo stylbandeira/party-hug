@@ -1,5 +1,5 @@
-import { EVENT_API_ROUTES, eventDetailsApiRoute } from "../../routes/event-routes";
-import type { CreateEventRequest, EventResponse } from "../../types/event";
+import { EVENT_API_ROUTES, eventDetailsApiRoute, eventHistoryApiRoute } from "../../routes/event-routes";
+import type { CreateEventRequest, EventHistoryListResponse, EventResponse, EventStatus } from "../../types/event";
 
 export class EventApiError extends Error {
   constructor(public readonly status: number, message: string, public readonly errors?: Record<string, string[]>) {
@@ -9,6 +9,14 @@ export class EventApiError extends Error {
 
 export const eventClient = {
   list: () => request<EventResponse[]>(EVENT_API_ROUTES.list, { method: "GET" }),
+  history: (filters: { page?: number; name?: string; dateFrom?: string; dateTo?: string; status?: EventStatus | "" } = {}) => {
+    const params = new URLSearchParams({ page: String(filters.page ?? 1), per_page: "15" });
+    if (filters.name) params.set("name", filters.name.trim());
+    if (filters.dateFrom) params.set("date_from", filters.dateFrom);
+    if (filters.dateTo) params.set("date_to", filters.dateTo);
+    if (filters.status) params.set("status", filters.status);
+    return request<EventHistoryListResponse>(eventHistoryApiRoute(params), { method: "GET" });
+  },
   show: (eventId: number | string) => request<EventResponse>(eventDetailsApiRoute(eventId), { method: "GET" }),
   delete: (eventId: number | string) => request<void>(eventDetailsApiRoute(eventId), { method: "DELETE" }),
   create: (data: CreateEventRequest) => {
