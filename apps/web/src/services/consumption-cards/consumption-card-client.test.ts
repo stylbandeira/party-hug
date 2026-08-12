@@ -34,4 +34,13 @@ describe("consumptionCardClient", () => {
     await expect(consumptionCardClient.show(9)).resolves.toEqual(payload);
     expect(fetchMock).toHaveBeenCalledWith("/api/cards/9", expect.objectContaining({ method: "GET", credentials: "same-origin" }));
   });
+
+  it("loads card transactions through the BFF", async () => {
+    const payload = { data: [], links: {}, meta: { total: 0 } };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(payload));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(consumptionCardClient.listTransactions(9)).resolves.toEqual(payload);
+    expect(fetchMock).toHaveBeenCalledWith("/api/cards/9/transactions", expect.objectContaining({ method: "GET", credentials: "same-origin" }));
+  });
 });

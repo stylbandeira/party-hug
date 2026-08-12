@@ -52,6 +52,12 @@ class ConsumptionCard extends Model
         return $this->hasMany(CardMovement::class)->orderByDesc('occurred_at')->orderByDesc('id');
     }
 
+    /** @return HasMany<ConsumptionTransaction, $this> */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(ConsumptionTransaction::class)->orderByDesc('occurred_at')->orderByDesc('id');
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {
