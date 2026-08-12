@@ -1,1 +1,5 @@
-export const eventCardsApiRoute = (eventId: number | string, page = 1) => `/api/events/${eventId}/cards?page=${page}`;
+export const eventCardsApiRoute = (eventId: number | string, page = 1, search = "") => {
+  const params = new URLSearchParams({ page: String(page) });
+  if (search.trim()) params.set("search", search.trim());
+  return `/api/events/${eventId}/cards?${params.toString()}`;
+};

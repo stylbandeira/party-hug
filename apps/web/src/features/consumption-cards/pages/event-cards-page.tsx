@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, EmptyState, ErrorState, Loading, Pagination, Table, type TableColumn } from "@/components/ui";
+import { Badge, EmptyState, ErrorState, Loading, Pagination, Search, Table, type TableColumn } from "@/components/ui";
 import { adminEventDetailsRoute } from "@/routes/app-routes";
 import { consumptionCardClient } from "@/services/consumption-cards/consumption-card-client";
 import type { ConsumptionCardResponse, ConsumptionCardStatus } from "@/types/consumption-card";
@@ -29,6 +29,8 @@ export function EventCardsPage({ eventId }: { eventId: string }) {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -36,7 +38,7 @@ export function EventCardsPage({ eventId }: { eventId: string }) {
     setLoading(true);
     setError(false);
     try {
-      const response = await consumptionCardClient.listByEvent(eventId, page);
+      const response = await consumptionCardClient.listByEvent(eventId, page, debouncedSearch);
       setCards(response.data);
       setTotalPages(response.meta.last_page);
       setTotal(response.meta.total);
@@ -45,11 +47,23 @@ export function EventCardsPage({ eventId }: { eventId: string }) {
     } finally {
       setLoading(false);
     }
-  }, [eventId, page]);
+  }, [debouncedSearch, eventId, page]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      const normalizedSearch = search.trim();
+      if (normalizedSearch === debouncedSearch) return;
+      setPage(1);
+      setLoading(true);
+      setError(false);
+      setDebouncedSearch(normalizedSearch);
+    }, 350);
+    return () => window.clearTimeout(timeout);
+  }, [debouncedSearch, search]);
 
   useEffect(() => {
     let mounted = true;
-    void consumptionCardClient.listByEvent(eventId, page)
+    void consumptionCardClient.listByEvent(eventId, page, debouncedSearch)
       .then((response) => {
         if (!mounted) return;
         setCards(response.data);
@@ -59,7 +73,7 @@ export function EventCardsPage({ eventId }: { eventId: string }) {
       .catch(() => { if (mounted) setError(true); })
       .finally(() => { if (mounted) setLoading(false); });
     return () => { mounted = false; };
-  }, [eventId, page]);
+  }, [debouncedSearch, eventId, page]);
 
   const changePage = (nextPage: number) => {
     setLoading(true);
@@ -70,9 +84,10 @@ export function EventCardsPage({ eventId }: { eventId: string }) {
   return <section className="admin-page event-cards-page">
     <Link className="event-create-page__back" href={adminEventDetailsRoute(eventId)}>← Voltar para o evento</Link>
     <div className="admin-page__heading"><p className="eyebrow">Evento · Cartões</p><h1>Cartões de consumo</h1><p>Consulte titulares e acompanhe o resumo financeiro dos cartões deste evento.</p></div>
+    <div className="event-cards-page__search"><Search label="Pesquisar cartões" placeholder="Nome, CPF, RG, código ou QR Code" value={search} onChange={(event) => setSearch(event.target.value)} onClear={() => setSearch("")} /></div>
     {loading && <Loading label="Carregando cartões…" size="lg" />}
     {!loading && error && <ErrorState title="Não foi possível carregar os cartões" actionLabel="Tentar novamente" onAction={loadCards} />}
-    {!loading && !error && cards.length === 0 && <EmptyState title="Nenhum cartão encontrado" description="Este evento ainda não possui cartões de consumo." />}
+    {!loading && !error && cards.length === 0 && <EmptyState title={debouncedSearch ? "Nenhum resultado encontrado" : "Nenhum cartão encontrado"} description={debouncedSearch ? "Tente pesquisar usando outro nome, documento ou código." : "Este evento ainda não possui cartões de consumo."} />}
     {!loading && !error && cards.length > 0 && <>
       <p className="event-cards-page__count">{total} {total === 1 ? "cartão encontrado" : "cartões encontrados"}</p>
       <Table caption="Cartões vinculados ao evento" columns={columns} rows={cards} rowKey={(card) => card.id} />

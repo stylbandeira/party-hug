@@ -61,6 +61,28 @@ class ListConsumptionCardsEndpointTest extends TestCase
         }
     }
 
+    public function test_single_search_finds_every_supported_card_field(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $event = Event::factory()->for($admin, 'creator')->create();
+        $client = User::factory()->client()->create([
+            'name' => 'Joana Party Hug',
+            'cpf' => '52998224725',
+            'rg' => '12.345.678-9',
+        ]);
+        ConsumptionCard::factory()->for($event)->for($client)->create([
+            'code' => 'PH-UNIFIED-42',
+            'qr_code' => 'QR-UNIFIED-TOKEN',
+        ]);
+        Sanctum::actingAs($admin);
+
+        foreach (['joana', '529.982.247-25', '12.345.678-9', 'unified-42', 'qr-unified-token'] as $search) {
+            $this->getJson("/api/events/{$event->id}/cards?search=".urlencode($search))
+                ->assertOk()
+                ->assertJsonCount(1, 'data');
+        }
+    }
+
     public function test_filters_can_be_combined_and_return_an_empty_result(): void
     {
         $event = Event::factory()->create();

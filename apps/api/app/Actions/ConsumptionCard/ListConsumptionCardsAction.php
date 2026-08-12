@@ -5,6 +5,7 @@ namespace App\Actions\ConsumptionCard;
 use App\DTOs\ConsumptionCard\ListConsumptionCardsData;
 use App\Models\ConsumptionCard;
 use App\Models\Event;
+use App\Services\Documents\DocumentNormalizer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 final class ListConsumptionCardsAction
@@ -14,6 +15,22 @@ final class ListConsumptionCardsAction
     {
         return $event->consumptionCards()
             ->with('user')
+            ->when($data->search, function ($query, string $search): void {
+                $term = mb_strtolower($search);
+                $document = DocumentNormalizer::normalize($search);
+                $query->where(function ($searchQuery) use ($term, $document): void {
+                    $searchQuery
+                        ->whereRaw('LOWER(code) LIKE ?', ["%{$term}%"])
+                        ->orWhereRaw('LOWER(qr_code) LIKE ?', ["%{$term}%"])
+                        ->orWhereHas('user', function ($userQuery) use ($term, $document): void {
+                            $userQuery->whereRaw('LOWER(name) LIKE ?', ["%{$term}%"]);
+                            if ($document !== null) {
+                                $userQuery->orWhere('cpf', 'like', "%{$document}%")
+                                    ->orWhere('rg', 'like', "%{$document}%");
+                            }
+                        });
+                });
+            })
             ->when($data->name, fn ($query, $name) => $query->whereHas(
                 'user', fn ($userQuery) => $userQuery->whereRaw('LOWER(name) LIKE ?', ['%'.mb_strtolower($name).'%'])
             ))

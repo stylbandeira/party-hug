@@ -14,5 +14,9 @@ describe("EventCardsPage", () => {
     expect(source).toContain("credit_balance");
     expect(source).toContain("amount_consumed");
     expect(source).toContain("amount_due");
+    expect(source).toContain("<Search");
+    expect(source).toContain("setTimeout");
+    expect(source).toContain("onClear");
+    expect(source).toContain("Nenhum resultado encontrado");
   });
 });

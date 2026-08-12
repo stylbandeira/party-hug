@@ -17,4 +17,12 @@ describe("consumptionCardClient", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ message: "Evento não encontrado." }, { status: 404 })));
     await expect(consumptionCardClient.listByEvent(999)).rejects.toMatchObject({ status: 404, message: "Evento não encontrado." });
   });
+
+  it("normalizes and sends the single search term", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ data: [], links: {}, meta: {} }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await consumptionCardClient.listByEvent(7, 1, "  Maria Silva  ");
+    expect(fetchMock).toHaveBeenCalledWith("/api/events/7/cards?page=1&search=Maria+Silva", expect.any(Object));
+  });
 });

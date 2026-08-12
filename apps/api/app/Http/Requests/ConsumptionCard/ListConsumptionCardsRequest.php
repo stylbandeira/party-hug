@@ -19,6 +19,7 @@ class ListConsumptionCardsRequest extends FormRequest
         return [
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'search' => ['sometimes', 'string', 'max:255'],
             'name' => ['sometimes', 'string', 'max:255'],
             'cpf' => ['sometimes', 'string', 'max:20'],
             'rg' => ['sometimes', 'string', 'max:20'],
@@ -29,7 +30,7 @@ class ListConsumptionCardsRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['name', 'code', 'qr_code'] as $field) {
+        foreach (['search', 'name', 'code', 'qr_code'] as $field) {
             $value = $this->input($field);
             if (is_string($value)) {
                 $this->merge([$field => trim($value)]);
@@ -49,6 +50,7 @@ class ListConsumptionCardsRequest extends FormRequest
         return new ListConsumptionCardsData(
             page: $this->integer('page', 1),
             perPage: $this->integer('per_page', 15),
+            search: $this->stringOrNull('search'),
             name: $this->stringOrNull('name'),
             cpf: $this->stringOrNull('cpf'),
             rg: $this->stringOrNull('rg'),

@@ -17,7 +17,10 @@ export async function GET(request: Request, { params }: RouteContext) {
   if (!/^\d+$/.test(page) || Number(page) < 1) return NextResponse.json({ message: "Página inválida." }, { status: 400 });
 
   try {
-    const response = await authenticatedApiRequest<ConsumptionCardListResponse>(`/events/${eventId}/cards?page=${page}&per_page=15`, token);
+    const search = new URL(request.url).searchParams.get("search")?.trim() ?? "";
+    const query = new URLSearchParams({ page, per_page: "15" });
+    if (search) query.set("search", search);
+    const response = await authenticatedApiRequest<ConsumptionCardListResponse>(`/events/${eventId}/cards?${query.toString()}`, token);
     return NextResponse.json(response);
   } catch (error) {
     if (error instanceof UpstreamApiError) {

@@ -8,7 +8,7 @@ export class ConsumptionCardApiError extends Error {
 }
 
 export const consumptionCardClient = {
-  listByEvent: (eventId: number | string, page = 1) => request<ConsumptionCardListResponse>(eventCardsApiRoute(eventId, page)),
+  listByEvent: (eventId: number | string, page = 1, search = "") => request<ConsumptionCardListResponse>(eventCardsApiRoute(eventId, page, search)),
 };
 
 async function request<T>(path: string): Promise<T> {
