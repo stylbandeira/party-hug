@@ -823,7 +823,7 @@ components:
         meta: { type: object, additionalProperties: true }
     EventSummary:
       type: object
-      required: [tickets_sold, ticket_revenue, credits_added, total_consumption, amount_paid, amount_pending, active_cards]
+      required: [tickets_sold, ticket_revenue, credits_added, total_consumption, amount_paid, amount_pending, active_cards, revenue, clients]
       properties:
         tickets_sold: { type: integer, minimum: 0, example: 0 }
         ticket_revenue: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
@@ -832,6 +832,8 @@ components:
         amount_paid: { type: string, pattern: '^\d+\.\d{2}$', example: '25.00' }
         amount_pending: { type: string, pattern: '^\d+\.\d{2}$', example: '50.00' }
         active_cards: { type: integer, minimum: 0, example: 2 }
+        revenue: { type: string, pattern: '^\d+\.\d{2}$', example: '125.00' }
+        clients: { type: integer, minimum: 0, example: 3 }
     ProductSalesSummary:
       type: object
       required: [product_id, product_name, quantity, amount]

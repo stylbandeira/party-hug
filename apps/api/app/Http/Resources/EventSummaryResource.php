@@ -20,6 +20,8 @@ final class EventSummaryResource extends JsonResource
             'amount_paid' => $this->amountPaid,
             'amount_pending' => $this->amountPending,
             'active_cards' => $this->activeCards,
+            'revenue' => $this->revenue,
+            'clients' => $this->clients,
         ];
     }
 }

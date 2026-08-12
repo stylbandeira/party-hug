@@ -45,6 +45,8 @@ class ShowEventSummaryEndpointTest extends TestCase
                 'amount_paid' => '25.00',
                 'amount_pending' => '50.00',
                 'active_cards' => 2,
+                'revenue' => '125.00',
+                'clients' => 3,
             ]]);
     }
 
@@ -61,7 +63,9 @@ class ShowEventSummaryEndpointTest extends TestCase
             ->assertJsonPath('data.total_consumption', '0.00')
             ->assertJsonPath('data.amount_paid', '0.00')
             ->assertJsonPath('data.amount_pending', '0.00')
-            ->assertJsonPath('data.active_cards', 0);
+            ->assertJsonPath('data.active_cards', 0)
+            ->assertJsonPath('data.revenue', '0.00')
+            ->assertJsonPath('data.clients', 0);
     }
 
     public function test_summary_requires_an_authenticated_admin_and_existing_event(): void

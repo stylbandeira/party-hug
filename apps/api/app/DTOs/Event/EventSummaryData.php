@@ -12,5 +12,7 @@ final readonly class EventSummaryData
         public string $amountPaid,
         public string $amountPending,
         public int $activeCards,
+        public string $revenue,
+        public int $clients,
     ) {}
 }

@@ -32,16 +32,26 @@ final class ShowEventSummaryAction
             ->where('event_id', $event->getKey())
             ->where('status', ConsumptionCardStatus::Active->value)
             ->count();
+        $clients = DB::table('consumption_cards')
+            ->where('event_id', $event->getKey())
+            ->distinct()
+            ->count('user_id');
+
+        $ticketRevenue = '0.00';
+        $creditsAdded = $this->money($transactionTotals->get(CardTransactionType::Credit->value));
+        $amountPaid = $this->money($transactionTotals->get(CardTransactionType::Payment->value));
 
         return new EventSummaryData(
             // Ticket sales do not yet have a persistence model. They remain zero until that module is introduced.
             ticketsSold: 0,
-            ticketRevenue: '0.00',
-            creditsAdded: $this->money($transactionTotals->get(CardTransactionType::Credit->value)),
+            ticketRevenue: $ticketRevenue,
+            creditsAdded: $creditsAdded,
             totalConsumption: $this->money($totalConsumption),
-            amountPaid: $this->money($transactionTotals->get(CardTransactionType::Payment->value)),
+            amountPaid: $amountPaid,
             amountPending: $this->money($amountPending),
             activeCards: $activeCards,
+            revenue: (string) BigDecimal::of($ticketRevenue)->plus($creditsAdded)->plus($amountPaid)->toScale(2),
+            clients: $clients,
         );
     }
 

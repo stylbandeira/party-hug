@@ -2,6 +2,7 @@
 
 import { Badge, Button, Card, ConfirmDialog, ErrorState, Loading } from "@/components/ui";
 import { EventDashboardNav } from "@/features/events/components/event-dashboard-nav";
+import { EventKpiCard } from "@/features/events/components/event-kpi-card";
 import { adminEventCardsRoute, APP_ROUTES } from "@/routes/app-routes";
 import { eventClient } from "@/services/events/event-client";
 import type { EventResponse, EventStatus, EventSummaryResponse } from "@/types/event";
@@ -82,13 +83,12 @@ export function EventDetailsPage({ eventId, backHref = APP_ROUTES.admin, backLab
           </dl>
         </Card>
         {summary && <div className="event-summary-grid">
-          <Card><span>Ingressos vendidos</span><strong>{summary.tickets_sold.toLocaleString("pt-BR")}</strong></Card>
-          <Card><span>Receita de ingressos</span><strong>{currency.format(Number(summary.ticket_revenue))}</strong></Card>
-          <Card><span>Créditos adicionados</span><strong>{currency.format(Number(summary.credits_added))}</strong></Card>
-          <Card><span>Consumo total</span><strong>{currency.format(Number(summary.total_consumption))}</strong></Card>
-          <Card><span>Valores pagos</span><strong>{currency.format(Number(summary.amount_paid))}</strong></Card>
-          <Card data-emphasis={Number(summary.amount_pending) > 0}><span>Valores pendentes</span><strong>{currency.format(Number(summary.amount_pending))}</strong></Card>
-          <Card><span>Cartões ativos</span><strong>{summary.active_cards.toLocaleString("pt-BR")}</strong></Card>
+          <EventKpiCard label="Faturamento" value={currency.format(Number(summary.revenue))} icon="R$" />
+          <EventKpiCard label="Consumo" value={currency.format(Number(summary.total_consumption))} icon="◫" />
+          <EventKpiCard label="Ingressos" value={summary.tickets_sold.toLocaleString("pt-BR")} icon="◇" />
+          <EventKpiCard label="Clientes" value={summary.clients.toLocaleString("pt-BR")} icon="◎" />
+          <EventKpiCard label="Créditos" value={currency.format(Number(summary.credits_added))} icon="+" />
+          <EventKpiCard label="Valores pendentes" value={currency.format(Number(summary.amount_pending))} icon="!" emphasis={Number(summary.amount_pending) > 0} />
         </div>}
         <ConfirmDialog open={confirmDelete} title="Excluir evento?" description={`O evento “${event.name}”, seus ingressos e suas imagens serão excluídos permanentemente.`} confirmLabel="Excluir evento" danger loading={deleting} onClose={() => setConfirmDelete(false)} onConfirm={() => void deleteEvent()} />
       </>}

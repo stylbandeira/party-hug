@@ -52,6 +52,8 @@ export type EventSummaryResponse = {
   amount_paid: string;
   amount_pending: string;
   active_cards: number;
+  revenue: string;
+  clients: number;
 };
 
 export type ProductSalesSummaryResponse = { product_id: number; product_name: string; quantity: number; amount: string };
