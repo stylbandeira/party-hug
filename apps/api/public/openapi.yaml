@@ -173,6 +173,32 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /events/{event}/summary:
+    get:
+      tags: [Eventos]
+      summary: Consultar resumo do evento
+      description: Retorna indicadores calculados pela API. Ingressos vendidos e receita de ingressos permanecem zerados até a implementação do módulo de vendas de ingressos.
+      operationId: showEventSummary
+      security:
+        - bearerAuth: []
+      parameters:
+        - { in: path, name: event, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Resumo do evento
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/EventSummary' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /events/{event}:
     parameters:
       - $ref: '#/components/parameters/EventId'
@@ -739,6 +765,17 @@ components:
           items: { $ref: '#/components/schemas/EventHistory' }
         links: { type: object, additionalProperties: true }
         meta: { type: object, additionalProperties: true }
+    EventSummary:
+      type: object
+      required: [tickets_sold, ticket_revenue, credits_added, total_consumption, amount_paid, amount_pending, active_cards]
+      properties:
+        tickets_sold: { type: integer, minimum: 0, example: 0 }
+        ticket_revenue: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
+        credits_added: { type: string, pattern: '^\d+\.\d{2}$', example: '100.00' }
+        total_consumption: { type: string, pattern: '^\d+\.\d{2}$', example: '75.25' }
+        amount_paid: { type: string, pattern: '^\d+\.\d{2}$', example: '25.00' }
+        amount_pending: { type: string, pattern: '^\d+\.\d{2}$', example: '50.00' }
+        active_cards: { type: integer, minimum: 0, example: 2 }
     Error:
       type: object
       required: [message]
