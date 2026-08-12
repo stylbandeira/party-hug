@@ -1,5 +1,5 @@
-import { EVENT_API_ROUTES, eventDetailsApiRoute, eventHistoryApiRoute } from "../../routes/event-routes";
-import type { CreateEventRequest, EventHistoryListResponse, EventResponse, EventStatus } from "../../types/event";
+import { EVENT_API_ROUTES, eventDetailsApiRoute, eventHistoryApiRoute, eventSalesSummaryApiRoute, eventSummaryApiRoute, eventTicketSummaryApiRoute } from "../../routes/event-routes";
+import type { CreateEventRequest, EventHistoryListResponse, EventResponse, EventStatus, EventSummaryResponse, ProductSalesSummaryResponse, TicketSalesSummaryResponse } from "../../types/event";
 
 export class EventApiError extends Error {
   constructor(public readonly status: number, message: string, public readonly errors?: Record<string, string[]>) {
@@ -18,6 +18,9 @@ export const eventClient = {
     return request<EventHistoryListResponse>(eventHistoryApiRoute(params), { method: "GET" });
   },
   show: (eventId: number | string) => request<EventResponse>(eventDetailsApiRoute(eventId), { method: "GET" }),
+  summary: (eventId: number | string) => request<EventSummaryResponse>(eventSummaryApiRoute(eventId), { method: "GET" }),
+  salesSummary: (eventId: number | string) => request<ProductSalesSummaryResponse[]>(eventSalesSummaryApiRoute(eventId), { method: "GET" }),
+  ticketSummary: (eventId: number | string) => request<TicketSalesSummaryResponse[]>(eventTicketSummaryApiRoute(eventId), { method: "GET" }),
   delete: (eventId: number | string) => request<void>(eventDetailsApiRoute(eventId), { method: "DELETE" }),
   create: (data: CreateEventRequest) => {
     const formData = new FormData();

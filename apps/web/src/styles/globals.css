@@ -813,6 +813,17 @@ a {
 .admin-event-section__empty { display: grid; min-height: 6.5rem; place-items: center; padding: 1rem; border: 1px dashed var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
 .admin-event-section__empty p { margin: 0; color: var(--color-text-secondary); font-size: 0.82rem; text-align: center; }
 .event-details-page { display: grid; gap: 1.5rem; }
+.event-dashboard-nav { display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.35rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.event-dashboard-nav a { flex: 0 0 auto; padding: 0.65rem 0.9rem; border-radius: var(--radius-md); color: var(--color-text-secondary); font-size: 0.8rem; font-weight: 750; text-decoration: none; transition: color var(--transition-fast), background-color var(--transition-fast); }
+.event-dashboard-nav a:hover { color: var(--color-text); background: var(--color-surface-raised); }
+.event-dashboard-nav a[aria-current="page"] { color: var(--color-on-primary); background: var(--color-primary); }
+.event-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.event-kpi-card { display: grid; grid-template-columns: auto 1fr; gap: 0.45rem 0.7rem; align-items: center; }
+.event-kpi-card__icon { display: grid; width: 2.25rem; height: 2.25rem; grid-row: span 2; place-items: center; border-radius: var(--radius-md); color: var(--color-primary); background: rgb(var(--rgb-primary) / 12%); font-size: 0.78rem; font-weight: 850; }
+.event-kpi-card__label { color: var(--color-text-secondary); font-size: 0.78rem; }
+.event-kpi-card strong { font-size: clamp(1.15rem, 2.5vw, 1.65rem); }
+.event-kpi-card[data-emphasis="true"] strong, .event-kpi-card[data-emphasis="true"] .event-kpi-card__icon { color: var(--color-warning); }
+.event-dashboard-section { display: grid; gap: 1.5rem; }
 .event-details-page__heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .event-details-page__heading h1 { overflow-wrap: anywhere; }
 .event-details-page__actions { display: flex; align-items: center; gap: 0.75rem; }
@@ -851,6 +862,7 @@ a {
 @media (max-width: 980px) {
   .admin-event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .event-history__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .event-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 680px) {
@@ -875,6 +887,7 @@ a {
   .event-details-page__actions { width: 100%; justify-content: space-between; }
   .event-details-card dl { grid-template-columns: 1fr; }
   .event-history__filters { grid-template-columns: 1fr; }
+  .event-summary-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 520px) {

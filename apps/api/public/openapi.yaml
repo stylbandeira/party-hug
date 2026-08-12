@@ -173,6 +173,88 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /events/{event}/ticket-summary:
+    get:
+      tags: [Eventos]
+      summary: Consultar resumo por tipo e lote de ingresso
+      description: Lista os lotes configurados. Quantidade vendida, faturamento e crédito concedido permanecem zerados até a implementação da persistência de vendas de ingressos; estoque não é contabilizado como venda.
+      operationId: listEventTicketSummary
+      security:
+        - bearerAuth: []
+      parameters:
+        - { in: path, name: event, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Resumo por tipo e lote de ingresso
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/TicketSalesSummary' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /events/{event}/sales-summary:
+    get:
+      tags: [Eventos]
+      summary: Consultar vendas agrupadas por produto
+      description: Agrupa os itens de consumo efetivamente vendidos no evento, somando quantidade e valor.
+      operationId: listEventSalesSummary
+      security:
+        - bearerAuth: []
+      parameters:
+        - { in: path, name: event, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Resumo de vendas por produto
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/ProductSalesSummary' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /events/{event}/summary:
+    get:
+      tags: [Eventos]
+      summary: Consultar resumo do evento
+      description: Retorna indicadores calculados pela API. Ingressos vendidos e receita de ingressos permanecem zerados até a implementação do módulo de vendas de ingressos.
+      operationId: showEventSummary
+      security:
+        - bearerAuth: []
+      parameters:
+        - { in: path, name: event, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Resumo do evento
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/EventSummary' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /events/{event}:
     parameters:
       - $ref: '#/components/parameters/EventId'
@@ -739,6 +821,39 @@ components:
           items: { $ref: '#/components/schemas/EventHistory' }
         links: { type: object, additionalProperties: true }
         meta: { type: object, additionalProperties: true }
+    EventSummary:
+      type: object
+      required: [tickets_sold, ticket_revenue, credits_added, total_consumption, amount_paid, amount_pending, active_cards, revenue, clients]
+      properties:
+        tickets_sold: { type: integer, minimum: 0, example: 0 }
+        ticket_revenue: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
+        credits_added: { type: string, pattern: '^\d+\.\d{2}$', example: '100.00' }
+        total_consumption: { type: string, pattern: '^\d+\.\d{2}$', example: '75.25' }
+        amount_paid: { type: string, pattern: '^\d+\.\d{2}$', example: '25.00' }
+        amount_pending: { type: string, pattern: '^\d+\.\d{2}$', example: '50.00' }
+        active_cards: { type: integer, minimum: 0, example: 2 }
+        revenue: { type: string, pattern: '^\d+\.\d{2}$', example: '125.00' }
+        clients: { type: integer, minimum: 0, example: 3 }
+    ProductSalesSummary:
+      type: object
+      required: [product_id, product_name, quantity, average_unit_price, amount]
+      properties:
+        product_id: { type: integer, minimum: 1 }
+        product_name: { type: string, example: Água mineral }
+        quantity: { type: integer, minimum: 1, example: 4 }
+        average_unit_price: { type: string, pattern: '^\d+\.\d{2}$', example: '10.00' }
+        amount: { type: string, pattern: '^\d+\.\d{2}$', example: '40.00' }
+    TicketSalesSummary:
+      type: object
+      required: [ticket_type_id, ticket_type, ticket_batch_id, ticket_batch, quantity, revenue, credit_granted]
+      properties:
+        ticket_type_id: { type: integer, minimum: 1 }
+        ticket_type: { type: string, example: VIP }
+        ticket_batch_id: { type: integer, minimum: 1 }
+        ticket_batch: { type: string, example: Primeiro lote }
+        quantity: { type: integer, minimum: 0, example: 0 }
+        revenue: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
+        credit_granted: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
     Error:
       type: object
       required: [message]
