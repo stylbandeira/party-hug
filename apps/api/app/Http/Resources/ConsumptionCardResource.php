@@ -28,6 +28,11 @@ class ConsumptionCardResource extends JsonResource
             'credit_balance' => $this->credit_balance,
             'amount_consumed' => $this->amount_consumed,
             'amount_due' => $this->amount_due,
+            'financial_summary' => [
+                'available_balance' => $this->credit_balance,
+                'amount_consumed' => $this->amount_consumed,
+                'amount_due' => $this->amount_due,
+            ],
             'user' => [
                 'id' => $this->user->getKey(),
                 'name' => $this->user->name,

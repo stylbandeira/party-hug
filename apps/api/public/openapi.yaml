@@ -565,7 +565,7 @@ components:
         data: { $ref: '#/components/schemas/Event' }
     ConsumptionCard:
       type: object
-      required: [id, event_id, user_id, code, qr_code, status, credit_balance, amount_consumed, amount_due, user]
+      required: [id, event_id, user_id, code, qr_code, status, credit_balance, amount_consumed, amount_due, financial_summary, user]
       properties:
         id: { type: integer }
         event_id: { type: integer }
@@ -576,6 +576,14 @@ components:
         credit_balance: { type: string, pattern: '^\d+\.\d{2}$', example: '90.00' }
         amount_consumed: { type: string, pattern: '^\d+\.\d{2}$', example: '50.00' }
         amount_due: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
+        financial_summary:
+          type: object
+          description: Resumo calculado pela API; Web e Mobile não devem recalcular estes valores.
+          required: [available_balance, amount_consumed, amount_due]
+          properties:
+            available_balance: { type: string, pattern: '^\d+\.\d{2}$', example: '40.00' }
+            amount_consumed: { type: string, pattern: '^\d+\.\d{2}$', example: '50.00' }
+            amount_due: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
         user:
           type: object
           required: [id, name]

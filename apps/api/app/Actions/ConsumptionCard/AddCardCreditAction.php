@@ -5,14 +5,17 @@ namespace App\Actions\ConsumptionCard;
 use App\DTOs\ConsumptionCard\AddCardCreditData;
 use App\Enums\CardTransactionType;
 use App\Enums\ConsumptionCardStatus;
+use App\Exceptions\CardFinancialLimitExceeded;
 use App\Models\ConsumptionCard;
 use App\Models\User;
-use Brick\Math\BigDecimal;
+use App\Services\CardFinancialCalculator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class AddCardCreditAction
 {
+    public function __construct(private readonly CardFinancialCalculator $calculator) {}
+
     public function execute(ConsumptionCard $card, AddCardCreditData $data, User $operator): ConsumptionCard
     {
         return DB::transaction(function () use ($card, $data, $operator): ConsumptionCard {
@@ -25,16 +28,17 @@ final class AddCardCreditAction
                 ]);
             }
 
-            $newBalance = BigDecimal::of((string) $lockedCard->getAttribute('credit_balance'))
-                ->plus($data->amount)
-                ->toScale(2);
-            if ($newBalance->isGreaterThan('9999999999.99')) {
+            try {
+                $financialState = $this->calculator->afterCredit($lockedCard, $data->amount);
+            } catch (CardFinancialLimitExceeded) {
                 throw ValidationException::withMessages([
                     'amount' => ['O crédito excede o saldo máximo permitido para o cartão.'],
                 ]);
             }
 
-            $lockedCard->setAttribute('credit_balance', (string) $newBalance);
+            $lockedCard->setAttribute('credit_balance', $financialState->availableBalance);
+            $lockedCard->setAttribute('amount_consumed', $financialState->amountConsumed);
+            $lockedCard->setAttribute('amount_due', $financialState->amountDue);
             $lockedCard->save();
 
             $lockedCard->ledgerTransactions()->create([
