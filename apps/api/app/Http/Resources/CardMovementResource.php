@@ -2,13 +2,13 @@
 
 namespace App\Http\Resources;
 
-use App\Enums\CardMovementType;
-use App\Models\CardMovement;
+use App\Enums\CardTransactionType;
+use App\Models\CardTransaction;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin CardMovement */
+/** @mixin CardTransaction */
 class CardMovementResource extends JsonResource
 {
     /** @return array<string, mixed> */
@@ -19,7 +19,7 @@ class CardMovementResource extends JsonResource
 
         return [
             'id' => $this->getKey(),
-            'type' => $type instanceof CardMovementType ? $type->value : null,
+            'type' => $type instanceof CardTransactionType ? $type->value : null,
             'amount' => $this->amount,
             'description' => $this->description,
             'occurred_at' => $occurredAt instanceof CarbonInterface ? $occurredAt->toISOString() : null,

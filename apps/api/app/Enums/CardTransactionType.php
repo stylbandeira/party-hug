@@ -2,10 +2,11 @@
 
 namespace App\Enums;
 
-enum CardMovementType: string
+enum CardTransactionType: string
 {
     case Credit = 'credit';
     case Consumption = 'consumption';
-    case Payment = 'payment';
+    case Refund = 'refund';
     case Adjustment = 'adjustment';
+    case Payment = 'payment';
 }

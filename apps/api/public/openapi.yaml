@@ -505,7 +505,7 @@ components:
       required: [id, type, amount, occurred_at]
       properties:
         id: { type: integer }
-        type: { type: string, enum: [credit, consumption, payment, adjustment] }
+        type: { type: string, enum: [credit, consumption, refund, adjustment, payment] }
         amount: { type: string, pattern: '^\d+\.\d{2}$' }
         description: { type: string, nullable: true }
         occurred_at: { type: string, format: date-time }

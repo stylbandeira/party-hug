@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\ConsumptionCard;
 
-use App\Enums\CardMovementType;
-use App\Models\CardMovement;
+use App\Enums\CardTransactionType;
+use App\Models\CardTransaction;
 use App\Models\ConsumptionCard;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,14 +21,14 @@ class ShowConsumptionCardEndpointTest extends TestCase
             'amount_consumed' => '50.00',
             'amount_due' => '0.00',
         ]);
-        CardMovement::factory()->for($card, 'card')->create([
-            'type' => CardMovementType::Credit,
+        CardTransaction::factory()->for($card, 'card')->create([
+            'type' => CardTransactionType::Credit,
             'amount' => '90.00',
             'description' => 'Crédito inicial',
             'occurred_at' => '2026-09-20 18:00:00',
         ]);
-        CardMovement::factory()->for($card, 'card')->create([
-            'type' => CardMovementType::Consumption,
+        CardTransaction::factory()->for($card, 'card')->create([
+            'type' => CardTransactionType::Consumption,
             'amount' => '50.00',
             'description' => 'Consumo no bar',
             'occurred_at' => '2026-09-20 20:00:00',
