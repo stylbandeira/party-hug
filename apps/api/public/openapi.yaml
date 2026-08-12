@@ -173,6 +173,32 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /events/{event}/financial-report:
+    get:
+      tags: [Eventos]
+      summary: Consultar relatório financeiro consolidado do evento
+      description: Reúne os KPIs financeiros e os detalhamentos por produto e por lote usando as mesmas regras dos endpoints de resumo.
+      operationId: showEventFinancialReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - { in: path, name: event, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Relatório financeiro consolidado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/EventFinancialReport' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /events/{event}/ticket-summary:
     get:
       tags: [Eventos]
@@ -854,6 +880,19 @@ components:
         quantity: { type: integer, minimum: 0, example: 0 }
         revenue: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
         credit_granted: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
+    EventFinancialReport:
+      type: object
+      required: [event, summary, sales_by_product, tickets_by_batch, generated_at]
+      properties:
+        event: { $ref: '#/components/schemas/Event' }
+        summary: { $ref: '#/components/schemas/EventSummary' }
+        sales_by_product:
+          type: array
+          items: { $ref: '#/components/schemas/ProductSalesSummary' }
+        tickets_by_batch:
+          type: array
+          items: { $ref: '#/components/schemas/TicketSalesSummary' }
+        generated_at: { type: string, format: date-time }
     Error:
       type: object
       required: [message]
