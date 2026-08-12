@@ -1,4 +1,4 @@
-import { EVENT_API_ROUTES } from "../../routes/event-routes";
+import { EVENT_API_ROUTES, eventDetailsApiRoute } from "../../routes/event-routes";
 import type { CreateEventRequest, EventResponse } from "../../types/event";
 
 export class EventApiError extends Error {
@@ -9,6 +9,7 @@ export class EventApiError extends Error {
 
 export const eventClient = {
   list: () => request<EventResponse[]>(EVENT_API_ROUTES.list, { method: "GET" }),
+  show: (eventId: number | string) => request<EventResponse>(eventDetailsApiRoute(eventId), { method: "GET" }),
   create: (data: CreateEventRequest) => request<EventResponse>(EVENT_API_ROUTES.create, {
     method: "POST",
     body: JSON.stringify(data),

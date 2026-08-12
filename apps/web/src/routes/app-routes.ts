@@ -9,3 +9,5 @@ export const APP_ROUTES = {
   login: "/",
   register: "/cadastro",
 } as const;
+
+export const adminEventDetailsRoute = (eventId: number | string) => `/admin/eventos/${eventId}`;

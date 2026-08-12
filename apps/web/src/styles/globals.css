@@ -761,7 +761,11 @@ a {
 .admin-event-section__heading p { margin: 0.35rem 0 0; color: var(--color-text-secondary); font-size: 0.78rem; }
 .admin-event-section__heading > span { flex: 0 0 auto; color: var(--color-text-placeholder); font-size: 0.72rem; font-weight: 700; }
 .admin-event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.admin-event-card { display: grid; min-width: 0; gap: 1rem; background: var(--color-surface-raised); }
+.admin-event-card-link { min-width: 0; color: inherit; text-decoration: none; }
+.admin-event-card { display: grid; height: 100%; min-width: 0; gap: 1rem; background: var(--color-surface-raised); transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+.admin-event-card-link:hover .admin-event-card { transform: translateY(-2px); border-color: var(--color-border-strong); box-shadow: var(--shadow-raised); }
+.admin-event-card-link:focus-visible { outline: 0; }
+.admin-event-card-link:focus-visible .admin-event-card { border-color: var(--color-primary); box-shadow: var(--shadow-focus); }
 .admin-event-card__header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .admin-event-card__mode { overflow: hidden; color: var(--color-text-secondary); font-size: 0.7rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .admin-event-card h3 { overflow-wrap: anywhere; margin: 0; color: var(--color-text); font-size: 1rem; }
@@ -769,8 +773,16 @@ a {
 .admin-event-card__dates div { min-width: 0; }
 .admin-event-card__dates dt { color: var(--color-text-placeholder); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .admin-event-card__dates dd { margin: 0.3rem 0 0; color: var(--color-text-secondary); font-size: 0.74rem; line-height: 1.4; }
+.admin-event-card__dates .admin-event-card__end { grid-column: 1 / -1; padding-top: 0.7rem; border-top: 1px solid var(--color-border); }
+.admin-event-card__action { display: flex; align-items: center; justify-content: flex-end; gap: 0.4rem; margin-top: auto; color: var(--color-primary); font-size: 0.72rem; font-weight: 750; }
 .admin-event-section__empty { display: grid; min-height: 6.5rem; place-items: center; padding: 1rem; border: 1px dashed var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
 .admin-event-section__empty p { margin: 0; color: var(--color-text-secondary); font-size: 0.82rem; text-align: center; }
+.event-details-page { display: grid; gap: 1.5rem; }
+.event-details-page__heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.event-details-page__heading h1 { overflow-wrap: anywhere; }
+.event-details-card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin: 0; }
+.event-details-card dt { color: var(--color-text-placeholder); font-size: 0.68rem; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; }
+.event-details-card dd { margin: 0.4rem 0 0; color: var(--color-text); font-size: 0.9rem; }
 
 @media (max-width: 980px) {
   .admin-event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -792,4 +804,7 @@ a {
   .admin-event-grid { grid-template-columns: 1fr; }
   .admin-event-section__heading { align-items: flex-start; }
   .admin-event-card__dates { grid-template-columns: 1fr; }
+  .admin-event-card__dates .admin-event-card__end { grid-column: auto; }
+  .event-details-page__heading { align-items: flex-start; flex-direction: column; }
+  .event-details-card dl { grid-template-columns: 1fr; }
 }

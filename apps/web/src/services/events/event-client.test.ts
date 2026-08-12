@@ -14,6 +14,14 @@ describe("eventClient", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/events", expect.objectContaining({ method: "GET", credentials: "same-origin" }));
   });
 
+  it("loads one event through the details BFF", async () => {
+    const event = { id: 7, name: "Festival" };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(event));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(eventClient.show(7)).resolves.toEqual(event);
+    expect(fetchMock).toHaveBeenCalledWith("/api/events/7", expect.objectContaining({ method: "GET", credentials: "same-origin" }));
+  });
+
   it("creates an event through the same-origin BFF", async () => {
     const event = { id: 1, name: "Festival" };
     const fetchMock = vi.fn().mockResolvedValue(Response.json(event, { status: 201 }));
