@@ -4,6 +4,8 @@ use App\Http\Controllers\Auth\AuthenticatedUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterUserController;
+use App\Http\Controllers\ConsumptionCard\AddCardCreditController;
+use App\Http\Controllers\ConsumptionCard\DebitCardConsumptionController;
 use App\Http\Controllers\ConsumptionCard\ListConsumptionCardsController;
 use App\Http\Controllers\ConsumptionCard\ShowConsumptionCardController;
 use App\Http\Controllers\ConsumptionTransaction\ListConsumptionTransactionsController;
@@ -38,8 +40,12 @@ Route::get('/events/{event}/cards', ListConsumptionCardsController::class)
     ->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/cards/{card}', ShowConsumptionCardController::class)
     ->middleware(['auth:sanctum', 'profile:admin']);
+Route::post('/cards/{card}/credits', AddCardCreditController::class)
+    ->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/cards/{card}/transactions', ListConsumptionTransactionsController::class)
     ->middleware(['auth:sanctum', 'profile:admin,client']);
+Route::post('/cards/{card}/transactions', DebitCardConsumptionController::class)
+    ->middleware(['auth:sanctum', 'profile:admin']);
 
 Route::prefix('/events/{event}/ticket-types')
     ->middleware(['auth:sanctum', 'profile:admin'])
