@@ -1,8 +1,10 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const root = process.cwd();
+const fileHash = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
 describe("Party Hug brand assets", () => {
   it.each([
@@ -15,12 +17,10 @@ describe("Party Hug brand assets", () => {
   });
 
   it("uses the current Mobile logo in every Web entry point", () => {
-    const mobileLogo = readFileSync(
-      resolve(root, "../mobile/assets/logos/party-hug-icon-transparent.png"),
-    );
+    const mobileLogoHash = fileHash(resolve(root, "../mobile/assets/logos/party-hug-icon-transparent.png"));
 
-    expect(readFileSync(resolve(root, "public/brand/party-hug-icon.png"))).toEqual(mobileLogo);
-    expect(readFileSync(resolve(root, "src/app/icon.png"))).toEqual(mobileLogo);
+    expect(fileHash(resolve(root, "public/brand/party-hug-icon.png"))).toBe(mobileLogoHash);
+    expect(fileHash(resolve(root, "src/app/icon.png"))).toBe(mobileLogoHash);
   });
 
   it("supports complete, icon-only, light and dark logo variants", () => {
