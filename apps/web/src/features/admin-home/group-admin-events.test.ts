@@ -5,6 +5,7 @@ import { groupAdminEvents } from "./group-admin-events";
 const event = (id: number, startsAt: string, endsAt: string, status: EventStatus = "active"): EventResponse => ({
   id,
   name: `Evento ${id}`,
+  image_url: null,
   starts_at: startsAt,
   ends_at: endsAt,
   payment_mode: "prepaid",

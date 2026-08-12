@@ -6,6 +6,8 @@ use App\Enums\EventPaymentMode;
 use App\Enums\EventStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -74,6 +76,33 @@ class CreateEventEndpointTest extends TestCase
             ->assertJsonValidationErrors('payment_mode');
 
         $this->assertDatabaseCount('events', 0);
+    }
+
+    public function test_admin_can_create_an_event_with_an_image(): void
+    {
+        Storage::fake('public');
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $response = $this->post('/api/events', [
+            ...$this->validPayload(),
+            'image' => UploadedFile::fake()->createWithContent(
+                'festival.png',
+                base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='),
+            ),
+        ])->assertCreated()->assertJsonPath('data.image_url', fn ($url) => is_string($url) && str_contains($url, '/storage/events/'));
+
+        $imagePath = basename((string) $response->json('data.image_url'));
+        Storage::disk('public')->assertExists("events/{$imagePath}");
+    }
+
+    public function test_event_image_must_use_an_allowed_format_and_respect_ten_megabytes(): void
+    {
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->post('/api/events', [
+            ...$this->validPayload(),
+            'image' => UploadedFile::fake()->create('event.gif', 11 * 1024, 'image/gif'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('image');
     }
 
     public function test_admin_can_create_an_event_that_spans_multiple_days(): void

@@ -6,18 +6,30 @@ use App\DTOs\Event\CreateEventData;
 use App\Enums\EventStatus;
 use App\Models\Event;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 final class CreateEventAction
 {
     public function execute(CreateEventData $data): Event
     {
-        return DB::transaction(fn (): Event => Event::query()->create([
-            'name' => trim($data->name),
-            'starts_at' => $data->startsAt,
-            'ends_at' => $data->endsAt,
-            'payment_mode' => $data->paymentMode,
-            'status' => EventStatus::Draft,
-            'created_by' => $data->createdBy,
-        ]));
+        $imagePath = $data->image?->store('events', 'public');
+
+        try {
+            return DB::transaction(fn (): Event => Event::query()->create([
+                'name' => trim($data->name),
+                'image_path' => $imagePath ?: null,
+                'starts_at' => $data->startsAt,
+                'ends_at' => $data->endsAt,
+                'payment_mode' => $data->paymentMode,
+                'status' => EventStatus::Draft,
+                'created_by' => $data->createdBy,
+            ]));
+        } catch (\Throwable $exception) {
+            if ($imagePath) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            throw $exception;
+        }
     }
 }

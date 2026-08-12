@@ -27,7 +27,10 @@ describe("eventClient", () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json(event, { status: 201 }));
     vi.stubGlobal("fetch", fetchMock);
     await expect(eventClient.create(payload)).resolves.toEqual(event);
-    expect(fetchMock).toHaveBeenCalledWith("/api/events", expect.objectContaining({ method: "POST", body: JSON.stringify(payload), credentials: "same-origin" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/events", expect.objectContaining({ method: "POST", body: expect.any(FormData), credentials: "same-origin" }));
+    const requestBody = fetchMock.mock.calls[0]?.[1]?.body as FormData;
+    expect(requestBody.get("name")).toBe("Festival");
+    expect(requestBody.get("end_date")).toBe("2026-09-22");
   });
 
   it("preserves field validation errors", async () => {

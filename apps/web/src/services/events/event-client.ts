@@ -10,17 +10,21 @@ export class EventApiError extends Error {
 export const eventClient = {
   list: () => request<EventResponse[]>(EVENT_API_ROUTES.list, { method: "GET" }),
   show: (eventId: number | string) => request<EventResponse>(eventDetailsApiRoute(eventId), { method: "GET" }),
-  create: (data: CreateEventRequest) => request<EventResponse>(EVENT_API_ROUTES.create, {
-    method: "POST",
-    body: JSON.stringify(data),
-  }),
+  create: (data: CreateEventRequest) => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (value !== undefined) formData.append(key, value);
+    });
+
+    return request<EventResponse>(EVENT_API_ROUTES.create, { method: "POST", body: formData });
+  },
 };
 
 async function request<T>(path: string, init: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
     credentials: "same-origin",
-    headers: { Accept: "application/json", "Content-Type": "application/json", ...init.headers },
+    headers: { Accept: "application/json", ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...init.headers },
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok) {

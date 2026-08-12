@@ -1,6 +1,6 @@
 import { AUTH_COOKIE } from "@/routes/auth-routes";
 import { authenticatedApiRequest, UpstreamApiError } from "@/services/auth/auth-server";
-import type { CreateEventRequest, EventListResponse, EventResponse } from "@/types/event";
+import type { EventListResponse, EventResponse } from "@/types/event";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -24,10 +24,10 @@ export async function POST(request: Request) {
   if (!token) return NextResponse.json({ message: "Não autenticado." }, { status: 401 });
 
   try {
-    const body = await request.json() as CreateEventRequest;
+    const body = await request.formData();
     const response = await authenticatedApiRequest<{ data: EventResponse }>("/events", token, {
       method: "POST",
-      body: JSON.stringify(body),
+      body,
     });
     return NextResponse.json(response.data, { status: 201 });
   } catch (error) {

@@ -55,6 +55,7 @@ mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache
 php artisan optimize:clear
+php artisan storage:link --force
 php artisan migrate --force
 touch .party-hug-initialized
 chown -R www-data:www-data "$P"

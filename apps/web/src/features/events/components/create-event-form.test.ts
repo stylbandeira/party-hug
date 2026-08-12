@@ -16,4 +16,9 @@ describe("CreateEventForm", () => {
     expect(source).toContain("await eventClient.create(");
     expect(source).toContain("router.replace(APP_ROUTES.admin)");
   });
+  it("accepts only supported event images up to ten megabytes", () => {
+    expect(source).toContain('accept="image/png,image/jpeg,image/svg+xml,.svg"');
+    expect(source).toContain("10 * 1024 * 1024");
+    expect(source).toContain("PNG, JPEG ou SVG");
+  });
 });

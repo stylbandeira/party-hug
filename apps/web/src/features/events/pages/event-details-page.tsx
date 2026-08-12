@@ -44,6 +44,7 @@ export function EventDetailsPage({ eventId }: { eventId: string }) {
           <Badge variant={statusVariants[event.status]}>{statusLabels[event.status]}</Badge>
         </div>
         <Card className="event-details-card">
+          {event.image_url && <div className="event-details-card__image" role="img" aria-label={`Imagem do evento ${event.name}`} style={{ backgroundImage: `url(${JSON.stringify(event.image_url)})` }} />}
           <dl>
             <div><dt>Início</dt><dd>{dateTimeFormatter.format(new Date(event.starts_at))}</dd></div>
             <div><dt>Término</dt><dd>{dateTimeFormatter.format(new Date(event.ends_at))}</dd></div>

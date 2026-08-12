@@ -35,6 +35,8 @@ const paymentModes = [
 export function CreateEventForm() {
   const router = useRouter();
   const [ticketTypes, setTicketTypes] = useState<TicketTypeDraft[]>([]);
+  const [image, setImage] = useState<File>();
+  const [imageError, setImageError] = useState<string>();
   const { register, control, handleSubmit, setValue, setError, formState: { errors, isSubmitting } } = useForm<Fields>({
     resolver: zodResolver(schema),
     defaultValues: { name: "", date: "", endDate: "", startTime: "", endTime: "", paymentMode: "prepaid" },
@@ -42,6 +44,8 @@ export function CreateEventForm() {
   const paymentMode = useWatch({ control, name: "paymentMode" });
 
   const submit = async (fields: Fields) => {
+    if (imageError) return;
+
     try {
       await eventClient.create({
         name: fields.name.trim(),
@@ -50,6 +54,7 @@ export function CreateEventForm() {
         start_time: fields.startTime,
         end_time: fields.endTime,
         payment_mode: fields.paymentMode,
+        image,
       });
       router.replace(APP_ROUTES.admin);
     } catch (error) {
@@ -75,6 +80,23 @@ export function CreateEventForm() {
       {errors.root && <div className="form-alert" role="alert"><strong>Não foi possível criar o evento</strong><span>{errors.root.message}</span></div>}
       <div className="event-form__fields">
         <Input label="Nome do evento" placeholder="Ex.: Festival Party Hug" autoComplete="off" error={errors.name?.message} {...register("name")} />
+        <Input
+          className="event-image-input"
+          label="Imagem do evento"
+          type="file"
+          accept="image/png,image/jpeg,image/svg+xml,.svg"
+          helperText="PNG, JPEG ou SVG, com no máximo 10 MB."
+          error={imageError}
+          onChange={(event) => {
+            const selectedImage = event.target.files?.[0];
+            const allowedTypes = ["image/png", "image/jpeg", "image/svg+xml"];
+            const error = selectedImage && (!allowedTypes.includes(selectedImage.type) || selectedImage.size > 10 * 1024 * 1024)
+              ? "Escolha uma imagem PNG, JPEG ou SVG de até 10 MB."
+              : undefined;
+            setImageError(error);
+            setImage(error ? undefined : selectedImage);
+          }}
+        />
         <DatePicker label="Data inicial" error={errors.date?.message} {...register("date")} />
         <TimePicker label="Horário inicial" error={errors.startTime?.message} {...register("startTime")} />
         <DatePicker label="Data final" error={errors.endDate?.message} {...register("endDate")} />
