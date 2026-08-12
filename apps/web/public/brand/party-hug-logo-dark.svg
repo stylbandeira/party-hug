@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160" role="img" aria-labelledby="title">
+  <title id="title">Party Hug</title>
+  <defs>
+    <linearGradient id="hug" x1="0" x2="1">
+      <stop offset="0" stop-color="#ff4fa3"/>
+      <stop offset="0.52" stop-color="#7027d8"/>
+      <stop offset="1" stop-color="#147ff3"/>
+    </linearGradient>
+  </defs>
+  <image href="party-hug-icon.png" x="8" y="8" width="144" height="144"/>
+  <text x="174" y="104" fill="#f8f6ff" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="700" letter-spacing="-4">Party</text>
+  <text x="372" y="104" fill="url(#hug)" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="700" letter-spacing="-4">Hug</text>
+</svg>
