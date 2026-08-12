@@ -34,7 +34,7 @@ final class ListEventSalesSummaryAction
                     productId: (int) $row->product_id,
                     productName: (string) $row->product_name,
                     quantity: $quantity,
-                    averageUnitPrice: (string) $amount->dividedBy($quantity, 2, RoundingMode::HALF_UP),
+                    averageUnitPrice: (string) $amount->dividedBy($quantity, 2, RoundingMode::HalfUp),
                     amount: (string) $amount,
                 );
             });
