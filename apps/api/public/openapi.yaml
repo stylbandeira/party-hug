@@ -146,6 +146,33 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /events/history:
+    get:
+      tags: [Eventos]
+      summary: Listar histórico de eventos
+      description: Retorna eventos já encerrados, ordenados do mais recente para o mais antigo. Requer perfil admin.
+      operationId: listEventHistory
+      security:
+        - bearerAuth: []
+      parameters:
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: per_page, schema: { type: integer, minimum: 1, maximum: 100, default: 15 } }
+        - { in: query, name: name, description: Pesquisa parcial e case-insensitive pelo nome., schema: { type: string, maxLength: 255 } }
+        - { in: query, name: date_from, description: Início inclusivo do período., schema: { type: string, format: date } }
+        - { in: query, name: date_to, description: Fim inclusivo do período., schema: { type: string, format: date } }
+        - { in: query, name: status, schema: { $ref: '#/components/schemas/EventStatus' } }
+      responses:
+        '200':
+          description: Página do histórico de eventos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventCollection' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /events/{event}:
     parameters:
       - $ref: '#/components/parameters/EventId'
