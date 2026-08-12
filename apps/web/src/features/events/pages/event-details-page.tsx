@@ -12,7 +12,7 @@ const statusLabels: Record<EventStatus, string> = { active: "Ativo", draft: "Ras
 const statusVariants: Record<EventStatus, "primary" | "success" | "warning" | "error"> = { active: "success", draft: "warning", finished: "primary", cancelled: "error" };
 const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short" });
 
-export function EventDetailsPage({ eventId }: { eventId: string }) {
+export function EventDetailsPage({ eventId, backHref = APP_ROUTES.admin, backLabel = "Voltar para Home" }: { eventId: string; backHref?: string; backLabel?: string }) {
   const router = useRouter();
   const [event, setEvent] = useState<EventResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,7 +55,7 @@ export function EventDetailsPage({ eventId }: { eventId: string }) {
 
   return (
     <section className="admin-page event-details-page">
-      <Link className="event-create-page__back" href={APP_ROUTES.admin}>← Voltar para Home</Link>
+      <Link className="event-create-page__back" href={backHref}>← {backLabel}</Link>
       {loading && <Loading label="Carregando evento…" size="lg" />}
       {!loading && error && <ErrorState title="Evento não encontrado" description="Não foi possível carregar os detalhes deste evento." actionLabel="Tentar novamente" onAction={loadEvent} />}
       {!loading && !error && event && <>

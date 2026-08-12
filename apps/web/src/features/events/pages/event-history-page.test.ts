@@ -12,7 +12,7 @@ describe("EventHistoryPage", () => {
 
   it("loads history from the service and links rows to event details", () => {
     expect(source).toContain("eventClient.history");
-    expect(source).toContain("adminEventDetailsRoute(event.id)");
+    expect(source).toContain("historicalEventDetailsRoute(event.id)");
     expect(source).toContain("<EmptyState");
     expect(source).toContain("<ErrorState");
   });

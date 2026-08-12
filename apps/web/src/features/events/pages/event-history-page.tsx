@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, DatePicker, EmptyState, ErrorState, Loading, Pagination, Search, Select, Table, type TableColumn } from "@/components/ui";
-import { adminEventDetailsRoute } from "@/routes/app-routes";
+import { historicalEventDetailsRoute } from "@/routes/app-routes";
 import { eventClient } from "@/services/events/event-client";
 import type { EventHistoryResponse, EventStatus } from "@/types/event";
 import Link from "next/link";
@@ -13,7 +13,7 @@ const statusLabels: Record<EventStatus, string> = { active: "Ativo", draft: "Ras
 const statusVariants: Record<EventStatus, "success" | "warning" | "primary" | "error"> = { active: "success", draft: "warning", finished: "primary", cancelled: "error" };
 
 const columns: readonly TableColumn<EventHistoryResponse>[] = [
-  { key: "name", header: "Evento", render: (event) => <Link className="event-history__event" href={adminEventDetailsRoute(event.id)}>{event.name}</Link> },
+  { key: "name", header: "Evento", render: (event) => <Link className="event-history__event" href={historicalEventDetailsRoute(event.id)}>{event.name}</Link> },
   { key: "date", header: "Data", render: (event) => date.format(new Date(event.starts_at)) },
   { key: "participants", header: "Participantes", align: "right", render: (event) => event.participants_count.toLocaleString("pt-BR") },
   { key: "revenue", header: "Faturamento", align: "right", render: (event) => currency.format(Number(event.revenue_amount)) },
