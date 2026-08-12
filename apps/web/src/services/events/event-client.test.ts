@@ -1,0 +1,27 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { EventApiError, eventClient } from "./event-client";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("eventClient", () => {
+  const payload = { name: "Festival", date: "2026-09-20", start_time: "20:00", end_time: "23:00", payment_mode: "prepaid" as const };
+
+  it("creates an event through the same-origin BFF", async () => {
+    const event = { id: 1, name: "Festival" };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(event, { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(eventClient.create(payload)).resolves.toEqual(event);
+    expect(fetchMock).toHaveBeenCalledWith("/api/events", expect.objectContaining({ method: "POST", body: JSON.stringify(payload), credentials: "same-origin" }));
+  });
+
+  it("preserves field validation errors", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ message: "Invalid", errors: { end_time: ["Horário inválido."] } }, { status: 422 })));
+    try {
+      await eventClient.create(payload);
+      expect.unreachable("The request should reject");
+    } catch (error) {
+      expect(error).toBeInstanceOf(EventApiError);
+      expect((error as EventApiError).errors).toEqual({ end_time: ["Horário inválido."] });
+    }
+  });
+});

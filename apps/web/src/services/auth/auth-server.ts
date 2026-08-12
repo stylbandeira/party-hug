@@ -26,9 +26,10 @@ export async function registerAtApi(data: RegisterRequest): Promise<ApiRegisterR
   });
 }
 
-export async function authenticatedApiRequest<T>(path: string, token: string, method = "GET"): Promise<T> {
+export async function authenticatedApiRequest<T>(path: string, token: string, request: RequestInit | string = "GET"): Promise<T> {
+  const init = typeof request === "string" ? { method: request } : request;
   return upstreamRequest<T>(path, {
-    method,
+    ...init,
     headers: { Authorization: `Bearer ${token}` },
   });
 }

@@ -99,7 +99,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </button>
               <div className="admin-header__context">
                 <span>Painel administrativo</span>
-                <strong>{ADMIN_NAV_ITEMS.find((item) => item.href === pathname)?.label ?? "Party Hug"}</strong>
+                <strong>{ADMIN_NAV_ITEMS.find((item) => item.href === pathname || (item.href !== APP_ROUTES.admin && pathname.startsWith(item.href)))?.label ?? "Party Hug"}</strong>
               </div>
               <div className="admin-user" ref={userMenuRef}>
                 <button className="admin-user__trigger" type="button" aria-haspopup="menu" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen((open) => !open)}>
