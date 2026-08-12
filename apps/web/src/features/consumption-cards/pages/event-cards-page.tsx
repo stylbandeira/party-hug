@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge, EmptyState, ErrorState, Loading, Pagination, Search, Table, type TableColumn } from "@/components/ui";
+import { EventDashboardNav } from "@/features/events/components/event-dashboard-nav";
 import { adminCardDetailsRoute, adminEventDetailsRoute } from "@/routes/app-routes";
 import { consumptionCardClient } from "@/services/consumption-cards/consumption-card-client";
 import type { ConsumptionCardResponse, ConsumptionCardStatus } from "@/types/consumption-card";
@@ -84,6 +85,7 @@ export function EventCardsPage({ eventId }: { eventId: string }) {
 
   return <section className="admin-page event-cards-page">
     <Link className="event-create-page__back" href={adminEventDetailsRoute(eventId)}>← Voltar para o evento</Link>
+    <EventDashboardNav eventId={eventId} />
     <div className="admin-page__heading"><p className="eyebrow">Evento · Cartões</p><h1>Cartões de consumo</h1><p>Consulte titulares e acompanhe o resumo financeiro dos cartões deste evento.</p></div>
     <div className="event-cards-page__search"><Search label="Pesquisar cartões" placeholder="Nome, CPF, RG, código ou QR Code" value={search} onChange={(event) => setSearch(event.target.value)} onClear={() => setSearch("")} /></div>
     {loading && <Loading label="Carregando cartões…" size="lg" />}
