@@ -8,7 +8,7 @@
     <style>
         html { box-sizing: border-box; overflow-y: scroll; }
         *, *::before, *::after { box-sizing: inherit; }
-        body { margin: 0; background: #0b1020; }
+        body { margin: 0; background: #fff; }
         .swagger-ui .topbar { background: #131a2e; }
         .swagger-ui .topbar-wrapper img { display: none; }
         .swagger-ui .topbar-wrapper::before { content: "Party Hug API"; color: #fff; font: 700 1.1rem sans-serif; }
