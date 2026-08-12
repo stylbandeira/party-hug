@@ -17,7 +17,7 @@ use Illuminate\Notifications\Notifiable;
 use InvalidArgumentException;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'user_type', 'cpf', 'cnpj', 'phone', 'status'])]
+#[Fillable(['name', 'email', 'password', 'user_type', 'cpf', 'rg', 'cnpj', 'phone', 'status'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -64,6 +64,11 @@ class User extends Authenticatable
     }
 
     protected function cnpj(): Attribute
+    {
+        return Attribute::make(set: DocumentNormalizer::normalize(...));
+    }
+
+    protected function rg(): Attribute
     {
         return Attribute::make(set: DocumentNormalizer::normalize(...));
     }

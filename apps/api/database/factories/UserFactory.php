@@ -33,6 +33,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'user_type' => UserType::Client,
             'cpf' => '11144477735',
+            'rg' => fake()->unique()->numerify('#########'),
             'cnpj' => null,
             'phone' => fake()->numerify('819########'),
             'status' => UserStatus::Active,

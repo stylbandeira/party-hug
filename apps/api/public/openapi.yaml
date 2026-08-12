@@ -237,6 +237,38 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /events/{event}/cards:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    get:
+      tags: [Cartões de consumo]
+      summary: Buscar cartões de um evento
+      operationId: listEventConsumptionCards
+      security:
+        - bearerAuth: []
+      parameters:
+        - { in: query, name: page, schema: { type: integer, minimum: 1 } }
+        - { in: query, name: per_page, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { in: query, name: name, description: Nome parcial do cliente, schema: { type: string } }
+        - { in: query, name: cpf, description: CPF com ou sem pontuação, schema: { type: string } }
+        - { in: query, name: rg, description: RG com ou sem pontuação, schema: { type: string } }
+        - { in: query, name: code, description: Código parcial do cartão, schema: { type: string } }
+        - { in: query, name: qr_code, description: Conteúdo exato do QR Code, schema: { type: string } }
+      responses:
+        '200':
+          description: Cartões encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsumptionCardCollection'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /health:
     get:
       tags: [Sistema]
@@ -353,6 +385,7 @@ components:
         email: { type: string, format: email }
         user_type: { $ref: '#/components/schemas/UserType' }
         cpf: { type: string, nullable: true }
+        rg: { type: string, nullable: true }
         cnpj: { type: string, nullable: true }
         phone: { type: string, nullable: true }
         status: { $ref: '#/components/schemas/UserStatus' }
@@ -383,6 +416,36 @@ components:
       required: [data]
       properties:
         data: { $ref: '#/components/schemas/Event' }
+    ConsumptionCard:
+      type: object
+      required: [id, event_id, user_id, code, qr_code, status, credit_balance, amount_consumed, amount_due, user]
+      properties:
+        id: { type: integer }
+        event_id: { type: integer }
+        user_id: { type: integer }
+        code: { type: string }
+        qr_code: { type: string }
+        status: { type: string, enum: [active, blocked, closed] }
+        credit_balance: { type: string, pattern: '^\d+\.\d{2}$', example: '90.00' }
+        amount_consumed: { type: string, pattern: '^\d+\.\d{2}$', example: '50.00' }
+        amount_due: { type: string, pattern: '^\d+\.\d{2}$', example: '0.00' }
+        user:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: integer }
+            name: { type: string }
+            cpf: { type: string, nullable: true }
+            rg: { type: string, nullable: true }
+    ConsumptionCardCollection:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/ConsumptionCard' }
+        links: { type: object, additionalProperties: true }
+        meta: { type: object, additionalProperties: true }
     AuthenticatedSessionEnvelope:
       type: object
       required: [data]

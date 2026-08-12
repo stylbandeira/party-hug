@@ -18,10 +18,12 @@ class UserModelTest extends TestCase
     {
         $user = User::factory()->company()->create([
             'cpf' => '529.982.247-25',
+            'rg' => '12.345.678-9',
             'cnpj' => '11.222.333/0001-81',
         ]);
 
         $this->assertSame('52998224725', $user->getRawOriginal('cpf'));
+        $this->assertSame('123456789', $user->getRawOriginal('rg'));
         $this->assertSame('11222333000181', $user->getRawOriginal('cnpj'));
     }
 
