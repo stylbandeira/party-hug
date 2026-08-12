@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Requests\Event;
+
+use App\DTOs\Event\CreateEventData;
+use App\Enums\EventPaymentMode;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class CreateEventRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /** @return array<string, mixed> */
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'date' => ['required', 'date_format:Y-m-d'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'payment_mode' => ['required', Rule::enum(EventPaymentMode::class)],
+        ];
+    }
+
+    public function toDto(): CreateEventData
+    {
+        $userId = $this->user()?->getAuthIdentifier();
+
+        if (! is_int($userId)) {
+            throw new \LogicException('An authenticated user is required to create an event.');
+        }
+
+        $date = $this->string('date')->toString();
+
+        return new CreateEventData(
+            name: $this->string('name')->toString(),
+            startsAt: $this->dateTime($date, $this->string('start_time')->toString()),
+            endsAt: $this->dateTime($date, $this->string('end_time')->toString()),
+            paymentMode: EventPaymentMode::from($this->string('payment_mode')->toString()),
+            createdBy: $userId,
+        );
+    }
+
+    private function dateTime(string $date, string $time): CarbonImmutable
+    {
+        return CarbonImmutable::createFromFormat(
+            '!Y-m-d H:i',
+            "{$date} {$time}",
+            config('app.timezone'),
+        );
+    }
+}
