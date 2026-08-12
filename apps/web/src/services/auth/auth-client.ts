@@ -1,4 +1,5 @@
-import type { ApiRegisterResponse, AuthSession, RegisterRequest } from "./types";
+import { AUTH_API_ROUTES } from "../../routes/auth-routes";
+import type { ApiRegisterResponse, AuthSession, RegisterRequest } from "../../types/auth";
 
 export class AuthError extends Error {
   constructor(
@@ -12,17 +13,17 @@ export class AuthError extends Error {
 
 export const authClient = {
   login: (credentials: { email: string; password: string }) =>
-    request<AuthSession>("/api/auth/login", {
+    request<AuthSession>(AUTH_API_ROUTES.login, {
       method: "POST",
       body: JSON.stringify(credentials),
     }),
   register: (data: RegisterRequest) =>
-    request<ApiRegisterResponse["data"]>("/api/auth/register", {
+    request<ApiRegisterResponse["data"]>(AUTH_API_ROUTES.register, {
       method: "POST",
       body: JSON.stringify(data),
     }),
-  session: () => request<AuthSession>("/api/auth/session"),
-  logout: () => request<void>("/api/auth/logout", { method: "POST" }),
+  session: () => request<AuthSession>(AUTH_API_ROUTES.session),
+  logout: () => request<void>(AUTH_API_ROUTES.logout, { method: "POST" }),
 };
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

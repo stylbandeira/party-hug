@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AuthError, authClient } from "./client";
+import { AuthError, authClient } from "./auth-client";
 
 afterEach(() => {
   vi.unstubAllGlobals();

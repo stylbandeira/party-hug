@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AuthError, authClient } from "@/lib/auth/client";
-import type { RegisterRequest } from "@/lib/auth/types";
+import { AuthError, authClient } from "@/services/auth/auth-client";
+import type { RegisterRequest } from "@/types/auth";
+import { APP_ROUTES } from "@/routes/app-routes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
@@ -75,7 +76,7 @@ export function RegisterForm() {
 
     try {
       await authClient.register(payload);
-      router.replace("/");
+      router.replace(APP_ROUTES.login);
     } catch (error) {
       if (!(error instanceof AuthError)) {
         setError("root", { message: "Não foi possível criar sua conta. Tente novamente." });
@@ -180,7 +181,7 @@ export function RegisterForm() {
       <button className="primary-button register-submit" type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Criando conta…" : "Criar conta"}<span aria-hidden="true">→</span>
       </button>
-      <p className="signup-copy register-login-link">Já possui cadastro? <Link href="/">Entre na sua conta</Link></p>
+      <p className="signup-copy register-login-link">Já possui cadastro? <Link href={APP_ROUTES.login}>Entre na sua conta</Link></p>
     </form>
   );
 }

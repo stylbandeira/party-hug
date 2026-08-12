@@ -1,13 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AuthError } from "@/lib/auth/client";
+import { AuthError } from "@/services/auth/auth-client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useAuth } from "./auth-provider";
+import { useAuth } from "@/hooks/use-auth";
+import { APP_ROUTES } from "@/routes/app-routes";
 
 const loginSchema = z.object({
   email: z
@@ -35,13 +36,13 @@ export function LoginForm() {
   });
 
   useEffect(() => {
-    if (status === "authenticated") router.replace(userType === "admin" ? "/admin" : "/dashboard");
+    if (status === "authenticated") router.replace(userType === "admin" ? APP_ROUTES.admin : APP_ROUTES.dashboard);
   }, [router, status, userType]);
 
   const submit = async (fields: LoginFields) => {
     try {
       const session = await login(fields);
-      router.replace(session.profile === "admin" ? "/admin" : "/dashboard");
+      router.replace(session.profile === "admin" ? APP_ROUTES.admin : APP_ROUTES.dashboard);
     } catch (error) {
       setError("root", {
         message: error instanceof AuthError ? error.message : "Não foi possível entrar. Tente novamente.",
@@ -123,7 +124,7 @@ export function LoginForm() {
       </button>
 
       <p className="signup-copy">
-        Ainda não tem uma conta? <Link href="/cadastro">Cadastre-se</Link>
+        Ainda não tem uma conta? <Link href={APP_ROUTES.register}>Cadastre-se</Link>
       </p>
     </form>
   );

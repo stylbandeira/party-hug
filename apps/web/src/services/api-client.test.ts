@@ -20,7 +20,7 @@ describe("apiFetch", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    const { apiFetch } = await import("./api");
+    const { apiFetch } = await import("./api-client");
     const result = await apiFetch<{ status: string }>("/health");
 
     expect(result).toEqual({ status: "ok" });
@@ -33,7 +33,7 @@ describe("apiFetch", () => {
   it("throws when the API response is not successful", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
 
-    const { apiFetch } = await import("./api");
+    const { apiFetch } = await import("./api-client");
 
     await expect(apiFetch("/health")).rejects.toThrow("API request failed: 500");
   });

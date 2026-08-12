@@ -1,7 +1,7 @@
 "use client";
 
-import { authClient } from "@/lib/auth/client";
-import type { AuthenticatedUser, AuthSession, UserProfile } from "@/lib/auth/types";
+import { authClient } from "@/services/auth/auth-client";
+import type { AuthenticatedUser, AuthSession, UserProfile } from "@/types/auth";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export type AuthenticationStatus = "loading" | "authenticated" | "unauthenticated";

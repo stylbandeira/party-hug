@@ -1,5 +1,5 @@
-import { AUTH_COOKIE } from "@/lib/auth/constants";
-import { authenticatedApiRequest } from "@/lib/auth/server";
+import { AUTH_COOKIE } from "@/routes/auth-routes";
+import { authenticatedApiRequest } from "@/services/auth/auth-server";
 import { cookies } from "next/headers";
 
 export async function POST() {

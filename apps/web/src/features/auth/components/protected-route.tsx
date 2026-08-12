@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { isProfileAllowed } from "@/lib/auth/authorization";
-import type { UserProfile } from "@/lib/auth/types";
-import { useAuth } from "./auth-provider";
+import { isProfileAllowed } from "@/features/auth/authorization";
+import { useAuth } from "@/hooks/use-auth";
+import type { UserProfile } from "@/types/auth";
 
 type ProtectedRouteProps = {
   children: React.ReactNode;

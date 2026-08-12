@@ -1,4 +1,4 @@
-import type { UserProfile } from "./types";
+import type { UserProfile } from "../../types/auth";
 
 export function isProfileAllowed(
   userType: UserProfile | null,

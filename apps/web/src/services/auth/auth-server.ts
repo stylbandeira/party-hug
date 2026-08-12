@@ -1,4 +1,4 @@
-import type { ApiLoginResponse, ApiRegisterResponse, RegisterRequest } from "./types";
+import type { ApiLoginResponse, ApiRegisterResponse, RegisterRequest } from "../../types/auth";
 
 const apiUrl = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL;
 

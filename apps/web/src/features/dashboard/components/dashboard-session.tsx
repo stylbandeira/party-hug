@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BrandLogo } from "../brand-logo";
-import { ProtectedRoute } from "../auth/protected-route";
-import { useAuth } from "../auth/auth-provider";
-import type { UserProfile } from "@/lib/auth/types";
+import { BrandLogo } from "@/components/brand-logo";
+import { ProtectedRoute } from "@/features/auth/components/protected-route";
+import { useAuth } from "@/hooks/use-auth";
+import { APP_ROUTES } from "@/routes/app-routes";
+import type { UserProfile } from "@/types/auth";
 
 const profileNames = {
   admin: "Administrador",
@@ -25,7 +26,7 @@ export function DashboardSession({ adminOnly = false }: { adminOnly?: boolean })
     try {
       await logout();
     } finally {
-      router.replace("/");
+      router.replace(APP_ROUTES.login);
       router.refresh();
     }
   };

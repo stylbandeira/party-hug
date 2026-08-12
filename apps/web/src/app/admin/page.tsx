@@ -1,5 +1,5 @@
-import { DashboardSession } from "@/components/dashboard/dashboard-session";
+import { DashboardPage } from "@/features/dashboard/pages/dashboard-page";
 
 export default function AdminPage() {
-  return <DashboardSession adminOnly />;
+  return <DashboardPage adminOnly />;
 }
