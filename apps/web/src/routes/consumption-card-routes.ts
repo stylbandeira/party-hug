@@ -5,3 +5,4 @@ export const eventCardsApiRoute = (eventId: number | string, page = 1, search = 
 };
 
 export const cardDetailsApiRoute = (cardId: number | string) => `/api/cards/${cardId}`;
+export const cardTransactionsApiRoute = (cardId: number | string) => `/api/cards/${cardId}/transactions`;

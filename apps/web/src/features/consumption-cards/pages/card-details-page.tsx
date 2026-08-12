@@ -1,10 +1,10 @@
 "use client";
 
 import { Badge, Card, EmptyState, ErrorState, Loading, Table, type TableColumn } from "@/components/ui";
-import { getCardPurchases } from "@/features/consumption-cards/get-card-purchases";
+import { getConsumptionRows, type ConsumptionRow } from "@/features/consumption-cards/get-consumption-rows";
 import { adminEventCardsRoute, APP_ROUTES } from "@/routes/app-routes";
 import { consumptionCardClient } from "@/services/consumption-cards/consumption-card-client";
-import type { CardMovementResponse, ConsumptionCardDetailsResponse, ConsumptionCardStatus } from "@/types/consumption-card";
+import type { ConsumptionCardDetailsResponse, ConsumptionCardStatus, ConsumptionTransactionResponse } from "@/types/consumption-card";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -13,35 +13,42 @@ const dateTime = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyl
 const statusLabels: Record<ConsumptionCardStatus, string> = { active: "Ativo", blocked: "Bloqueado", closed: "Encerrado" };
 const statusVariants: Record<ConsumptionCardStatus, "success" | "warning" | "primary"> = { active: "success", blocked: "warning", closed: "primary" };
 
-const purchaseColumns: readonly TableColumn<CardMovementResponse>[] = [
-  { key: "description", header: "Compra", render: (purchase) => purchase.description ?? "Consumo" },
-  { key: "date", header: "Data e horário", render: (purchase) => dateTime.format(new Date(purchase.occurred_at)) },
-  { key: "amount", header: "Valor", align: "right", render: (purchase) => currency.format(Number(purchase.amount)) },
+const purchaseColumns: readonly TableColumn<ConsumptionRow>[] = [
+  { key: "time", header: "Horário", render: (row) => dateTime.format(new Date(row.occurredAt)) },
+  { key: "product", header: "Produto", render: (row) => row.productName },
+  { key: "quantity", header: "Quantidade", align: "center", render: (row) => row.quantity },
+  { key: "unitPrice", header: "Valor unitário", align: "right", render: (row) => currency.format(Number(row.unitPrice)) },
+  { key: "total", header: "Total", align: "right", render: (row) => currency.format(Number(row.totalAmount)) },
 ];
 
 export function CardDetailsPage({ cardId }: { cardId: string }) {
   const [card, setCard] = useState<ConsumptionCardDetailsResponse>();
+  const [transactions, setTransactions] = useState<ConsumptionTransactionResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   const loadCard = useCallback(async () => {
     setLoading(true);
     setError(false);
-    try { setCard(await consumptionCardClient.show(cardId)); }
+    try {
+      const [loadedCard, response] = await Promise.all([consumptionCardClient.show(cardId), consumptionCardClient.listTransactions(cardId)]);
+      setCard(loadedCard);
+      setTransactions(response.data);
+    }
     catch { setError(true); }
     finally { setLoading(false); }
   }, [cardId]);
 
   useEffect(() => {
     let mounted = true;
-    void consumptionCardClient.show(cardId)
-      .then((response) => { if (mounted) setCard(response); })
+    void Promise.all([consumptionCardClient.show(cardId), consumptionCardClient.listTransactions(cardId)])
+      .then(([loadedCard, response]) => { if (mounted) { setCard(loadedCard); setTransactions(response.data); } })
       .catch(() => { if (mounted) setError(true); })
       .finally(() => { if (mounted) setLoading(false); });
     return () => { mounted = false; };
   }, [cardId]);
 
-  const purchases = card ? getCardPurchases(card.movements) : [];
+  const purchases = getConsumptionRows(transactions);
 
   return <section className="admin-page card-details-page">
     <Link className="event-create-page__back" href={card ? adminEventCardsRoute(card.event_id) : APP_ROUTES.adminEvents}>← {card ? "Voltar para os cartões" : "Voltar para eventos"}</Link>
@@ -58,7 +65,7 @@ export function CardDetailsPage({ cardId }: { cardId: string }) {
         <Card><h2>Cliente</h2><dl><div><dt>Nome</dt><dd>{card.holder.name}</dd></div><div><dt>E-mail</dt><dd>{card.holder.email}</dd></div><div><dt>CPF</dt><dd>{card.holder.cpf ?? "—"}</dd></div><div><dt>RG</dt><dd>{card.holder.rg ?? "—"}</dd></div><div><dt>Telefone</dt><dd>{card.holder.phone ?? "—"}</dd></div></dl></Card>
         <Card><h2>Identificadores</h2><dl><div><dt>Código</dt><dd>{card.code}</dd></div><div><dt>QR Code</dt><dd className="card-details-page__identifier">{card.qr_code}</dd></div></dl></Card>
       </div>
-      <div className="card-details-page__purchases"><h2>Compras realizadas</h2>{purchases.length ? <Table caption="Histórico de compras" columns={purchaseColumns} rows={purchases} rowKey={(purchase) => purchase.id} /> : <EmptyState title="Nenhuma compra realizada" description="Este cartão ainda não possui registros de consumo." />}</div>
+      <div className="card-details-page__purchases"><h2>Consumo do cartão</h2>{purchases.length ? <Table caption="Histórico de consumo" columns={purchaseColumns} rows={purchases} rowKey={(purchase) => purchase.id} /> : <EmptyState title="Nenhuma compra realizada" description="Este cartão ainda não possui registros de consumo." />}</div>
     </>}
   </section>;
 }

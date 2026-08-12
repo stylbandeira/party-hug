@@ -53,3 +53,25 @@ export type ConsumptionCardDetailsResponse = ConsumptionCardResponse & {
   };
   movements: CardMovementResponse[];
 };
+
+export type ConsumptionTransactionItemResponse = {
+  id: number;
+  product: { id: number; name: string; description: string | null };
+  quantity: number;
+  unit_price: string;
+  total_amount: string;
+};
+
+export type ConsumptionTransactionResponse = {
+  id: number;
+  card_id: number;
+  total_amount: string;
+  occurred_at: string;
+  items: ConsumptionTransactionItemResponse[];
+};
+
+export type ConsumptionTransactionListResponse = {
+  data: ConsumptionTransactionResponse[];
+  links: Record<string, unknown>;
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+};
