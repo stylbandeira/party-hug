@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterUserController;
 use App\Http\Controllers\ConsumptionCard\ListConsumptionCardsController;
 use App\Http\Controllers\ConsumptionCard\ShowConsumptionCardController;
+use App\Http\Controllers\ConsumptionTransaction\ListConsumptionTransactionsController;
 use App\Http\Controllers\Event\CreateEventController;
 use App\Http\Controllers\Event\DeleteEventController;
 use App\Http\Controllers\Event\ListEventsController;
@@ -37,6 +38,8 @@ Route::get('/events/{event}/cards', ListConsumptionCardsController::class)
     ->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/cards/{card}', ShowConsumptionCardController::class)
     ->middleware(['auth:sanctum', 'profile:admin']);
+Route::get('/cards/{card}/transactions', ListConsumptionTransactionsController::class)
+    ->middleware(['auth:sanctum', 'profile:admin,client']);
 
 Route::prefix('/events/{event}/ticket-types')
     ->middleware(['auth:sanctum', 'profile:admin'])
