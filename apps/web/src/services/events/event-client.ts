@@ -8,6 +8,7 @@ export class EventApiError extends Error {
 }
 
 export const eventClient = {
+  list: () => request<EventResponse[]>(EVENT_API_ROUTES.list, { method: "GET" }),
   create: (data: CreateEventRequest) => request<EventResponse>(EVENT_API_ROUTES.create, {
     method: "POST",
     body: JSON.stringify(data),
