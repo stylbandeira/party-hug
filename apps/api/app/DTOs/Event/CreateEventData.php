@@ -15,5 +15,6 @@ final readonly class CreateEventData
         public EventPaymentMode $paymentMode,
         public int $createdBy,
         public ?UploadedFile $image,
+        public ?UploadedFile $coverImage,
     ) {}
 }

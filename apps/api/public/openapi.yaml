@@ -222,6 +222,21 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Eventos]
+      summary: Excluir evento
+      operationId: deleteEvent
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Evento excluído
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /health:
     get:
       tags: [Sistema]
@@ -304,6 +319,10 @@ components:
           type: string
           format: binary
           description: Imagem PNG, JPEG ou SVG com no máximo 10 MB.
+        cover_image:
+          type: string
+          format: binary
+          description: Capa PNG, JPEG ou SVG com no máximo 10 MB.
     UpdateEventRequest:
       type: object
       minProperties: 1
@@ -346,6 +365,7 @@ components:
         id: { type: integer }
         name: { type: string }
         image_url: { type: string, format: uri, nullable: true }
+        cover_image_url: { type: string, format: uri, nullable: true }
         starts_at: { type: string, format: date-time }
         ends_at: { type: string, format: date-time }
         payment_mode: { $ref: '#/components/schemas/EventPaymentMode' }

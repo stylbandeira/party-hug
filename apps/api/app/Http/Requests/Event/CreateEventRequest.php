@@ -31,6 +31,7 @@ class CreateEventRequest extends FormRequest
             ],
             'payment_mode' => ['required', Rule::enum(EventPaymentMode::class)],
             'image' => ['nullable', File::types(['png', 'jpg', 'jpeg', 'svg'])->max(10 * 1024)],
+            'cover_image' => ['nullable', File::types(['png', 'jpg', 'jpeg', 'svg'])->max(10 * 1024)],
         ];
     }
 
@@ -59,6 +60,7 @@ class CreateEventRequest extends FormRequest
             paymentMode: EventPaymentMode::from($this->string('payment_mode')->toString()),
             createdBy: $userId,
             image: $this->file('image'),
+            coverImage: $this->file('cover_image'),
         );
     }
 

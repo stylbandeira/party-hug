@@ -9,6 +9,7 @@ import { Button, DatePicker, Input, TimePicker } from "@/components/ui";
 import { APP_ROUTES } from "@/routes/app-routes";
 import { EventApiError, eventClient } from "@/services/events/event-client";
 import { TicketConfiguration, type TicketTypeDraft } from "./ticket-configuration";
+import { EventImagePicker } from "./event-image-picker";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do evento.").max(255, "Use no máximo 255 caracteres."),
@@ -36,7 +37,7 @@ export function CreateEventForm() {
   const router = useRouter();
   const [ticketTypes, setTicketTypes] = useState<TicketTypeDraft[]>([]);
   const [image, setImage] = useState<File>();
-  const [imageError, setImageError] = useState<string>();
+  const [coverImage, setCoverImage] = useState<File>();
   const { register, control, handleSubmit, setValue, setError, formState: { errors, isSubmitting } } = useForm<Fields>({
     resolver: zodResolver(schema),
     defaultValues: { name: "", date: "", endDate: "", startTime: "", endTime: "", paymentMode: "prepaid" },
@@ -44,8 +45,6 @@ export function CreateEventForm() {
   const paymentMode = useWatch({ control, name: "paymentMode" });
 
   const submit = async (fields: Fields) => {
-    if (imageError) return;
-
     try {
       await eventClient.create({
         name: fields.name.trim(),
@@ -55,6 +54,7 @@ export function CreateEventForm() {
         end_time: fields.endTime,
         payment_mode: fields.paymentMode,
         image,
+        cover_image: coverImage,
       });
       router.replace(APP_ROUTES.admin);
     } catch (error) {
@@ -80,28 +80,19 @@ export function CreateEventForm() {
       {errors.root && <div className="form-alert" role="alert"><strong>Não foi possível criar o evento</strong><span>{errors.root.message}</span></div>}
       <div className="event-form__fields">
         <Input label="Nome do evento" placeholder="Ex.: Festival Party Hug" autoComplete="off" error={errors.name?.message} {...register("name")} />
-        <Input
-          className="event-image-input"
-          label="Imagem do evento"
-          type="file"
-          accept="image/png,image/jpeg,image/svg+xml,.svg"
-          helperText="PNG, JPEG ou SVG, com no máximo 10 MB."
-          error={imageError}
-          onChange={(event) => {
-            const selectedImage = event.target.files?.[0];
-            const allowedTypes = ["image/png", "image/jpeg", "image/svg+xml"];
-            const error = selectedImage && (!allowedTypes.includes(selectedImage.type) || selectedImage.size > 10 * 1024 * 1024)
-              ? "Escolha uma imagem PNG, JPEG ou SVG de até 10 MB."
-              : undefined;
-            setImageError(error);
-            setImage(error ? undefined : selectedImage);
-          }}
-        />
         <DatePicker label="Data inicial" error={errors.date?.message} {...register("date")} />
         <TimePicker label="Horário inicial" error={errors.startTime?.message} {...register("startTime")} />
         <DatePicker label="Data final" error={errors.endDate?.message} {...register("endDate")} />
         <TimePicker label="Horário final" error={errors.endTime?.message} {...register("endTime")} />
       </div>
+
+      <section className="event-media-fields" aria-labelledby="event-media-title">
+        <div className="event-media-fields__heading"><h2 id="event-media-title">Imagens do evento</h2><p>PNG, JPEG ou SVG, com no máximo 10 MB por imagem.</p></div>
+        <div className="event-media-fields__grid">
+          <EventImagePicker label="Imagem padrão (1:1)" description="Exibida nos cards do evento." aspect={1} outputWidth={800} onChange={setImage} disabled={isSubmitting} />
+          <EventImagePicker label="Imagem de capa (16:9)" description="Exibida nos detalhes do evento." aspect={16 / 9} outputWidth={1600} onChange={setCoverImage} disabled={isSubmitting} />
+        </div>
+      </section>
 
       <fieldset className="event-payment">
         <legend>Modalidade de consumo</legend>

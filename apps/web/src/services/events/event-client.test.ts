@@ -14,6 +14,14 @@ describe("eventClient", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/events", expect.objectContaining({ method: "GET", credentials: "same-origin" }));
   });
 
+  it("deletes an event through the same-origin BFF", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(eventClient.delete(7)).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledWith("/api/events/7", expect.objectContaining({ method: "DELETE", credentials: "same-origin" }));
+  });
+
   it("loads one event through the details BFF", async () => {
     const event = { id: 7, name: "Festival" };
     const fetchMock = vi.fn().mockResolvedValue(Response.json(event));

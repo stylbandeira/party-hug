@@ -39,6 +39,7 @@
   --color-on-state: var(--brand-navy);
   --color-transparent: transparent;
   --admin-header-background: rgb(13 8 32 / 92%);
+  --color-crop-background: #080808;
 
   /* Channels used when semantic colors need alpha. */
   --rgb-primary: 255 79 163;
@@ -112,6 +113,7 @@
   --rgb-text: 33 27 44;
   --rgb-shadow: 54 42 72;
   --admin-header-background: rgb(255 255 255 / 92%);
+  --color-crop-background: #080808;
   --gradient-auth: linear-gradient(145deg, rgb(var(--rgb-secondary) / 10%), transparent 46%);
   --gradient-glow: radial-gradient(circle at 78% 75%, rgb(var(--rgb-primary) / 12%), transparent 34%);
 }

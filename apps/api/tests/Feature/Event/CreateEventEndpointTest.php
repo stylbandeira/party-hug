@@ -89,10 +89,17 @@ class CreateEventEndpointTest extends TestCase
                 'festival.png',
                 base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='),
             ),
-        ])->assertCreated()->assertJsonPath('data.image_url', fn ($url) => is_string($url) && str_contains($url, '/storage/events/'));
+            'cover_image' => UploadedFile::fake()->createWithContent(
+                'festival-cover.jpg',
+                base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABBQJ//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAwEBPwF//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAgEBPwF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQAGPwJ//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPyF//9oADAMBAAIAAwAAABD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/EP/EABQRAQAAAAAAAAAAAAAAAAAAABD/2gAIAQIBAT8Q/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxB//9k='),
+            ),
+        ])->assertCreated()
+            ->assertJsonPath('data.image_url', fn ($url) => is_string($url) && str_starts_with($url, '/event-images/'))
+            ->assertJsonPath('data.cover_image_url', fn ($url) => is_string($url) && str_starts_with($url, '/event-images/'));
 
         $imagePath = basename((string) $response->json('data.image_url'));
         Storage::disk('public')->assertExists("events/{$imagePath}");
+        Storage::disk('public')->assertExists('events/'.basename((string) $response->json('data.cover_image_url')));
     }
 
     public function test_event_image_must_use_an_allowed_format_and_respect_ten_megabytes(): void
@@ -103,6 +110,11 @@ class CreateEventEndpointTest extends TestCase
             ...$this->validPayload(),
             'image' => UploadedFile::fake()->create('event.gif', 11 * 1024, 'image/gif'),
         ])->assertUnprocessable()->assertJsonValidationErrors('image');
+
+        $this->post('/api/events', [
+            ...$this->validPayload(),
+            'cover_image' => UploadedFile::fake()->create('cover.gif', 11 * 1024, 'image/gif'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('cover_image');
     }
 
     public function test_admin_can_create_an_event_that_spans_multiple_days(): void

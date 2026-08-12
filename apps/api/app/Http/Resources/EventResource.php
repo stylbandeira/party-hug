@@ -8,7 +8,6 @@ use App\Models\Event;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 /** @mixin Event */
 class EventResource extends JsonResource
@@ -28,7 +27,12 @@ class EventResource extends JsonResource
         return [
             'id' => $event->getKey(),
             'name' => $event->name,
-            'image_url' => $event->image_path ? Storage::disk('public')->url($event->image_path) : null,
+            'image_url' => $event->image_path
+                ? route('event.image', ['filename' => basename($event->image_path)], false)
+                : null,
+            'cover_image_url' => $event->cover_image_path
+                ? route('event.image', ['filename' => basename($event->cover_image_path)], false)
+                : null,
             'starts_at' => $startsAt instanceof CarbonInterface ? $startsAt->toISOString() : null,
             'ends_at' => $endsAt instanceof CarbonInterface ? $endsAt->toISOString() : null,
             'payment_mode' => $paymentMode instanceof EventPaymentMode ? $paymentMode->value : null,

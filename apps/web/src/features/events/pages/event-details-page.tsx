@@ -1,10 +1,11 @@
 "use client";
 
-import { Badge, Card, ErrorState, Loading } from "@/components/ui";
+import { Badge, Button, Card, ConfirmDialog, ErrorState, Loading } from "@/components/ui";
 import { APP_ROUTES } from "@/routes/app-routes";
 import { eventClient } from "@/services/events/event-client";
 import type { EventResponse, EventStatus } from "@/types/event";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 const statusLabels: Record<EventStatus, string> = { active: "Ativo", draft: "Rascunho", finished: "Finalizado", cancelled: "Cancelado" };
@@ -12,9 +13,28 @@ const statusVariants: Record<EventStatus, "primary" | "success" | "warning" | "e
 const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short" });
 
 export function EventDetailsPage({ eventId }: { eventId: string }) {
+  const router = useRouter();
   const [event, setEvent] = useState<EventResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string>();
+
+  const deleteEvent = async () => {
+    setDeleting(true);
+    setDeleteError(undefined);
+    try {
+      await eventClient.delete(eventId);
+      router.replace(APP_ROUTES.adminEvents);
+      router.refresh();
+    } catch (caught) {
+      setDeleteError(caught instanceof Error ? caught.message : "Não foi possível excluir o evento.");
+      setConfirmDelete(false);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const loadEvent = useCallback(async () => {
     setLoading(true);
@@ -41,10 +61,11 @@ export function EventDetailsPage({ eventId }: { eventId: string }) {
       {!loading && !error && event && <>
         <div className="admin-page__heading event-details-page__heading">
           <div><p className="eyebrow">Detalhes do evento</p><h1>{event.name}</h1></div>
-          <Badge variant={statusVariants[event.status]}>{statusLabels[event.status]}</Badge>
+          <div className="event-details-page__actions"><Badge variant={statusVariants[event.status]}>{statusLabels[event.status]}</Badge><Button variant="danger" onClick={() => setConfirmDelete(true)}>Excluir evento</Button></div>
         </div>
+        {deleteError && <p className="ui-field__error" role="alert">{deleteError}</p>}
         <Card className="event-details-card">
-          {event.image_url && <div className="event-details-card__image" role="img" aria-label={`Imagem do evento ${event.name}`} style={{ backgroundImage: `url(${JSON.stringify(event.image_url)})` }} />}
+          {(event.cover_image_url ?? event.image_url) && <div className="event-details-card__image" role="img" aria-label={`Capa do evento ${event.name}`} style={{ backgroundImage: `url(${JSON.stringify(event.cover_image_url ?? event.image_url)})` }} />}
           <dl>
             <div><dt>Início</dt><dd>{dateTimeFormatter.format(new Date(event.starts_at))}</dd></div>
             <div><dt>Término</dt><dd>{dateTimeFormatter.format(new Date(event.ends_at))}</dd></div>
@@ -52,6 +73,7 @@ export function EventDetailsPage({ eventId }: { eventId: string }) {
             <div><dt>Status</dt><dd>{statusLabels[event.status]}</dd></div>
           </dl>
         </Card>
+        <ConfirmDialog open={confirmDelete} title="Excluir evento?" description={`O evento “${event.name}”, seus ingressos e suas imagens serão excluídos permanentemente.`} confirmLabel="Excluir evento" danger loading={deleting} onClose={() => setConfirmDelete(false)} onConfirm={() => void deleteEvent()} />
       </>}
     </section>
   );
