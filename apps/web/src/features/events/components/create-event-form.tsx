@@ -43,7 +43,7 @@ export function CreateEventForm() {
         end_time: fields.endTime,
         payment_mode: fields.paymentMode,
       });
-      router.push(`${APP_ROUTES.adminEvents}?created=1`);
+      router.replace(APP_ROUTES.admin);
     } catch (error) {
       if (!(error instanceof EventApiError)) {
         setError("root", { message: "Não foi possível criar o evento. Tente novamente." });

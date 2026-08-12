@@ -12,4 +12,8 @@ describe("CreateEventForm", () => {
   it("uses the reusable form components", () => {
     ["Input", "DatePicker", "TimePicker", "Button"].forEach((component) => expect(source).toContain(component));
   });
+  it("creates through the API and redirects to the administrative Home", () => {
+    expect(source).toContain("await eventClient.create(");
+    expect(source).toContain("router.replace(APP_ROUTES.admin)");
+  });
 });
