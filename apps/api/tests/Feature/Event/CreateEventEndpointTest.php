@@ -76,6 +76,30 @@ class CreateEventEndpointTest extends TestCase
         $this->assertDatabaseCount('events', 0);
     }
 
+    public function test_admin_can_create_an_event_that_spans_multiple_days(): void
+    {
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->postJson('/api/events', $this->validPayload([
+            'end_date' => '2026-09-22',
+            'end_time' => '08:00',
+        ]))
+            ->assertCreated()
+            ->assertJsonPath('data.starts_at', '2026-09-20T20:00:00.000000Z')
+            ->assertJsonPath('data.ends_at', '2026-09-22T08:00:00.000000Z');
+    }
+
+    public function test_end_date_cannot_be_before_start_date(): void
+    {
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->postJson('/api/events', $this->validPayload([
+            'end_date' => '2026-09-19',
+        ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('end_date');
+    }
+
     public function test_creation_requires_authentication(): void
     {
         $this->postJson('/api/events', $this->validPayload())->assertUnauthorized();

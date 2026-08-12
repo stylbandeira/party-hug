@@ -21,10 +21,22 @@ class CreateEventRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'date' => ['required', 'date_format:Y-m-d'],
+            'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:date'],
             'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'end_time' => [
+                'required',
+                'date_format:H:i',
+                Rule::when($this->input('end_date') === $this->input('date'), 'after:start_time'),
+            ],
             'payment_mode' => ['required', Rule::enum(EventPaymentMode::class)],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'end_date' => $this->input('end_date', $this->input('date')),
+        ]);
     }
 
     public function toDto(): CreateEventData
@@ -36,11 +48,12 @@ class CreateEventRequest extends FormRequest
         }
 
         $date = $this->string('date')->toString();
+        $endDate = $this->string('end_date')->toString();
 
         return new CreateEventData(
             name: $this->string('name')->toString(),
             startsAt: $this->dateTime($date, $this->string('start_time')->toString()),
-            endsAt: $this->dateTime($date, $this->string('end_time')->toString()),
+            endsAt: $this->dateTime($endDate, $this->string('end_time')->toString()),
             paymentMode: EventPaymentMode::from($this->string('payment_mode')->toString()),
             createdBy: $userId,
         );

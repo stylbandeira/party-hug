@@ -4,7 +4,7 @@ import { EventApiError, eventClient } from "./event-client";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("eventClient", () => {
-  const payload = { name: "Festival", date: "2026-09-20", start_time: "20:00", end_time: "23:00", payment_mode: "prepaid" as const };
+  const payload = { name: "Festival", date: "2026-09-20", end_date: "2026-09-22", start_time: "20:00", end_time: "08:00", payment_mode: "prepaid" as const };
 
   it("creates an event through the same-origin BFF", async () => {
     const event = { id: 1, name: "Festival" };
