@@ -19,9 +19,22 @@ class TicketBatch extends Model
     /** @use HasFactory<TicketBatchFactory> */
     use HasFactory;
 
+    /** @var list<string> */
+    private const MONEY_ATTRIBUTES = [
+        'ticket_price',
+        'ticket_price_with_credit',
+        'consumption_credit',
+    ];
+
     protected static function booted(): void
     {
         static::saving(function (TicketBatch $batch): void {
+            foreach (self::MONEY_ATTRIBUTES as $attribute) {
+                if (str_starts_with(trim((string) $batch->getAttribute($attribute)), '-')) {
+                    throw new InvalidArgumentException("The {$attribute} value cannot be negative.");
+                }
+            }
+
             $ticketTypeEventId = $batch->ticketType()->value('event_id');
 
             if ((int) $ticketTypeEventId !== (int) $batch->event_id) {
