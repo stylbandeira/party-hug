@@ -14,6 +14,18 @@ describe("eventClient", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/events", expect.objectContaining({ method: "GET", credentials: "same-origin" }));
   });
 
+  it("loads filtered event history through the same-origin BFF", async () => {
+    const response = { data: [], links: {}, meta: { current_page: 1, last_page: 1, per_page: 15, total: 0 } };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(response));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(eventClient.history({ page: 2, name: " Festival ", dateFrom: "2026-07-01", dateTo: "2026-07-31", status: "finished" })).resolves.toEqual(response);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/events/history?page=2&per_page=15&name=Festival&date_from=2026-07-01&date_to=2026-07-31&status=finished",
+      expect.objectContaining({ method: "GET", credentials: "same-origin" }),
+    );
+  });
+
   it("deletes an event through the same-origin BFF", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetchMock);

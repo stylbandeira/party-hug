@@ -19,6 +19,7 @@ function initials(name: string) {
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? APP_ROUTES.admin;
+  const navigationPath = pathname.startsWith("/historico") ? APP_ROUTES.adminHistory : pathname;
   const router = useRouter();
   const { user, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -77,8 +78,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <nav className="admin-nav">
               {ADMIN_NAV_ITEMS.map((item) => {
                 const active = item.href === APP_ROUTES.admin
-                  ? pathname === item.href
-                  : pathname.startsWith(item.href);
+                  ? navigationPath === item.href
+                  : navigationPath.startsWith(item.href);
                 return (
                   <Link key={item.href} href={item.href} className="admin-nav__link" aria-current={active ? "page" : undefined} onClick={() => setDrawerOpen(false)}>
                     <AdminIcon name={item.icon} />
@@ -100,7 +101,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </button>
               <div className="admin-header__context">
                 <span>Painel administrativo</span>
-                <strong>{ADMIN_NAV_ITEMS.find((item) => item.href === pathname || (item.href !== APP_ROUTES.admin && pathname.startsWith(item.href)))?.label ?? "Party Hug"}</strong>
+                <strong>{ADMIN_NAV_ITEMS.find((item) => item.href === navigationPath || (item.href !== APP_ROUTES.admin && navigationPath.startsWith(item.href)))?.label ?? "Party Hug"}</strong>
               </div>
               <ThemeToggle />
               <div className="admin-user" ref={userMenuRef}>

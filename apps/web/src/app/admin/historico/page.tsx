@@ -1,5 +1,5 @@
-import { AdminPage } from "@/layouts/admin/admin-page";
+import { EventHistoryPage } from "@/features/events/pages/event-history-page";
 
 export default function HistoryPage() {
-  return <AdminPage eyebrow="Atividades" title="Histórico" description="Consulte movimentações e eventos anteriores." />;
+  return <EventHistoryPage />;
 }
