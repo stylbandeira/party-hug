@@ -77,4 +77,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Event::class, 'created_by');
     }
+
+    /** @return HasMany<ConsumptionCard, $this> */
+    public function consumptionCards(): HasMany
+    {
+        return $this->hasMany(ConsumptionCard::class);
+    }
 }
