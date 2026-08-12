@@ -6,6 +6,22 @@ afterEach(() => vi.unstubAllGlobals());
 describe("eventClient", () => {
   const payload = { name: "Festival", date: "2026-09-20", end_date: "2026-09-22", start_time: "20:00", end_time: "08:00", payment_mode: "prepaid" as const };
 
+  it("lists events through the same-origin BFF", async () => {
+    const events = [{ id: 1, name: "Festival" }];
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(events));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(eventClient.list()).resolves.toEqual(events);
+    expect(fetchMock).toHaveBeenCalledWith("/api/events", expect.objectContaining({ method: "GET", credentials: "same-origin" }));
+  });
+
+  it("loads one event through the details BFF", async () => {
+    const event = { id: 7, name: "Festival" };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(event));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(eventClient.show(7)).resolves.toEqual(event);
+    expect(fetchMock).toHaveBeenCalledWith("/api/events/7", expect.objectContaining({ method: "GET", credentials: "same-origin" }));
+  });
+
   it("creates an event through the same-origin BFF", async () => {
     const event = { id: 1, name: "Festival" };
     const fetchMock = vi.fn().mockResolvedValue(Response.json(event, { status: 201 }));

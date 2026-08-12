@@ -21,3 +21,9 @@ export type EventResponse = {
   created_at: string;
   updated_at: string;
 };
+
+export type EventListResponse = {
+  data: EventResponse[];
+  links?: Record<string, unknown>;
+  meta?: Record<string, unknown>;
+};
