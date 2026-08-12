@@ -9,9 +9,12 @@ describe("AdminHomePage", () => {
     ["Eventos ativos", "Próximos eventos", "Últimos eventos", "Criar evento"].forEach((text) => expect(source).toContain(text));
   });
 
-  it("handles loading, errors and retry", () => {
+  it("handles loading, empty, errors and retry", () => {
     expect(source).toContain("<Loading");
+    expect(source).toContain("<EmptyState");
     expect(source).toContain("<ErrorState");
     expect(source).toContain("onAction={loadEvents}");
+    expect(source).toContain("Nenhum evento cadastrado");
+    expect(source).toContain("router.push(APP_ROUTES.adminNewEvent)");
   });
 });
