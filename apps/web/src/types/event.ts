@@ -56,7 +56,7 @@ export type EventSummaryResponse = {
   clients: number;
 };
 
-export type ProductSalesSummaryResponse = { product_id: number; product_name: string; quantity: number; amount: string };
+export type ProductSalesSummaryResponse = { product_id: number; product_name: string; quantity: number; average_unit_price: string; amount: string };
 export type TicketSalesSummaryResponse = {
   ticket_type_id: number;
   ticket_type: string;

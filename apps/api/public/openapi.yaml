@@ -836,11 +836,12 @@ components:
         clients: { type: integer, minimum: 0, example: 3 }
     ProductSalesSummary:
       type: object
-      required: [product_id, product_name, quantity, amount]
+      required: [product_id, product_name, quantity, average_unit_price, amount]
       properties:
         product_id: { type: integer, minimum: 1 }
         product_name: { type: string, example: Água mineral }
         quantity: { type: integer, minimum: 1, example: 4 }
+        average_unit_price: { type: string, pattern: '^\d+\.\d{2}$', example: '10.00' }
         amount: { type: string, pattern: '^\d+\.\d{2}$', example: '40.00' }
     TicketSalesSummary:
       type: object

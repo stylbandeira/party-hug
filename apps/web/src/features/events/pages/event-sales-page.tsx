@@ -12,7 +12,8 @@ const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "
 const columns: readonly TableColumn<ProductSalesSummaryResponse>[] = [
   { key: "product", header: "Produto", render: (row) => row.product_name },
   { key: "quantity", header: "Quantidade", align: "right", render: (row) => row.quantity.toLocaleString("pt-BR") },
-  { key: "amount", header: "Valor", align: "right", render: (row) => currency.format(Number(row.amount)) },
+  { key: "average", header: "Valor unitário médio", align: "right", render: (row) => currency.format(Number(row.average_unit_price)) },
+  { key: "amount", header: "Faturamento", align: "right", render: (row) => currency.format(Number(row.amount)) },
 ];
 
 export function EventSalesPage({ eventId }: { eventId: string }) {

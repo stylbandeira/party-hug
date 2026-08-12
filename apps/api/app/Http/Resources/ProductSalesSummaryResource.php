@@ -16,6 +16,7 @@ final class ProductSalesSummaryResource extends JsonResource
             'product_id' => $this->productId,
             'product_name' => $this->productName,
             'quantity' => $this->quantity,
+            'average_unit_price' => $this->averageUnitPrice,
             'amount' => $this->amount,
         ];
     }

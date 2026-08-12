@@ -32,7 +32,7 @@ class ListEventSalesSummaryEndpointTest extends TestCase
             'quantity' => 2, 'unit_price' => '10.00', 'total_amount' => '20.00',
         ]);
         ConsumptionTransactionItem::factory()->for($secondPurchase, 'transaction')->for($waterAtEvent, 'eventProduct')->create([
-            'quantity' => 2, 'unit_price' => '10.00', 'total_amount' => '20.00',
+            'quantity' => 2, 'unit_price' => '12.00', 'total_amount' => '24.00',
         ]);
         ConsumptionTransactionItem::factory()->for($firstPurchase, 'transaction')->for($drinkAtEvent, 'eventProduct')->create([
             'quantity' => 1, 'unit_price' => '25.00', 'total_amount' => '25.00',
@@ -43,8 +43,8 @@ class ListEventSalesSummaryEndpointTest extends TestCase
         $this->getJson("/api/events/{$event->id}/sales-summary")
             ->assertOk()
             ->assertExactJson(['data' => [
-                ['product_id' => $water->id, 'product_name' => 'Água mineral', 'quantity' => 4, 'amount' => '40.00'],
-                ['product_id' => $drink->id, 'product_name' => 'Drink da casa', 'quantity' => 1, 'amount' => '25.00'],
+                ['product_id' => $water->id, 'product_name' => 'Água mineral', 'quantity' => 4, 'average_unit_price' => '11.00', 'amount' => '44.00'],
+                ['product_id' => $drink->id, 'product_name' => 'Drink da casa', 'quantity' => 1, 'average_unit_price' => '25.00', 'amount' => '25.00'],
             ]]);
     }
 

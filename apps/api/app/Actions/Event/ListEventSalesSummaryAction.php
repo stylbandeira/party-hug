@@ -5,6 +5,7 @@ namespace App\Actions\Event;
 use App\DTOs\Event\ProductSalesSummaryData;
 use App\Models\Event;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -25,11 +26,17 @@ final class ListEventSalesSummaryAction
             ->orderBy('products.name')
             ->selectRaw('products.id AS product_id, products.name AS product_name, SUM(items.quantity) AS quantity, SUM(items.total_amount) AS amount')
             ->get()
-            ->map(fn (object $row): ProductSalesSummaryData => new ProductSalesSummaryData(
-                productId: (int) $row->product_id,
-                productName: (string) $row->product_name,
-                quantity: (int) $row->quantity,
-                amount: (string) BigDecimal::of((string) $row->amount)->toScale(2),
-            ));
+            ->map(function (object $row): ProductSalesSummaryData {
+                $quantity = (int) $row->quantity;
+                $amount = BigDecimal::of((string) $row->amount)->toScale(2);
+
+                return new ProductSalesSummaryData(
+                    productId: (int) $row->product_id,
+                    productName: (string) $row->product_name,
+                    quantity: $quantity,
+                    averageUnitPrice: (string) $amount->dividedBy($quantity, 2, RoundingMode::HALF_UP),
+                    amount: (string) $amount,
+                );
+            });
     }
 }
