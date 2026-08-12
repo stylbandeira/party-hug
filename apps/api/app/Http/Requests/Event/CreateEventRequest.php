@@ -7,6 +7,7 @@ use App\Enums\EventPaymentMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\File;
 
 class CreateEventRequest extends FormRequest
 {
@@ -29,6 +30,8 @@ class CreateEventRequest extends FormRequest
                 Rule::when($this->input('end_date') === $this->input('date'), 'after:start_time'),
             ],
             'payment_mode' => ['required', Rule::enum(EventPaymentMode::class)],
+            'image' => ['nullable', File::types(['png', 'jpg', 'jpeg', 'svg'])->max(10 * 1024)],
+            'cover_image' => ['nullable', File::types(['png', 'jpg', 'jpeg', 'svg'])->max(10 * 1024)],
         ];
     }
 
@@ -56,6 +59,8 @@ class CreateEventRequest extends FormRequest
             endsAt: $this->dateTime($endDate, $this->string('end_time')->toString()),
             paymentMode: EventPaymentMode::from($this->string('payment_mode')->toString()),
             createdBy: $userId,
+            image: $this->file('image'),
+            coverImage: $this->file('cover_image'),
         );
     }
 

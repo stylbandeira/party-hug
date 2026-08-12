@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use InvalidArgumentException;
 
-#[Fillable(['name', 'starts_at', 'ends_at', 'payment_mode', 'status', 'created_by'])]
+#[Fillable(['name', 'image_path', 'cover_image_path', 'starts_at', 'ends_at', 'payment_mode', 'status', 'created_by'])]
 class Event extends Model
 {
     /** @use HasFactory<EventFactory> */

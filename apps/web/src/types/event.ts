@@ -8,11 +8,15 @@ export type CreateEventRequest = {
   start_time: string;
   end_time: string;
   payment_mode: EventPaymentMode;
+  image?: File;
+  cover_image?: File;
 };
 
 export type EventResponse = {
   id: number;
   name: string;
+  image_url: string | null;
+  cover_image_url: string | null;
   starts_at: string;
   ends_at: string;
   payment_mode: EventPaymentMode;

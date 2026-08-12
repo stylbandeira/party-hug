@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterUserController;
 use App\Http\Controllers\Event\CreateEventController;
+use App\Http\Controllers\Event\DeleteEventController;
 use App\Http\Controllers\Event\ListEventsController;
 use App\Http\Controllers\Event\ShowEventController;
 use App\Http\Controllers\Event\UpdateEventController;
@@ -27,6 +28,8 @@ Route::post('/events', CreateEventController::class)->middleware(['auth:sanctum'
 Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/events/{event}', ShowEventController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::match(['put', 'patch'], '/events/{event}', UpdateEventController::class)
+    ->middleware(['auth:sanctum', 'profile:admin']);
+Route::delete('/events/{event}', DeleteEventController::class)
     ->middleware(['auth:sanctum', 'profile:admin']);
 
 Route::prefix('/events/{event}/ticket-types')

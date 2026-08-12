@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { ProtectedRoute } from "@/features/auth/components/protected-route";
 import { useAuth } from "@/hooks/use-auth";
 import { APP_ROUTES } from "@/routes/app-routes";
@@ -101,6 +102,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 <span>Painel administrativo</span>
                 <strong>{ADMIN_NAV_ITEMS.find((item) => item.href === pathname || (item.href !== APP_ROUTES.admin && pathname.startsWith(item.href)))?.label ?? "Party Hug"}</strong>
               </div>
+              <ThemeToggle />
               <div className="admin-user" ref={userMenuRef}>
                 <button className="admin-user__trigger" type="button" aria-haspopup="menu" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen((open) => !open)}>
                   <span className="admin-avatar" aria-hidden="true">{initials(user.name)}</span>

@@ -27,6 +27,7 @@ export function AdminEventCard({ event }: { event: EventResponse }) {
   return (
     <Link className="admin-event-card-link" href={adminEventDetailsRoute(event.id)} aria-label={`Abrir detalhes de ${event.name}`}>
       <Card className="admin-event-card">
+        {event.image_url && <div className="admin-event-card__image" role="img" aria-label={`Imagem do evento ${event.name}`} style={{ backgroundImage: `url(${JSON.stringify(event.image_url)})` }} />}
         <div className="admin-event-card__header">
           <span className="admin-event-card__mode">{event.payment_mode === "prepaid" ? "Pagamento antecipado" : "Pagamento posterior"}</span>
           <Badge variant={statusVariants[event.status]}>{statusLabels[event.status]}</Badge>

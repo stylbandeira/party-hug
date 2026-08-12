@@ -41,14 +41,13 @@ async function upstreamRequest<T>(path: string, init: RequestInit): Promise<T> {
 
   let response: Response;
   try {
+    const headers = new Headers(init.headers);
+    headers.set("Accept", "application/json");
+    if (!(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
     response = await fetch(`${apiUrl}${path}`, {
       ...init,
       cache: "no-store",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        ...init.headers,
-      },
+      headers,
     });
   } catch {
     throw new UpstreamApiError(503, "Não foi possível conectar à API.");

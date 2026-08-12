@@ -130,6 +130,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SaveEventRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SaveEventRequest'
       responses:
         '201':
           description: Evento criado
@@ -219,6 +222,21 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Eventos]
+      summary: Excluir evento
+      operationId: deleteEvent
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Evento excluído
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /health:
     get:
       tags: [Sistema]
@@ -297,6 +315,14 @@ components:
         start_time: { type: string, pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', example: '20:00' }
         end_time: { type: string, pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', example: '23:30' }
         payment_mode: { $ref: '#/components/schemas/EventPaymentMode' }
+        image:
+          type: string
+          format: binary
+          description: Imagem PNG, JPEG ou SVG com no máximo 10 MB.
+        cover_image:
+          type: string
+          format: binary
+          description: Capa PNG, JPEG ou SVG com no máximo 10 MB.
     UpdateEventRequest:
       type: object
       minProperties: 1
@@ -338,6 +364,8 @@ components:
       properties:
         id: { type: integer }
         name: { type: string }
+        image_url: { type: string, format: uri, nullable: true }
+        cover_image_url: { type: string, format: uri, nullable: true }
         starts_at: { type: string, format: date-time }
         ends_at: { type: string, format: date-time }
         payment_mode: { $ref: '#/components/schemas/EventPaymentMode' }
