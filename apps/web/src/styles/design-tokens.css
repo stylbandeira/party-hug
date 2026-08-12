@@ -1,0 +1,80 @@
+:root {
+  /* Brand primitives — synchronized with Mobile color-tokens.ts. */
+  --brand-blue: #147ff3;
+  --brand-cyan: #22b8de;
+  --brand-magenta: #ff4fa3;
+  --brand-magenta-pressed: #e6388e;
+  --brand-navy: #160b3b;
+  --brand-violet: #7027d8;
+  --brand-violet-light: #9c72ff;
+
+  /* Semantic colors. */
+  --color-primary: var(--brand-magenta);
+  --color-primary-hover: #ff70b4;
+  --color-primary-pressed: var(--brand-magenta-pressed);
+  --color-secondary: var(--brand-violet-light);
+  --color-secondary-container: #352a52;
+  --color-secondary-pressed: #49396c;
+  --app-background: #0d0820;
+  --app-background-secondary: #17102e;
+  --color-surface: #20173a;
+  --color-surface-raised: #29203f;
+  --color-surface-selected: #352a52;
+  --color-border: #514568;
+  --color-border-strong: #62547c;
+  --color-text: #f8f6ff;
+  --color-text-secondary: #c4bdd6;
+  --color-text-placeholder: #8f86a3;
+  --color-icon: #f4f0ff;
+  --color-icon-muted: #b8aecf;
+  --color-link: #78b7ff;
+  --color-disabled: #302a3a;
+  --color-on-disabled: #afa7be;
+  --color-on-primary: var(--brand-navy);
+  --color-on-secondary: var(--color-text);
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-error: #ff6b7a;
+  --color-on-state: var(--brand-navy);
+  --color-transparent: transparent;
+
+  /* Channels used when semantic colors need alpha. */
+  --rgb-primary: 255 79 163;
+  --rgb-secondary: 156 114 255;
+  --rgb-error: 255 107 122;
+  --rgb-text: 248 246 255;
+  --rgb-shadow: 22 11 59;
+
+  /* Spacing — synchronized with Mobile theme.ts. */
+  --space-xxs: 0.125rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-xxl: 4rem;
+
+  /* Border radius. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2.5rem;
+  --radius-pill: 999px;
+
+  /* Shadows and interaction states. */
+  --shadow-none: none;
+  --shadow-card: 0 0.125rem 0.375rem rgb(var(--rgb-shadow) / 12%);
+  --shadow-raised: 0 2rem 6rem rgb(var(--rgb-shadow) / 30%);
+  --shadow-primary: 0 0.8rem 2.5rem rgb(var(--rgb-primary) / 20%);
+  --shadow-focus: 0 0 0 3px rgb(var(--rgb-primary) / 20%);
+  --opacity-disabled: 0.5;
+  --opacity-pressed: 0.8;
+
+  /* Brand treatments. */
+  --gradient-brand: linear-gradient(135deg, var(--brand-magenta), var(--brand-violet), var(--brand-blue));
+  --gradient-primary: linear-gradient(110deg, var(--color-primary), var(--color-primary-pressed));
+  --gradient-auth: linear-gradient(145deg, rgb(var(--rgb-secondary) / 18%), transparent 46%);
+  --gradient-glow: radial-gradient(circle at 78% 75%, rgb(var(--rgb-primary) / 28%), transparent 34%);
+  --gradient-register-top: radial-gradient(circle at 12% 12%, rgb(var(--rgb-secondary) / 14%), transparent 28rem);
+  --gradient-register-bottom: radial-gradient(circle at 90% 90%, rgb(var(--rgb-primary) / 12%), transparent 30rem);
+}
