@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use InvalidArgumentException;
 
 #[Fillable(['name', 'starts_at', 'ends_at', 'payment_mode', 'status', 'created_by'])]
@@ -36,6 +37,18 @@ class Event extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return HasMany<TicketType, $this> */
+    public function ticketTypes(): HasMany
+    {
+        return $this->hasMany(TicketType::class);
+    }
+
+    /** @return HasMany<TicketBatch, $this> */
+    public function ticketBatches(): HasMany
+    {
+        return $this->hasMany(TicketBatch::class);
     }
 
     /**

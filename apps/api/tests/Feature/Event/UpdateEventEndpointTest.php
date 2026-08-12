@@ -68,6 +68,23 @@ class UpdateEventEndpointTest extends TestCase
             ->assertJsonValidationErrors('end_time');
     }
 
+    public function test_admin_can_extend_an_event_to_multiple_days(): void
+    {
+        $event = Event::factory()->create([
+            'starts_at' => '2026-09-20 20:00:00',
+            'ends_at' => '2026-09-20 23:30:00',
+        ]);
+        Sanctum::actingAs(User::query()->findOrFail($event->created_by));
+
+        $this->patchJson("/api/events/{$event->id}", [
+            'end_date' => '2026-09-22',
+            'end_time' => '08:00',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.starts_at', '2026-09-20T20:00:00.000000Z')
+            ->assertJsonPath('data.ends_at', '2026-09-22T08:00:00.000000Z');
+    }
+
     public function test_put_requires_every_editable_field(): void
     {
         $event = Event::factory()->create();

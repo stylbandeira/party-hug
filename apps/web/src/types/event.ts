@@ -4,6 +4,7 @@ export type EventStatus = "draft" | "active" | "finished" | "cancelled";
 export type CreateEventRequest = {
   name: string;
   date: string;
+  end_date: string;
   start_time: string;
   end_time: string;
   payment_mode: EventPaymentMode;

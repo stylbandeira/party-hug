@@ -2,21 +2,27 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Button, DatePicker, Input, TimePicker } from "@/components/ui";
 import { APP_ROUTES } from "@/routes/app-routes";
 import { EventApiError, eventClient } from "@/services/events/event-client";
+import { TicketConfiguration, type TicketTypeDraft } from "./ticket-configuration";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do evento.").max(255, "Use no máximo 255 caracteres."),
-  date: z.string().min(1, "Informe a data do evento."),
+  date: z.string().min(1, "Informe a data inicial."),
+  endDate: z.string().min(1, "Informe a data final."),
   startTime: z.string().min(1, "Informe o horário inicial."),
   endTime: z.string().min(1, "Informe o horário final."),
   paymentMode: z.enum(["prepaid", "postpaid"]),
 }).superRefine((data, context) => {
-  if (data.startTime && data.endTime && data.endTime <= data.startTime) {
-    context.addIssue({ code: "custom", path: ["endTime"], message: "O horário final deve ser posterior ao inicial." });
+  if (data.date && data.endDate && data.endDate < data.date) {
+    context.addIssue({ code: "custom", path: ["endDate"], message: "A data final não pode ser anterior à inicial." });
+  }
+  if (data.date && data.endDate && data.startTime && data.endTime && `${data.endDate}T${data.endTime}` <= `${data.date}T${data.startTime}`) {
+    context.addIssue({ code: "custom", path: ["endTime"], message: "O término deve ser posterior ao início." });
   }
 });
 
@@ -28,9 +34,10 @@ const paymentModes = [
 
 export function CreateEventForm() {
   const router = useRouter();
+  const [ticketTypes, setTicketTypes] = useState<TicketTypeDraft[]>([]);
   const { register, control, handleSubmit, setValue, setError, formState: { errors, isSubmitting } } = useForm<Fields>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", date: "", startTime: "", endTime: "", paymentMode: "prepaid" },
+    defaultValues: { name: "", date: "", endDate: "", startTime: "", endTime: "", paymentMode: "prepaid" },
   });
   const paymentMode = useWatch({ control, name: "paymentMode" });
 
@@ -39,6 +46,7 @@ export function CreateEventForm() {
       await eventClient.create({
         name: fields.name.trim(),
         date: fields.date,
+        end_date: fields.endDate,
         start_time: fields.startTime,
         end_time: fields.endTime,
         payment_mode: fields.paymentMode,
@@ -49,7 +57,7 @@ export function CreateEventForm() {
         setError("root", { message: "Não foi possível criar o evento. Tente novamente." });
         return;
       }
-      const fieldMap = { name: "name", date: "date", start_time: "startTime", end_time: "endTime", payment_mode: "paymentMode" } as const;
+      const fieldMap = { name: "name", date: "date", end_date: "endDate", start_time: "startTime", end_time: "endTime", payment_mode: "paymentMode" } as const;
       let mapped = false;
       for (const [apiField, messages] of Object.entries(error.errors ?? {})) {
         const field = fieldMap[apiField as keyof typeof fieldMap];
@@ -67,8 +75,9 @@ export function CreateEventForm() {
       {errors.root && <div className="form-alert" role="alert"><strong>Não foi possível criar o evento</strong><span>{errors.root.message}</span></div>}
       <div className="event-form__fields">
         <Input label="Nome do evento" placeholder="Ex.: Festival Party Hug" autoComplete="off" error={errors.name?.message} {...register("name")} />
-        <DatePicker label="Data" error={errors.date?.message} {...register("date")} />
+        <DatePicker label="Data inicial" error={errors.date?.message} {...register("date")} />
         <TimePicker label="Horário inicial" error={errors.startTime?.message} {...register("startTime")} />
+        <DatePicker label="Data final" error={errors.endDate?.message} {...register("endDate")} />
         <TimePicker label="Horário final" error={errors.endTime?.message} {...register("endTime")} />
       </div>
 
@@ -85,6 +94,8 @@ export function CreateEventForm() {
         </div>
         {errors.paymentMode && <span className="ui-field__error">{errors.paymentMode.message}</span>}
       </fieldset>
+
+      <TicketConfiguration value={ticketTypes} onChange={setTicketTypes} disabled={isSubmitting} />
 
       <div className="event-form__actions">
         <Button type="button" variant="ghost" onClick={() => router.push(APP_ROUTES.adminEvents)} disabled={isSubmitting}>Cancelar</Button>

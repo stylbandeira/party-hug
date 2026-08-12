@@ -8,6 +8,14 @@ use App\Http\Controllers\Event\CreateEventController;
 use App\Http\Controllers\Event\ListEventsController;
 use App\Http\Controllers\Event\ShowEventController;
 use App\Http\Controllers\Event\UpdateEventController;
+use App\Http\Controllers\TicketBatch\CreateTicketBatchController;
+use App\Http\Controllers\TicketBatch\DeleteTicketBatchController;
+use App\Http\Controllers\TicketBatch\ListTicketBatchesController;
+use App\Http\Controllers\TicketBatch\UpdateTicketBatchController;
+use App\Http\Controllers\TicketType\CreateTicketTypeController;
+use App\Http\Controllers\TicketType\DeleteTicketTypeController;
+use App\Http\Controllers\TicketType\ListTicketTypesController;
+use App\Http\Controllers\TicketType\UpdateTicketTypeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +28,26 @@ Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 
 Route::get('/events/{event}', ShowEventController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::match(['put', 'patch'], '/events/{event}', UpdateEventController::class)
     ->middleware(['auth:sanctum', 'profile:admin']);
+
+Route::prefix('/events/{event}/ticket-types')
+    ->middleware(['auth:sanctum', 'profile:admin'])
+    ->scopeBindings()
+    ->group(function (): void {
+        Route::get('/', ListTicketTypesController::class);
+        Route::post('/', CreateTicketTypeController::class);
+        Route::match(['put', 'patch'], '/{ticketType}', UpdateTicketTypeController::class);
+        Route::delete('/{ticketType}', DeleteTicketTypeController::class);
+    });
+
+Route::prefix('/events/{event}/ticket-types/{ticketType}/batches')
+    ->middleware(['auth:sanctum', 'profile:admin'])
+    ->scopeBindings()
+    ->group(function (): void {
+        Route::get('/', ListTicketBatchesController::class);
+        Route::post('/', CreateTicketBatchController::class);
+        Route::match(['put', 'patch'], '/{batch}', UpdateTicketBatchController::class);
+        Route::delete('/{batch}', DeleteTicketBatchController::class);
+    });
 
 Route::get('/user', function (Request $request) {
     return $request->user();
