@@ -1,0 +1,409 @@
+openapi: 3.0.3
+info:
+  title: Party Hug API
+  version: 1.0.0
+  description: API de autenticação e administração de eventos do Party Hug.
+servers:
+  - url: /api
+    description: Servidor atual
+tags:
+  - name: Autenticação
+  - name: Eventos
+  - name: Sistema
+paths:
+  /register:
+    post:
+      tags: [Autenticação]
+      summary: Registrar usuário
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Usuário registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /login:
+    post:
+      tags: [Autenticação]
+      summary: Autenticar usuário
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Sessão autenticada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticatedSessionEnvelope'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /logout:
+    post:
+      tags: [Autenticação]
+      summary: Encerrar a sessão atual
+      operationId: logout
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Token revogado
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+  /me:
+    get:
+      tags: [Autenticação]
+      summary: Obter usuário autenticado
+      operationId: authenticatedUser
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Usuário e dados específicos do perfil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticatedUserEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+  /events:
+    get:
+      tags: [Eventos]
+      summary: Listar eventos
+      description: Requer usuário com perfil admin.
+      operationId: listEvents
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: per_page
+          schema: { type: integer, minimum: 1, maximum: 100, default: 15 }
+        - in: query
+          name: status
+          schema: { $ref: '#/components/schemas/EventStatus' }
+        - in: query
+          name: date
+          description: Data inicial do evento.
+          schema: { type: string, format: date }
+        - in: query
+          name: search
+          schema: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          description: Página de eventos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventCollection'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    post:
+      tags: [Eventos]
+      summary: Criar evento
+      description: Requer usuário com perfil admin.
+      operationId: createEvent
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveEventRequest'
+      responses:
+        '201':
+          description: Evento criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /events/{event}:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    get:
+      tags: [Eventos]
+      summary: Visualizar evento
+      operationId: showEvent
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Evento encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Eventos]
+      summary: Substituir dados do evento
+      operationId: replaceEvent
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveEventRequest'
+      responses:
+        '200':
+          description: Evento atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Eventos]
+      summary: Atualizar parcialmente o evento
+      operationId: updateEvent
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEventRequest'
+      responses:
+        '200':
+          description: Evento atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Verificar saúde da API
+      operationId: health
+      responses:
+        '200':
+          description: API disponível
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [service, status, timestamp]
+                properties:
+                  service: { type: string, example: party-hug-api }
+                  status: { type: string, example: ok }
+                  timestamp: { type: string, format: date-time }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+  parameters:
+    EventId:
+      in: path
+      name: event
+      required: true
+      schema: { type: integer, minimum: 1 }
+  responses:
+    Unauthenticated:
+      description: Token ausente ou inválido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Perfil sem permissão
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Dados inválidos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ValidationError' }
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, example: admin@partyhug.com }
+        password: { type: string, format: password, example: Party@123 }
+    RegisterRequest:
+      type: object
+      required: [name, email, password, password_confirmation, user_type]
+      properties:
+        name: { type: string, maxLength: 255, example: Maria Silva }
+        email: { type: string, format: email, example: maria@example.com }
+        password: { type: string, format: password, minLength: 8, example: Party@123 }
+        password_confirmation: { type: string, format: password, example: Party@123 }
+        user_type: { $ref: '#/components/schemas/UserType' }
+        cpf: { type: string, nullable: true, example: '52998224725' }
+        cnpj: { type: string, nullable: true, example: '11222333000181' }
+        phone: { type: string, nullable: true, maxLength: 20, example: '81999999999' }
+    SaveEventRequest:
+      type: object
+      required: [name, date, start_time, end_time, payment_mode]
+      properties:
+        name: { type: string, maxLength: 255, example: Festival Party Hug }
+        date: { type: string, format: date, example: '2026-09-20' }
+        start_time: { type: string, pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', example: '20:00' }
+        end_time: { type: string, pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', example: '23:30' }
+        payment_mode: { $ref: '#/components/schemas/EventPaymentMode' }
+    UpdateEventRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, maxLength: 255 }
+        date: { type: string, format: date }
+        start_time: { type: string, pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' }
+        end_time: { type: string, pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' }
+        payment_mode: { $ref: '#/components/schemas/EventPaymentMode' }
+    UserType:
+      type: string
+      enum: [admin, company, client]
+    UserStatus:
+      type: string
+      enum: [active, inactive]
+    EventPaymentMode:
+      type: string
+      enum: [prepaid, postpaid]
+    EventStatus:
+      type: string
+      enum: [draft, active, finished, cancelled]
+    User:
+      type: object
+      required: [id, name, email, user_type, status, created_at, updated_at]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        user_type: { $ref: '#/components/schemas/UserType' }
+        cpf: { type: string, nullable: true }
+        cnpj: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/UserStatus' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Event:
+      type: object
+      required: [id, name, starts_at, ends_at, payment_mode, status, created_by, created_at, updated_at]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+        payment_mode: { $ref: '#/components/schemas/EventPaymentMode' }
+        status: { $ref: '#/components/schemas/EventStatus' }
+        created_by: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    UserEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/User' }
+    EventEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/Event' }
+    AuthenticatedSessionEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [token, token_type, profile, user]
+          properties:
+            token: { type: string }
+            token_type: { type: string, example: Bearer }
+            profile: { $ref: '#/components/schemas/UserType' }
+            user: { $ref: '#/components/schemas/User' }
+    AuthenticatedUserEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [user, user_type, profile]
+          properties:
+            user: { $ref: '#/components/schemas/User' }
+            user_type: { $ref: '#/components/schemas/UserType' }
+            profile:
+              type: object
+              additionalProperties:
+                type: string
+                nullable: true
+    EventCollection:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/Event' }
+        links: { type: object, additionalProperties: true }
+        meta: { type: object, additionalProperties: true }
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    ValidationError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: object
+              additionalProperties:
+                type: array
+                items: { type: string }
