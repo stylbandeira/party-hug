@@ -89,21 +89,33 @@ describe('API services', () => {
 
   it('uses centralized card routes and normalizes financial values', async () => {
     const card = {
-      id: 'card-1',
-      customerName: 'Pessoa',
-      eventId: 'event-1',
-      venueName: 'Local',
-      creditLimit: 90,
-      consumedAmount: 190,
-      amountToPay: 0,
-      qrCodeValue: 'card-1',
+      id: 1,
+      event_id: 8,
+      code: 'card-1',
+      qr_code: 'qr-card-1',
       status: 'active',
+      credit_balance: '0.00',
+      amount_consumed: '190.00',
+      amount_due: '100.00',
+      event: { id: 8, name: 'Evento', venue_name: 'Local' },
+      user: { name: 'Pessoa' },
     };
-    const client = createClient([card]);
+    const client = createClient({ data: [card] });
     const service = new CardApiService(client);
 
-    await expect(service.getCards()).resolves.toEqual([{ ...card, amountToPay: 100 }]);
-    expect(client.request).toHaveBeenCalledWith(API_ENDPOINTS.cards.list);
+    await expect(service.getCards()).resolves.toEqual([{
+      id: '1',
+      customerName: 'Pessoa',
+      eventId: '8',
+      venueName: 'Local',
+      eventName: 'Evento',
+      creditLimit: 90,
+      consumedAmount: 190,
+      amountToPay: 100,
+      qrCodeValue: 'qr-card-1',
+      status: 'active',
+    }]);
+    expect(client.request).toHaveBeenCalledWith(API_ENDPOINTS.cards.listMine);
   });
 
   it('uses centralized profile and history routes', async () => {

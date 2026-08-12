@@ -1,6 +1,5 @@
 import type { AuthCredentials } from '@/features/auth/models/auth';
 import type { ConsumptionEvent } from '@/features/history/models/consumption-event';
-import type { ConsumptionCard } from '@/features/home/models/consumption-card';
 import type { HomeSummary } from '@/features/home/models/home-summary';
 
 export type LoginRequest = AuthCredentials;
@@ -50,7 +49,23 @@ export type MeResponse = {
 };
 
 export type CardsRequest = undefined;
-export type CardsResponse = ConsumptionCard[];
+export type ApiConsumptionCard = {
+  id: number | string;
+  event_id: number | string;
+  code: string;
+  qr_code: string;
+  status: 'active' | 'blocked' | 'closed';
+  credit_balance: string;
+  amount_consumed: string;
+  amount_due: string;
+  event: {
+    id: number | string;
+    name: string;
+    venue_name: string;
+  };
+  user: { name: string };
+};
+export type CardsResponse = { data: ApiConsumptionCard[] };
 
 export type ActivateCardRequest = { cardId: string };
 export type ActivateCardResponse = undefined;

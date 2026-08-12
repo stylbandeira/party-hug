@@ -17,7 +17,7 @@ use Illuminate\Notifications\Notifiable;
 use InvalidArgumentException;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'user_type', 'cpf', 'cnpj', 'phone', 'status'])]
+#[Fillable(['name', 'email', 'password', 'user_type', 'cpf', 'rg', 'cnpj', 'phone', 'status'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -68,6 +68,11 @@ class User extends Authenticatable
         return Attribute::make(set: DocumentNormalizer::normalize(...));
     }
 
+    protected function rg(): Attribute
+    {
+        return Attribute::make(set: DocumentNormalizer::normalize(...));
+    }
+
     /**
      * Events created by this admin user.
      *
@@ -76,5 +81,11 @@ class User extends Authenticatable
     public function createdEvents(): HasMany
     {
         return $this->hasMany(Event::class, 'created_by');
+    }
+
+    /** @return HasMany<ConsumptionCard, $this> */
+    public function consumptionCards(): HasMany
+    {
+        return $this->hasMany(ConsumptionCard::class);
     }
 }
