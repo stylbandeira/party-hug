@@ -41,12 +41,22 @@ export type MeResponse = {
       email: string;
       phone: string | null;
       cpf: string | null;
+      cnpj: string | null;
       status: 'active' | 'inactive';
     };
     user_type: 'admin' | 'company' | 'client';
     profile: Record<string, string | null>;
   };
 };
+export type ProfileResponse = MeResponse;
+export type UpdateProfileRequest = {
+  name: string;
+  email: string;
+  cpf?: string | null;
+  cnpj?: string | null;
+  phone?: string | null;
+};
+export type UpdateProfileResponse = ProfileResponse;
 
 export type CardsRequest = undefined;
 export type ApiConsumptionCard = {

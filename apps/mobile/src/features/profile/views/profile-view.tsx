@@ -6,6 +6,7 @@ import { SectionHeader } from '@/components/layout/section-header';
 import { AppAvatar } from '@/components/ui/app-avatar';
 import { AppButton } from '@/components/ui/app-button';
 import { AppCard } from '@/components/ui/app-card';
+import { AppInput } from '@/components/ui/app-input';
 import { AppText } from '@/components/ui/app-text';
 import { Divider } from '@/components/ui/divider';
 import { theme as tokens } from '@/core/theme/theme';
@@ -46,9 +47,19 @@ export function ProfileView() {
                 </AppText>
               </View>
               <Divider />
-              <View style={styles.details}>
+              {viewModel.isEditing ? (
+                <View style={styles.details}>
+                  <AppInput autoCapitalize="words" autoComplete="name" error={viewModel.fieldErrors.name} label="Nome completo" onChangeText={(value) => viewModel.updateField('name', value)} value={viewModel.form.name} />
+                  <AppInput autoCapitalize="none" autoComplete="email" error={viewModel.fieldErrors.email} keyboardType="email-address" label="E-mail" onChangeText={(value) => viewModel.updateField('email', value)} value={viewModel.form.email} />
+                  <AppInput error={viewModel.fieldErrors.cpf} keyboardType="number-pad" label="CPF" onChangeText={(value) => viewModel.updateField('cpf', value)} value={viewModel.form.cpf} />
+                  {viewModel.profile.userType === 'Empresa' && <AppInput error={viewModel.fieldErrors.cnpj} keyboardType="number-pad" label="CNPJ" onChangeText={(value) => viewModel.updateField('cnpj', value)} value={viewModel.form.cnpj} />}
+                  <AppInput autoComplete="tel" error={viewModel.fieldErrors.phone} keyboardType="phone-pad" label="Telefone" onChangeText={(value) => viewModel.updateField('phone', value)} value={viewModel.form.phone} />
+                  {viewModel.error && <AppText accessibilityRole="alert" color="danger" variant="caption">{viewModel.error}</AppText>}
+                </View>
+              ) : <View style={styles.details}>
                 <ProfileField label="Telefone" value={viewModel.profile.phone} />
                 <ProfileField label="CPF" value={viewModel.profile.cpf} />
+                {viewModel.profile.cnpj && <ProfileField label="CNPJ" value={viewModel.profile.cnpj} />}
                 {viewModel.profile.userType && (
                   <ProfileField label="Tipo de conta" value={viewModel.profile.userType} />
                 )}
@@ -61,15 +72,13 @@ export function ProfileView() {
                     value={viewModel.profile.birthDate}
                   />
                 )}
-              </View>
+              </View>}
               <Divider />
-              <AppButton
-                accessibilityHint="Funcionalidade desativada nesta versão"
-                label="Editar perfil · Em breve"
-                onPress={viewModel.editProfile}
-                style={styles.editButton}
-                variant="secondary"
-              />
+              {viewModel.savedMessage && !viewModel.isEditing && <AppText accessibilityRole="alert" color="success" variant="captionStrong">{viewModel.savedMessage}</AppText>}
+              {viewModel.isEditing ? <View style={styles.actions}>
+                <AppButton disabled={viewModel.isSaving} label="Cancelar" onPress={viewModel.cancelEditing} style={styles.actionButton} variant="ghost" />
+                <AppButton label="Salvar alterações" loading={viewModel.isSaving} onPress={viewModel.saveProfile} style={styles.actionButton} />
+              </View> : <AppButton accessibilityHint="Abre o formulário de edição dos dados pessoais" label="Editar perfil" onPress={viewModel.editProfile} style={styles.editButton} variant="secondary" />}
             </AppCard>
           )}
         </ViewStateContent>
@@ -93,6 +102,8 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.md,
     width: '100%',
   },
+  actionButton: { flex: 1 },
+  actions: { flexDirection: 'row', gap: tokens.spacing.sm, width: '100%' },
   centeredText: {
     textAlign: 'center',
   },

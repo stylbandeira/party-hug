@@ -43,6 +43,12 @@ describe('mock profile service', () => {
     await expect(service.getProfile()).resolves.toEqual(completeProfileMock);
   });
 
+  it('updates and returns the editable profile fields', async () => {
+    const service = createMockProfileService('incomplete', 0);
+    await expect(service.updateProfile({ name: 'Nome atualizado', email: 'novo@partyhug.test', cpf: '52998224725' })).resolves.toEqual(expect.objectContaining({ name: 'Nome atualizado', email: 'novo@partyhug.test', cpf: '52998224725' }));
+    await expect(service.getProfile()).resolves.toEqual(expect.objectContaining({ name: 'Nome atualizado' }));
+  });
+
   it('simulates the configured asynchronous request delay', async () => {
     jest.useFakeTimers();
     const request = createMockProfileService('incomplete', 500).getProfile();

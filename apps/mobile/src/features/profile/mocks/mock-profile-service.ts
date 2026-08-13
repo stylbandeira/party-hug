@@ -14,10 +14,16 @@ export function createMockProfileService(
   scenario: MockProfileScenario = 'incomplete',
   delayMs = DEFAULT_MOCK_PROFILE_DELAY_MS,
 ): ProfileService {
+  let profile = { ...mockProfileScenarios[scenario] };
   return {
     getProfile: async () => {
       await wait(delayMs);
-      return { ...mockProfileScenarios[scenario] };
+      return { ...profile };
+    },
+    updateProfile: async (updates) => {
+      await wait(delayMs);
+      profile = { ...profile, ...updates };
+      return { ...profile };
     },
   };
 }
