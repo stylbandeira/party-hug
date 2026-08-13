@@ -638,11 +638,15 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [service, status, timestamp]
+                required: [data]
                 properties:
-                  service: { type: string, example: party-hug-api }
-                  status: { type: string, example: ok }
-                  timestamp: { type: string, format: date-time }
+                  data:
+                    type: object
+                    required: [service, status, timestamp]
+                    properties:
+                      service: { type: string, example: party-hug-api }
+                      status: { type: string, example: ok }
+                      timestamp: { type: string, format: date-time }
 components:
   securitySchemes:
     bearerAuth:

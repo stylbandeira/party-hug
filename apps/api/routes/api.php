@@ -22,6 +22,8 @@ use App\Http\Controllers\Event\ShowEventSummaryController;
 use App\Http\Controllers\Event\UpdateEventController;
 use App\Http\Controllers\Profile\ShowProfileController;
 use App\Http\Controllers\Profile\UpdateProfileController;
+use App\Http\Controllers\System\HealthController;
+use App\Http\Resources\UserResource;
 use App\Http\Controllers\TicketBatch\CreateTicketBatchController;
 use App\Http\Controllers\TicketBatch\DeleteTicketBatchController;
 use App\Http\Controllers\TicketBatch\ListTicketBatchesController;
@@ -84,13 +86,7 @@ Route::prefix('/events/{event}/ticket-types/{ticketType}/batches')
     });
 
 Route::get('/user', function (Request $request) {
-    return $request->user();
+    return new UserResource($request->user());
 })->middleware('auth:sanctum');
 
-Route::get('/health', function () {
-    return response()->json([
-        'service' => 'party-hug-api',
-        'status' => 'ok',
-        'timestamp' => now()->toIso8601String(),
-    ]);
-});
+Route::get('/health', HealthController::class);

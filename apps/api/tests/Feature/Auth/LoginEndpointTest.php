@@ -51,7 +51,7 @@ class LoginEndpointTest extends TestCase
             'name' => 'party-hug-client',
         ]);
 
-        $this->withToken($token)->getJson('/api/user')->assertOk()->assertJsonPath('id', $user->id);
+        $this->withToken($token)->getJson('/api/user')->assertOk()->assertJsonPath('data.id', $user->id);
     }
 
     /** @return iterable<string, array{string, string}> */
