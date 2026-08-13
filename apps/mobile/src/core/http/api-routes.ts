@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
     list: '/consumption-events',
   },
   me: '/me',
+  profile: '/profile',
 } as const;
 
 /** Authentication API integration is enabled; remaining feature services stay explicitly mocked. */

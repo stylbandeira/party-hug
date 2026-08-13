@@ -1,5 +1,5 @@
-import { AdminPage } from "@/layouts/admin/admin-page";
+import { ProfilePage as ProfileFeaturePage } from "@/features/profile/pages/profile-page";
 
 export default function ProfilePage() {
-  return <AdminPage eyebrow="Sua conta" title="Perfil" description="Gerencie os dados e preferências da sua conta." />;
+  return <ProfileFeaturePage />;
 }

@@ -4,8 +4,11 @@ export type UserProfile = {
   email: string;
   phone?: string;
   cpf?: string;
+  cnpj?: string;
   birthDate?: string;
   avatarUrl?: string;
   status?: 'active' | 'inactive';
   userType?: 'admin' | 'company' | 'client';
 };
+
+export type UpdateUserProfile = Pick<UserProfile, 'name' | 'email' | 'phone' | 'cpf' | 'cnpj'>;

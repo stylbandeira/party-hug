@@ -146,7 +146,22 @@ describe('API services', () => {
     });
     await new HistoryApiService(historyClient).getEvents();
 
-    expect(profileClient.request).toHaveBeenCalledWith(API_ENDPOINTS.me);
+    expect(profileClient.request).toHaveBeenCalledWith(API_ENDPOINTS.profile);
     expect(historyClient.request).toHaveBeenCalledWith(API_ENDPOINTS.consumptionEvents.list);
+  });
+
+  it('updates the client profile through the authenticated profile endpoint', async () => {
+    const response = {
+      data: {
+        user: { id: 10, name: 'Nome atualizado', email: 'novo@partyhug.test', phone: null, cpf: '52998224725', cnpj: null, status: 'active' },
+        user_type: 'client',
+        profile: { cpf: '52998224725', phone: null },
+      },
+    };
+    const client = createClient(response);
+    const updates = { name: 'Nome atualizado', email: 'novo@partyhug.test', cpf: '52998224725' };
+
+    await expect(new ProfileApiService(client).updateProfile(updates)).resolves.toEqual(expect.objectContaining({ name: 'Nome atualizado', email: 'novo@partyhug.test' }));
+    expect(client.request).toHaveBeenCalledWith(API_ENDPOINTS.profile, { body: updates, method: 'PATCH' });
   });
 });

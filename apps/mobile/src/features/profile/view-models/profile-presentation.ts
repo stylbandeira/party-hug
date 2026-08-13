@@ -6,6 +6,7 @@ export type ProfilePresentation = {
   avatarUrl?: string;
   birthDate?: string;
   cpf: string;
+  cnpj?: string;
   email: string;
   id: string;
   initials: string;
@@ -43,6 +44,13 @@ export function formatPhone(value?: string) {
   return value;
 }
 
+export function formatCnpj(value?: string) {
+  if (!value) return undefined;
+  const digits = value.replace(/\D/g, '');
+  if (digits.length !== 14) return MISSING_VALUE;
+  return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12)}`;
+}
+
 export function formatBirthDate(value?: string) {
   if (!value) return undefined;
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
@@ -69,6 +77,7 @@ export function createProfilePresentation(profile: UserProfile): ProfilePresenta
     avatarUrl: profile.avatarUrl,
     birthDate: formatBirthDate(profile.birthDate),
     cpf: formatCpf(profile.cpf),
+    ...(profile.cnpj ? { cnpj: formatCnpj(profile.cnpj) } : {}),
     email: profile.email,
     id: profile.id,
     initials: getInitials(profile.name),
