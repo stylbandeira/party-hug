@@ -79,6 +79,23 @@ paths:
                 $ref: '#/components/schemas/AuthenticatedUserEnvelope'
         '401':
           $ref: '#/components/responses/Unauthenticated'
+  /profile:
+    get:
+      tags: [Perfil]
+      summary: Consultar o perfil do usuário autenticado
+      description: Retorna os dados básicos do usuário e os campos específicos de admin, company ou client.
+      operationId: showProfile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dados do perfil autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticatedUserEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
   /events:
     get:
       tags: [Eventos]
