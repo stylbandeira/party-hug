@@ -2,6 +2,19 @@
 
 namespace App\Providers;
 
+use App\Authorization\Report;
+use App\Models\CardTransaction;
+use App\Models\ConsumptionCard;
+use App\Models\ConsumptionTransaction;
+use App\Models\Event;
+use App\Models\TicketBatch;
+use App\Models\TicketType;
+use App\Policies\CardPolicy;
+use App\Policies\EventPolicy;
+use App\Policies\ReportPolicy;
+use App\Policies\TicketPolicy;
+use App\Policies\TransactionPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -20,6 +33,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(Event::class, EventPolicy::class);
+        Gate::policy(ConsumptionCard::class, CardPolicy::class);
+        Gate::policy(TicketType::class, TicketPolicy::class);
+        Gate::policy(TicketBatch::class, TicketPolicy::class);
+        Gate::policy(ConsumptionTransaction::class, TransactionPolicy::class);
+        Gate::policy(CardTransaction::class, TransactionPolicy::class);
+        Gate::policy(Report::class, ReportPolicy::class);
+
         Password::defaults(fn (): Password => Password::min(8)
             ->mixedCase()
             ->numbers()
