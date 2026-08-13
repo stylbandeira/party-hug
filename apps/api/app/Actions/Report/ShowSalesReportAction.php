@@ -46,8 +46,8 @@ final class ShowSalesReportAction
             byPeriod: $byPeriod,
             byCard: $byCard,
             byEvent: $byEvent,
-            totalQuantity: (int) ($totals?->quantity ?? 0),
-            totalAmount: $this->money($totals?->amount),
+            totalQuantity: (int) $totals->quantity,
+            totalAmount: $this->money($totals->amount),
         );
     }
 
