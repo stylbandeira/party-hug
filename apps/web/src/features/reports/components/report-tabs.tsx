@@ -3,6 +3,7 @@
 import { Card } from "@/components/ui";
 import { useState } from "react";
 import { EMPTY_REPORT_FILTERS, type ReportFiltersValue } from "../report-filters";
+import { ReportExportActions } from "./report-export-actions";
 import { ReportFilterForm } from "./report-filter-form";
 
 export const REPORT_TABS = [
@@ -41,6 +42,8 @@ export function ReportTabs() {
       </div>
 
       <ReportFilterForm onApply={setFilters} />
+
+      <ReportExportActions category={activeReport.id} filters={filters} />
 
       <Card
         aria-labelledby={`report-tab-${activeReport.id}`}

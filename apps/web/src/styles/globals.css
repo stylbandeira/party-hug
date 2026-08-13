@@ -616,6 +616,11 @@ a {
 .report-filters__grid > :nth-child(3) { grid-column: span 2; }
 .report-filters__grid > :nth-child(4), .report-filters__grid > :nth-child(5) { grid-column: span 3; }
 .report-filters__actions { display: flex; justify-content: flex-end; }
+.report-export { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.report-export__heading h2 { margin: 0; font-size: 1.15rem; }
+.report-export__heading p { margin: 0.4rem 0 0; color: var(--color-text-secondary); font-size: 0.85rem; line-height: 1.5; }
+.report-export__title-row { display: flex; align-items: center; gap: 0.65rem; }
+.report-export__formats { display: flex; flex: 0 0 auto; gap: 0.5rem; }
 .report-tabs { display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.35rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); scrollbar-width: thin; }
 .report-tabs__tab { min-height: 2.8rem; flex: 1 0 auto; padding: 0.65rem 1rem; border: 0; border-radius: var(--radius-md); color: var(--color-text-secondary); cursor: pointer; background: var(--color-transparent); font-weight: 750; transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast); }
 .report-tabs__tab:hover { color: var(--color-text); background: var(--color-surface-raised); }
@@ -642,6 +647,7 @@ a {
   .report-filters__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .report-filters__grid > :nth-child(n) { grid-column: span 1; }
   .report-filters__grid > :nth-child(3), .report-filters__grid > :nth-child(4), .report-filters__grid > :nth-child(5) { grid-column: span 2; }
+  .report-export { align-items: stretch; flex-direction: column; }
 }
 
 @media (max-width: 520px) {
@@ -658,6 +664,8 @@ a {
   .report-filters__grid { grid-template-columns: 1fr; }
   .report-filters__grid > :nth-child(n) { grid-column: auto; }
   .report-filters__actions .ui-button { width: 100%; }
+  .report-export__formats { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .report-export__formats .ui-button { min-width: 0; padding-inline: 0.65rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

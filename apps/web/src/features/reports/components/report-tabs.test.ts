@@ -21,4 +21,10 @@ describe("ReportTabs", () => {
     expect(source).toContain("ReportFilterForm");
     expect(source).toContain("activeFilterCount");
   });
+
+  it("prepares exports for the selected report", () => {
+    expect(source).toContain("ReportExportActions");
+    expect(source).toContain("category={activeReport.id}");
+    expect(source).toContain("filters={filters}");
+  });
 });
