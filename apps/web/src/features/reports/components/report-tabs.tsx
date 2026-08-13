@@ -2,6 +2,8 @@
 
 import { Card } from "@/components/ui";
 import { useState } from "react";
+import { EMPTY_REPORT_FILTERS, type ReportFiltersValue } from "../report-filters";
+import { ReportFilterForm } from "./report-filter-form";
 
 export const REPORT_TABS = [
   { id: "financial", label: "Financeiro", title: "Relatório financeiro", description: "Receitas, créditos, valores pagos e valores pendentes dos eventos." },
@@ -15,7 +17,9 @@ type ReportTabId = (typeof REPORT_TABS)[number]["id"];
 
 export function ReportTabs() {
   const [activeTab, setActiveTab] = useState<ReportTabId>(REPORT_TABS[0].id);
+  const [filters, setFilters] = useState<ReportFiltersValue>(EMPTY_REPORT_FILTERS);
   const activeReport = REPORT_TABS.find((tab) => tab.id === activeTab) ?? REPORT_TABS[0];
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   return (
     <div className="reports-workspace">
@@ -36,13 +40,15 @@ export function ReportTabs() {
         ))}
       </div>
 
+      <ReportFilterForm onApply={setFilters} />
+
       <Card
         aria-labelledby={`report-tab-${activeReport.id}`}
         className="report-panel"
         id={`report-panel-${activeReport.id}`}
         role="tabpanel"
       >
-        <div className="report-panel__status">Visão consolidada</div>
+        <div className="report-panel__status">{activeFilterCount ? `${activeFilterCount} filtro${activeFilterCount > 1 ? "s" : ""} aplicado${activeFilterCount > 1 ? "s" : ""}` : "Visão consolidada"}</div>
         <h2>{activeReport.title}</h2>
         <p>{activeReport.description}</p>
         <div className="report-panel__empty">

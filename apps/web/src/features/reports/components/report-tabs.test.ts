@@ -16,4 +16,9 @@ describe("ReportTabs", () => {
     expect(source).toContain("aria-selected");
     expect(source).toContain("aria-controls");
   });
+
+  it("shares report filters with every tab", () => {
+    expect(source).toContain("ReportFilterForm");
+    expect(source).toContain("activeFilterCount");
+  });
 });
