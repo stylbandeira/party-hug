@@ -680,6 +680,11 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ValidationError' }
+    InternalServerError:
+      description: Erro interno sem exposição de detalhes da implementação
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
   schemas:
     LoginRequest:
       type: object
