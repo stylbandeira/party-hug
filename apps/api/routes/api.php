@@ -11,9 +11,14 @@ use App\Http\Controllers\ConsumptionCard\ShowConsumptionCardController;
 use App\Http\Controllers\ConsumptionTransaction\ListConsumptionTransactionsController;
 use App\Http\Controllers\Event\CreateEventController;
 use App\Http\Controllers\Event\DeleteEventController;
+use App\Http\Controllers\Event\ListEventCardReportController;
 use App\Http\Controllers\Event\ListEventHistoryController;
+use App\Http\Controllers\Event\ListEventSalesSummaryController;
 use App\Http\Controllers\Event\ListEventsController;
+use App\Http\Controllers\Event\ListEventTicketSummaryController;
 use App\Http\Controllers\Event\ShowEventController;
+use App\Http\Controllers\Event\ShowEventFinancialReportController;
+use App\Http\Controllers\Event\ShowEventSummaryController;
 use App\Http\Controllers\Event\UpdateEventController;
 use App\Http\Controllers\TicketBatch\CreateTicketBatchController;
 use App\Http\Controllers\TicketBatch\DeleteTicketBatchController;
@@ -33,6 +38,11 @@ Route::get('/me', AuthenticatedUserController::class)->middleware('auth:sanctum'
 Route::post('/events', CreateEventController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/events/history', ListEventHistoryController::class)->middleware(['auth:sanctum', 'profile:admin']);
+Route::get('/events/{event}/summary', ShowEventSummaryController::class)->middleware(['auth:sanctum', 'profile:admin']);
+Route::get('/events/{event}/sales-summary', ListEventSalesSummaryController::class)->middleware(['auth:sanctum', 'profile:admin']);
+Route::get('/events/{event}/ticket-summary', ListEventTicketSummaryController::class)->middleware(['auth:sanctum', 'profile:admin']);
+Route::get('/events/{event}/financial-report', ShowEventFinancialReportController::class)->middleware(['auth:sanctum', 'profile:admin']);
+Route::get('/events/{event}/card-report', ListEventCardReportController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::get('/events/{event}', ShowEventController::class)->middleware(['auth:sanctum', 'profile:admin']);
 Route::match(['put', 'patch'], '/events/{event}', UpdateEventController::class)
     ->middleware(['auth:sanctum', 'profile:admin']);

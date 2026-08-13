@@ -43,3 +43,26 @@ export type EventHistoryListResponse = {
   links: Record<string, unknown>;
   meta: { current_page: number; last_page: number; per_page: number; total: number };
 };
+
+export type EventSummaryResponse = {
+  tickets_sold: number;
+  ticket_revenue: string;
+  credits_added: string;
+  total_consumption: string;
+  amount_paid: string;
+  amount_pending: string;
+  active_cards: number;
+  revenue: string;
+  clients: number;
+};
+
+export type ProductSalesSummaryResponse = { product_id: number; product_name: string; quantity: number; average_unit_price: string; amount: string };
+export type TicketSalesSummaryResponse = {
+  ticket_type_id: number;
+  ticket_type: string;
+  ticket_batch_id: number;
+  ticket_batch: string;
+  quantity: number;
+  revenue: string;
+  credit_granted: string;
+};
