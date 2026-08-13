@@ -133,7 +133,9 @@ services:
     build:
       context: .
       dockerfile: docker/web/Dockerfile
-    user: root
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
     working_dir: /workspace
     entrypoint: ["/usr/local/bin/bootstrap-web"]
     volumes:
@@ -145,6 +147,9 @@ services:
     build:
       context: .
       dockerfile: docker/web/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
     working_dir: /app
     entrypoint: ["/usr/local/bin/start-web"]
     ports:
