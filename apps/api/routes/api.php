@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedUserController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LegacyAuthenticatedUserController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterUserController;
 use App\Http\Controllers\ConsumptionCard\AddCardCreditController;
@@ -23,7 +24,6 @@ use App\Http\Controllers\Event\UpdateEventController;
 use App\Http\Controllers\Profile\ShowProfileController;
 use App\Http\Controllers\Profile\UpdateProfileController;
 use App\Http\Controllers\System\HealthController;
-use App\Http\Resources\UserResource;
 use App\Http\Controllers\TicketBatch\CreateTicketBatchController;
 use App\Http\Controllers\TicketBatch\DeleteTicketBatchController;
 use App\Http\Controllers\TicketBatch\ListTicketBatchesController;
@@ -32,7 +32,6 @@ use App\Http\Controllers\TicketType\CreateTicketTypeController;
 use App\Http\Controllers\TicketType\DeleteTicketTypeController;
 use App\Http\Controllers\TicketType\ListTicketTypesController;
 use App\Http\Controllers\TicketType\UpdateTicketTypeController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', LoginController::class);
@@ -85,8 +84,6 @@ Route::prefix('/events/{event}/ticket-types/{ticketType}/batches')
         Route::delete('/{batch}', DeleteTicketBatchController::class);
     });
 
-Route::get('/user', function (Request $request) {
-    return new UserResource($request->user());
-})->middleware('auth:sanctum');
+Route::get('/user', LegacyAuthenticatedUserController::class)->middleware('auth:sanctum');
 
 Route::get('/health', HealthController::class);
