@@ -30,11 +30,12 @@ class RegisterUserRequest extends FormRequest
                 UserType::Admin->value,
                 UserType::Company->value,
                 UserType::Client->value,
+                UserType::Seller->value,
             ])],
             'cpf' => [
                 'nullable',
                 'string',
-                'required_if:user_type,admin,client',
+                'required_if:user_type,admin,client,seller',
                 'required_without:cnpj',
                 new ValidCpf,
                 UniqueDocument::cpf(),

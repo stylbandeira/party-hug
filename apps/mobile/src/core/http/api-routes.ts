@@ -18,6 +18,8 @@ export const API_ENDPOINTS = {
   me: '/me',
   profile: '/profile',
   seller: {
+    invitations: '/seller/invitations',
+    invitation: (invitationId: string) => `/seller/invitations/${encodeURIComponent(invitationId)}`,
     establishments: '/seller/establishments',
     events: '/seller/events',
     products: (eventId: string) => `/seller/events/${encodeURIComponent(eventId)}/products`,
