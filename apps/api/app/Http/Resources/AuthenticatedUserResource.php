@@ -29,7 +29,7 @@ class AuthenticatedUserResource extends JsonResource
     private function profileData(User $user, UserType $userType): array
     {
         return match ($userType) {
-            UserType::Admin, UserType::Client => [
+            UserType::Admin, UserType::Seller, UserType::Client => [
                 'cpf' => $user->cpf,
                 'phone' => $user->phone,
             ],

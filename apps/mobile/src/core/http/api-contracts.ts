@@ -5,7 +5,7 @@ import type { HomeSummary } from '@/features/home/models/home-summary';
 export type LoginRequest = AuthCredentials;
 export type LoginResponse = {
   data: {
-    profile: 'admin' | 'company' | 'client';
+    profile: 'admin' | 'company' | 'seller' | 'client';
     token: string;
     token_type: 'Bearer';
     user: {
@@ -44,7 +44,7 @@ export type MeResponse = {
       cnpj: string | null;
       status: 'active' | 'inactive';
     };
-    user_type: 'admin' | 'company' | 'client';
+    user_type: 'admin' | 'company' | 'seller' | 'client';
     profile: Record<string, string | null>;
   };
 };

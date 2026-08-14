@@ -30,6 +30,8 @@ class UserResource extends JsonResource
             'cpf' => $user->cpf,
             'cnpj' => $user->cnpj,
             'phone' => $user->phone,
+            'company_id' => $user->company_id,
+            'company' => $this->whenLoaded('company', fn () => $user->company ? ['id' => $user->company->getKey(), 'name' => $user->company->name] : null),
             'status' => $status instanceof UserStatus ? $status->value : null,
             'created_at' => $createdAt instanceof CarbonInterface ? $createdAt->toISOString() : null,
             'updated_at' => $updatedAt instanceof CarbonInterface ? $updatedAt->toISOString() : null,

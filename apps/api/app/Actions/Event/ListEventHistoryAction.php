@@ -10,9 +10,9 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 final class ListEventHistoryAction
 {
     /** @return LengthAwarePaginator<int, Event> */
-    public function execute(ListEventHistoryData $data): LengthAwarePaginator
+    public function execute(ListEventHistoryData $data, int $companyId): LengthAwarePaginator
     {
-        $query = Event::query()
+        $query = Event::query()->where('created_by', $companyId)
             ->withCount('consumptionCards as participants_count')
             ->withSum('consumptionTransactions as consumption_amount', 'total_amount')
             ->withSum([

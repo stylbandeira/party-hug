@@ -26,7 +26,7 @@ describe('authenticated session lifecycle', () => {
     const storage = createStorage();
     const session = {
       token: 'journey-token',
-      user: { id: 'user-1', name: 'Pessoa', email: 'pessoa@partyhug.test' },
+      user: { id: 'user-1', name: 'Pessoa', email: 'pessoa@partyhug.test', profile: 'client' },
     };
     const gateway = {
       login: jest.fn(async () => session),

@@ -5,6 +5,9 @@ use App\Http\Controllers\Auth\LegacyAuthenticatedUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterUserController;
+use App\Http\Controllers\Company\CreateCompanyController;
+use App\Http\Controllers\Company\ListCompaniesController;
+use App\Http\Controllers\Company\UpdateCompanyController;
 use App\Http\Controllers\ConsumptionCard\AddCardCreditController;
 use App\Http\Controllers\ConsumptionCard\DebitCardConsumptionController;
 use App\Http\Controllers\ConsumptionCard\ListConsumptionCardsController;
@@ -21,8 +24,18 @@ use App\Http\Controllers\Event\ShowEventController;
 use App\Http\Controllers\Event\ShowEventFinancialReportController;
 use App\Http\Controllers\Event\ShowEventSummaryController;
 use App\Http\Controllers\Event\UpdateEventController;
+use App\Http\Controllers\Product\CreateProductController;
+use App\Http\Controllers\Product\ImportProductsController;
+use App\Http\Controllers\Product\ListProductsController;
+use App\Http\Controllers\Product\SyncProductsController;
 use App\Http\Controllers\Profile\ShowProfileController;
 use App\Http\Controllers\Profile\UpdateProfileController;
+use App\Http\Controllers\Seller\CreateSellerController;
+use App\Http\Controllers\Seller\FindSellerCardController;
+use App\Http\Controllers\Seller\ListSellerEventProductsController;
+use App\Http\Controllers\Seller\ListSellerEventsController;
+use App\Http\Controllers\Seller\ListSellersController;
+use App\Http\Controllers\Seller\UpdateSellerController;
 use App\Http\Controllers\System\HealthController;
 use App\Http\Controllers\TicketBatch\CreateTicketBatchController;
 use App\Http\Controllers\TicketBatch\DeleteTicketBatchController;
@@ -40,32 +53,57 @@ Route::post('/logout', LogoutController::class)->middleware('auth:sanctum');
 Route::get('/me', AuthenticatedUserController::class)->middleware('auth:sanctum');
 Route::get('/profile', ShowProfileController::class)->middleware('auth:sanctum');
 Route::patch('/profile', UpdateProfileController::class)->middleware('auth:sanctum');
-Route::post('/events', CreateEventController::class)->middleware(['auth:sanctum', 'profile:admin']);
-Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 'profile:admin']);
-Route::get('/events/history', ListEventHistoryController::class)->middleware(['auth:sanctum', 'profile:admin']);
-Route::get('/events/{event}/summary', ShowEventSummaryController::class)->middleware(['auth:sanctum', 'profile:admin']);
-Route::get('/events/{event}/sales-summary', ListEventSalesSummaryController::class)->middleware(['auth:sanctum', 'profile:admin']);
-Route::get('/events/{event}/ticket-summary', ListEventTicketSummaryController::class)->middleware(['auth:sanctum', 'profile:admin']);
-Route::get('/events/{event}/financial-report', ShowEventFinancialReportController::class)->middleware(['auth:sanctum', 'profile:admin']);
-Route::get('/events/{event}/card-report', ListEventCardReportController::class)->middleware(['auth:sanctum', 'profile:admin']);
-Route::get('/events/{event}', ShowEventController::class)->middleware(['auth:sanctum', 'profile:admin']);
+Route::post('/events', CreateEventController::class)->middleware(['auth:sanctum', 'profile:company']);
+Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 'profile:company']);
+Route::get('/events/history', ListEventHistoryController::class)->middleware(['auth:sanctum', 'profile:company']);
+Route::get('/events/{event}/summary', ShowEventSummaryController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
+Route::get('/events/{event}/sales-summary', ListEventSalesSummaryController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
+Route::get('/events/{event}/ticket-summary', ListEventTicketSummaryController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
+Route::get('/events/{event}/financial-report', ShowEventFinancialReportController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
+Route::get('/events/{event}/card-report', ListEventCardReportController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
+Route::get('/events/{event}', ShowEventController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
 Route::match(['put', 'patch'], '/events/{event}', UpdateEventController::class)
-    ->middleware(['auth:sanctum', 'profile:admin']);
+    ->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
 Route::delete('/events/{event}', DeleteEventController::class)
-    ->middleware(['auth:sanctum', 'profile:admin']);
+    ->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
 Route::get('/events/{event}/cards', ListConsumptionCardsController::class)
-    ->middleware(['auth:sanctum', 'profile:admin']);
+    ->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
 Route::get('/cards/{card}', ShowConsumptionCardController::class)
-    ->middleware(['auth:sanctum', 'profile:admin']);
+    ->middleware(['auth:sanctum', 'profile:company']);
 Route::post('/cards/{card}/credits', AddCardCreditController::class)
-    ->middleware(['auth:sanctum', 'profile:admin']);
+    ->middleware(['auth:sanctum', 'profile:company']);
 Route::get('/cards/{card}/transactions', ListConsumptionTransactionsController::class)
-    ->middleware(['auth:sanctum', 'profile:admin,client']);
+    ->middleware(['auth:sanctum', 'profile:company,client']);
 Route::post('/cards/{card}/transactions', DebitCardConsumptionController::class)
-    ->middleware(['auth:sanctum', 'profile:admin']);
+    ->middleware(['auth:sanctum', 'profile:company,seller', 'owns.card']);
+
+Route::prefix('/products')->middleware(['auth:sanctum', 'profile:company'])->group(function (): void {
+    Route::get('/', ListProductsController::class);
+    Route::post('/', CreateProductController::class);
+    Route::post('/import', ImportProductsController::class);
+    Route::post('/sync', SyncProductsController::class)->middleware('throttle:10,1');
+});
+
+Route::prefix('/companies')->middleware(['auth:sanctum', 'profile:admin'])->group(function (): void {
+    Route::get('/', ListCompaniesController::class);
+    Route::post('/', CreateCompanyController::class);
+    Route::match(['put', 'patch'], '/{company}', UpdateCompanyController::class);
+});
+
+Route::prefix('/sellers')->middleware(['auth:sanctum', 'profile:admin'])->group(function (): void {
+    Route::get('/', ListSellersController::class);
+    Route::post('/', CreateSellerController::class);
+    Route::match(['put', 'patch'], '/{seller}', UpdateSellerController::class);
+});
+
+Route::prefix('/seller')->middleware(['auth:sanctum', 'profile:seller'])->group(function (): void {
+    Route::get('/events', ListSellerEventsController::class);
+    Route::get('/events/{event}/products', ListSellerEventProductsController::class);
+    Route::get('/cards/find', FindSellerCardController::class);
+});
 
 Route::prefix('/events/{event}/ticket-types')
-    ->middleware(['auth:sanctum', 'profile:admin'])
+    ->middleware(['auth:sanctum', 'profile:company', 'owns.event'])
     ->scopeBindings()
     ->group(function (): void {
         Route::get('/', ListTicketTypesController::class);
@@ -75,7 +113,7 @@ Route::prefix('/events/{event}/ticket-types')
     });
 
 Route::prefix('/events/{event}/ticket-types/{ticketType}/batches')
-    ->middleware(['auth:sanctum', 'profile:admin'])
+    ->middleware(['auth:sanctum', 'profile:company', 'owns.event'])
     ->scopeBindings()
     ->group(function (): void {
         Route::get('/', ListTicketBatchesController::class);
@@ -87,11 +125,3 @@ Route::prefix('/events/{event}/ticket-types/{ticketType}/batches')
 Route::get('/user', LegacyAuthenticatedUserController::class)->middleware('auth:sanctum');
 
 Route::get('/health', HealthController::class);
-
-Route::get('/health', function () {
-    return response()->json([
-        'service' => 'party-hug-api',
-        'status' => 'ok',
-        'timestamp' => now()->toIso8601String(),
-    ]);
-});

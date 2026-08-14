@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use InvalidArgumentException;
 
-#[Fillable(['name', 'description', 'price', 'status'])]
+#[Fillable(['name', 'description', 'price', 'status', 'source', 'external_id', 'company_id'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -39,6 +40,12 @@ class Product extends Model
     public function eventProducts(): HasMany
     {
         return $this->hasMany(EventProduct::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'company_id');
     }
 
     /** @return BelongsToMany<Event, $this> */

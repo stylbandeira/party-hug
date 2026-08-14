@@ -12,6 +12,6 @@ final class ListEventsController extends Controller
 {
     public function __invoke(ListEventsRequest $request, ListEventsAction $action): AnonymousResourceCollection
     {
-        return EventResource::collection($action->execute($request->toDto()));
+        return EventResource::collection($action->execute($request->toDto(), (int) $request->user()->getAuthIdentifier()));
     }
 }

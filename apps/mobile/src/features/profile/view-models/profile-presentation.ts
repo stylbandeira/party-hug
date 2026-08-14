@@ -16,7 +16,7 @@ export type ProfilePresentation = {
   userType?: string;
 };
 
-const USER_TYPE_LABELS = { admin: 'Administrador', company: 'Empresa', client: 'Cliente' } as const;
+const USER_TYPE_LABELS = { admin: 'Administrador', company: 'Empresa', seller: 'Vendedor', client: 'Cliente' } as const;
 const STATUS_LABELS = { active: 'Ativo', inactive: 'Inativo' } as const;
 
 export function formatCpf(value?: string) {

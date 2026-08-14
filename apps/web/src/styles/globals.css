@@ -8,6 +8,17 @@
   --font-mono: "Courier New", monospace;
 }
 
+.products-page__forms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; align-items: start; }
+.products-page__card { display: grid; gap: 1rem; padding: 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.products-page__card h2, .products-page__card p { margin: 0; }
+.products-page__card p { color: var(--color-text-muted); font-size: .875rem; line-height: 1.5; }
+.products-page__message { padding: .875rem 1rem; border-radius: var(--radius-md); background: var(--color-primary-soft); color: var(--color-text); }
+.products-page__catalog { margin-top: 2rem; }
+.product-description { display: block; margin-top: .2rem; color: var(--color-text-muted); font-weight: 400; }
+@media (max-width: 1050px) { .products-page__forms { grid-template-columns: 1fr; } }
+.companies-page__form { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 1.5rem 0; }
+@media (max-width: 720px) { .companies-page__form { grid-template-columns: 1fr; } }
+
 * {
   box-sizing: border-box;
 }

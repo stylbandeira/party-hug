@@ -1,0 +1,4 @@
+export type SellerEvent = { id: string; name: string; starts_at: string | null };
+export type SellerProduct = { id: string; name: string; description: string | null; price: string };
+export type SellerCard = { id: string; code: string; credit_balance: string; user: { name: string } };
+export type SaleItem = { event_product_id: number; quantity: number };

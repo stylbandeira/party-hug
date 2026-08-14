@@ -68,6 +68,15 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function seller(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'user_type' => UserType::Seller,
+            'cpf' => '93541134780',
+            'cnpj' => null,
+        ]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn (array $attributes) => [

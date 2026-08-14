@@ -3,7 +3,7 @@ import type { AuthGateway } from '@/features/auth/services/auth-service';
 
 const session: AuthSession = {
   token: 'test-token',
-  user: { id: '1', name: 'Test User', email: 'test@example.com' },
+  user: { id: '1', name: 'Test User', email: 'test@example.com', profile: 'client' },
 };
 
 export const MOCK_AUTH_ERROR_EMAIL = 'erro@partyhug.test';

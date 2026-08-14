@@ -12,6 +12,6 @@ final class ListEventHistoryController extends Controller
 {
     public function __invoke(ListEventHistoryRequest $request, ListEventHistoryAction $action): AnonymousResourceCollection
     {
-        return EventHistoryResource::collection($action->execute($request->toDto()));
+        return EventHistoryResource::collection($action->execute($request->toDto(), (int) $request->user()->getAuthIdentifier()));
     }
 }

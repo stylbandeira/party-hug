@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 type ProfileFields = { name: string; email: string; cpf: string; cnpj: string; phone: string };
 type ProfileField = keyof ProfileFields;
 const emptyFields: ProfileFields = { name: "", email: "", cpf: "", cnpj: "", phone: "" };
-const profileLabels = { admin: "Administrador", company: "Empresa", client: "Cliente" } as const;
+const profileLabels = { admin: "Administrador", company: "Empresa", seller: "Vendedor", client: "Cliente" } as const;
 
 function fieldsFromProfile(profile: ProfileResponse): ProfileFields {
   return {

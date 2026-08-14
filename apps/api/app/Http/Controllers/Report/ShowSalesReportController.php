@@ -11,6 +11,6 @@ final class ShowSalesReportController extends Controller
 {
     public function __invoke(SalesReportRequest $request, ShowSalesReportAction $action): SalesReportResource
     {
-        return new SalesReportResource($action->execute($request->toDto()));
+        return new SalesReportResource($action->execute($request->toDto(), (int) $request->user()->getAuthIdentifier()));
     }
 }

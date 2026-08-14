@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasProfile;
+use App\Http\Middleware\EnsureCompanyOwnsEvent;
+use App\Http\Middleware\EnsureOperatorOwnsCard;
 use App\Http\Responses\ApiErrorResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -26,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'profile' => EnsureUserHasProfile::class,
+            'owns.event' => EnsureCompanyOwnsEvent::class,
+            'owns.card' => EnsureOperatorOwnsCard::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -16,6 +16,7 @@ export type User = {
   id: string;
   name: string;
   email: string;
+  profile: 'admin' | 'company' | 'seller' | 'client';
 };
 
 export type AuthSession = {

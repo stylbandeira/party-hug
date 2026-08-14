@@ -23,7 +23,7 @@ class EventFactory extends Factory
             'ends_at' => (clone $startsAt)->modify('+8 hours'),
             'payment_mode' => EventPaymentMode::Prepaid,
             'status' => EventStatus::Draft,
-            'created_by' => User::factory()->admin(),
+            'created_by' => User::factory()->company(),
         ];
     }
 

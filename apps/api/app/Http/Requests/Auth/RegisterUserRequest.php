@@ -26,7 +26,7 @@ class RegisterUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'user_type' => ['required', Rule::enum(UserType::class)],
+            'user_type' => ['required', Rule::in([UserType::Client->value])],
             'cpf' => [
                 'nullable',
                 'string',

@@ -1,4 +1,4 @@
-export type UserProfile = "admin" | "company" | "client";
+export type UserProfile = "admin" | "company" | "seller" | "client";
 
 export type AuthenticatedUser = {
   id: number;
@@ -8,6 +8,8 @@ export type AuthenticatedUser = {
   cpf: string | null;
   cnpj: string | null;
   phone: string | null;
+  company_id: number | null;
+  company?: { id: number; name: string } | null;
   status: "active" | "inactive";
   created_at: string | null;
   updated_at: string | null;

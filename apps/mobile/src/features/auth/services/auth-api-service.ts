@@ -27,6 +27,7 @@ export class AuthApiService implements AuthGateway {
         id: String(response.data.user.id),
         name: response.data.user.name,
         email: response.data.user.email,
+        profile: response.data.profile,
       },
     };
   }

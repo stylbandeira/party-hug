@@ -32,7 +32,7 @@ final class UpdateProfileRequest extends FormRequest
             'cpf' => [
                 'nullable',
                 'string',
-                Rule::requiredIf(in_array($userType, [UserType::Admin, UserType::Client], true)),
+                Rule::requiredIf(in_array($userType, [UserType::Admin, UserType::Seller, UserType::Client], true)),
                 Rule::requiredIf($userType === UserType::Company && ! $this->filled('cnpj')),
                 new ValidCpf,
                 UniqueDocument::cpf((int) $user->getKey()),
