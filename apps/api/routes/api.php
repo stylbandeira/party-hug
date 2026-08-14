@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedUserController;
 use App\Http\Controllers\Auth\LegacyAuthenticatedUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\RegisterEstablishmentController;
 use App\Http\Controllers\Auth\RegisterUserController;
 use App\Http\Controllers\Auth\StartImpersonationController;
 use App\Http\Controllers\Auth\StopImpersonationController;
@@ -51,6 +52,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', LoginController::class);
 Route::post('/register', RegisterUserController::class);
+Route::post('/establishments/register', RegisterEstablishmentController::class)->middleware('throttle:10,1');
 Route::post('/logout', LogoutController::class)->middleware(['auth:sanctum', 'impersonation.context']);
 Route::get('/me', AuthenticatedUserController::class)->middleware(['auth:sanctum', 'impersonation.context']);
 Route::post('/impersonation', StartImpersonationController::class)->middleware('auth:sanctum');

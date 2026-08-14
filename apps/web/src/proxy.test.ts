@@ -8,7 +8,7 @@ describe("authenticated route proxy", () => {
     const response = proxy(new NextRequest("http://partyhug.test/dashboard"));
 
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("http://partyhug.test/");
+    expect(response.headers.get("location")).toBe("http://partyhug.test/entrar");
   });
 
   it("allows requests carrying the authentication cookie", () => {

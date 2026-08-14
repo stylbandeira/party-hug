@@ -9,7 +9,8 @@ export const APP_ROUTES = {
   adminSellers: "/admin/vendedores",
   adminProfile: "/admin/perfil",
   dashboard: "/dashboard",
-  login: "/",
+  landing: "/",
+  login: "/entrar",
   register: "/cadastro",
 } as const;
 
