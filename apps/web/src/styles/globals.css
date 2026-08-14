@@ -964,3 +964,20 @@ a {
 @media (prefers-reduced-motion: reduce) {
   body, .admin-shell, .admin-sidebar, .admin-header, .admin-content, .ui-card, .ui-control, .ui-state, .admin-user-menu, .theme-toggle { transition: none; }
 }
+.impersonation-banner {
+  align-items: center;
+  background: color-mix(in srgb, var(--color-warning) 16%, var(--color-surface));
+  border-bottom: 1px solid rgb(var(--rgb-warning) / 45%);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: .75rem 1.5rem;
+}
+
+.impersonation-banner div { display: grid; gap: .2rem; }
+.impersonation-banner span { font-size: .875rem; }
+.company-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+@media (max-width: 720px) {
+  .impersonation-banner { align-items: stretch; flex-direction: column; }
+}

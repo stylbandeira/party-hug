@@ -25,6 +25,8 @@ export async function POST(request: Request) {
       profile: session.data.profile,
       permissions: session.data.permissions,
       user: session.data.user,
+      realUser: session.data.real_user,
+      impersonation: session.data.impersonation,
     });
   } catch (error) {
     if (error instanceof UpstreamApiError) {

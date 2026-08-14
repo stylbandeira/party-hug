@@ -24,6 +24,11 @@ export const authClient = {
     }),
   session: () => request<AuthSession>(AUTH_API_ROUTES.session),
   logout: () => request<void>(AUTH_API_ROUTES.logout, { method: "POST" }),
+  startImpersonation: (companyId: number) => request<void>(AUTH_API_ROUTES.impersonation, {
+    method: "POST",
+    body: JSON.stringify({ company_id: companyId }),
+  }),
+  stopImpersonation: () => request<void>(AUTH_API_ROUTES.impersonation, { method: "DELETE" }),
 };
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

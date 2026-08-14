@@ -37,6 +37,24 @@ describe("authClient", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/logout", expect.objectContaining({ method: "POST" }));
   });
 
+  it("starts and stops establishment impersonation through the BFF", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ data: { active: true } }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await authClient.startImpersonation(42);
+    await expect(authClient.stopImpersonation()).resolves.toBeNull();
+
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/auth/impersonation", expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ company_id: 42 }),
+    }));
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/auth/impersonation", expect.objectContaining({
+      method: "DELETE",
+    }));
+  });
+
   it("registers through the BFF with the Laravel request contract", async () => {
     const user = { id: 2, name: "Cliente", email: "client@partyhug.test" };
     const fetchMock = vi.fn().mockResolvedValue(Response.json(user, { status: 201 }));

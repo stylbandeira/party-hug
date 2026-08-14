@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { ProtectedRoute } from "@/features/auth/components/protected-route";
 import { useAuth } from "@/hooks/use-auth";
 import { APP_ROUTES } from "@/routes/app-routes";
@@ -21,7 +22,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? APP_ROUTES.admin;
   const navigationPath = pathname.startsWith("/historico") ? APP_ROUTES.adminHistory : pathname;
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, realUser, impersonation, logout, stopImpersonation } = useAuth();
   const navigationItems = adminNavigationFor(user?.user_type ?? "company");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -64,6 +65,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const handleStopImpersonation = async () => {
+    setLoggingOut(true);
+    try {
+      await stopImpersonation();
+      router.replace(APP_ROUTES.adminCompanies);
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
   return (
     <ProtectedRoute allowedProfiles={managementProfiles}>
       {user && (
@@ -102,6 +114,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </aside>
 
           <div className="admin-workspace">
+            {impersonation.active && (
+              <div className="impersonation-banner" role="status">
+                <div><strong>Modo de representação ativo</strong><span>Você está acessando o ambiente de {impersonation.company?.name ?? user.name} como {realUser?.name ?? "administrador"}.</span></div>
+                <Button type="button" variant="ghost" disabled={loggingOut} onClick={() => void handleStopImpersonation()}>Retornar ao painel administrativo</Button>
+              </div>
+            )}
             <header className="admin-header">
               <button className="admin-icon-button admin-menu-button" type="button" aria-label="Abrir menu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
                 <AdminIcon name="menu" />
@@ -114,7 +132,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <div className="admin-user" ref={userMenuRef}>
                 <button className="admin-user__trigger" type="button" aria-haspopup="menu" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen((open) => !open)}>
                   <span className="admin-avatar" aria-hidden="true">{initials(user.name)}</span>
-                  <span className="admin-user__identity"><strong>{user.name}</strong><small>Administrador</small></span>
+                  <span className="admin-user__identity"><strong>{realUser?.name ?? user.name}</strong><small>{impersonation.active ? `Representando ${user.name}` : user.user_type === "admin" ? "Administrador" : "Estabelecimento"}</small></span>
                   <AdminIcon name="chevron" />
                 </button>
                 {userMenuOpen && (

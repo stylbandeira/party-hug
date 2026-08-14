@@ -11,11 +11,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class EnsureUserHasProfile
 {
+    public function __construct(private readonly ApplyImpersonationContext $impersonation) {}
+
     /**
      * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next, string ...$profiles): Response
     {
+        $this->impersonation->apply($request);
         $user = $request->user();
 
         abort_unless($user instanceof User, Response::HTTP_UNAUTHORIZED);

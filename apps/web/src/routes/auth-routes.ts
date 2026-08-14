@@ -5,4 +5,5 @@ export const AUTH_API_ROUTES = {
   logout: "/api/auth/logout",
   register: "/api/auth/register",
   session: "/api/auth/session",
+  impersonation: "/api/auth/impersonation",
 } as const;

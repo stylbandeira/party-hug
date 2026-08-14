@@ -39,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('access-web', static fn (User $user): bool => $user->getAttribute('status') === UserStatus::Active
             && in_array($user->getAttribute('user_type'), [UserType::Admin, UserType::Company, UserType::Client], true)
         );
+        Gate::define('start-impersonation', static fn (User $user): bool => $user->getAttribute('status') === UserStatus::Active
+            && $user->getAttribute('user_type') === UserType::Admin
+        );
 
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(ConsumptionCard::class, CardPolicy::class);

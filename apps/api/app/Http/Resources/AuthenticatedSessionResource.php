@@ -22,6 +22,8 @@ class AuthenticatedSessionResource extends JsonResource
             'profile' => $userType instanceof UserType ? $userType->value : null,
             'permissions' => $session->permissions,
             'user' => new UserResource($session->user),
+            'real_user' => new UserResource($session->user),
+            'impersonation' => ['active' => false, 'company' => null, 'started_at' => null],
         ];
     }
 }
