@@ -37,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('access-web', static fn (User $user): bool => $user->getAttribute('status') === UserStatus::Active
-            && in_array($user->getAttribute('user_type'), [UserType::Admin, UserType::Company], true)
+            && in_array($user->getAttribute('user_type'), [UserType::Admin, UserType::Company, UserType::Client], true)
         );
         Gate::define('start-impersonation', static fn (User $user): bool => $user->getAttribute('status') === UserStatus::Active
             && $user->getAttribute('user_type') === UserType::Admin

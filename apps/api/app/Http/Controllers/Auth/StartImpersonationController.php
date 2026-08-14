@@ -12,7 +12,7 @@ final class StartImpersonationController extends Controller
 {
     public function __invoke(StartImpersonationRequest $request, StartImpersonationAction $action): JsonResponse
     {
-        $session = $action->execute($request, $request->integer('company_id'));
+        $session = $action->execute($request, $request->companyId());
 
         return response()->json(['data' => [
             'active' => true,

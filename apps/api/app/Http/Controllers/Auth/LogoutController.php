@@ -18,6 +18,8 @@ final class LogoutController extends Controller
         $action->execute(
             $realUser instanceof User ? $realUser : $request->authenticatedUser(),
             $session instanceof ImpersonationSession ? $session : null,
+            $request->ip(),
+            $request->userAgent(),
         );
 
         return response()->noContent();

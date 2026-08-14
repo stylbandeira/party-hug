@@ -10,6 +10,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Laravel\Sanctum\PersonalAccessToken;
 
 final class StartImpersonationAction
 {
@@ -18,16 +19,20 @@ final class StartImpersonationAction
         $actor = $request->user();
         $company = User::query()->find($companyId);
         $token = $actor instanceof User ? $actor->currentAccessToken() : null;
+        $companyType = $company?->getAttribute('user_type');
+        $companyStatus = $company?->getAttribute('status');
         $allowed = $actor instanceof User
             && Gate::forUser($actor)->allows('start-impersonation')
-            && $company?->user_type === UserType::Company
-            && $company->status === UserStatus::Active
-            && $token !== null;
+            && $companyType instanceof UserType
+            && $companyType === UserType::Company
+            && $companyStatus instanceof UserStatus
+            && $companyStatus === UserStatus::Active
+            && $token instanceof PersonalAccessToken;
 
         if (! $allowed) {
             if ($actor instanceof User) {
                 ImpersonationSession::query()->create([
-                    'access_token_id' => $token?->getKey(),
+                    'access_token_id' => $token instanceof PersonalAccessToken ? $token->getKey() : null,
                     'actor_id' => $actor->getKey(),
                     'company_id' => $company?->getKey(),
                     'status' => 'denied',
@@ -47,7 +52,12 @@ final class StartImpersonationAction
                 ->where('access_token_id', $token->getKey())
                 ->where('status', 'active')
                 ->whereNull('ended_at')
-                ->update(['status' => 'ended', 'ended_at' => now()]);
+                ->update([
+                    'status' => 'ended',
+                    'ended_at' => now(),
+                    'end_ip' => $request->ip(),
+                    'end_user_agent' => $request->userAgent(),
+                ]);
 
             return ImpersonationSession::query()->create([
                 'access_token_id' => $token->getKey(),
