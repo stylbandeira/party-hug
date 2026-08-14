@@ -11,7 +11,7 @@ const session = {
     id: 'user-1',
     name: 'Pessoa',
     email: 'pessoa@partyhug.test',
-    profile: 'client',
+    profile: 'seller',
   },
 };
 
@@ -33,6 +33,8 @@ function createGateway() {
   return {
     login: jest.fn(async () => session),
     register: jest.fn(async () => session),
+    validateSession: jest.fn(async (storedSession) => storedSession),
+    logout: jest.fn(async () => undefined),
   };
 }
 
@@ -52,12 +54,24 @@ describe('createPersistentAuthService', () => {
 
   it('removes the persisted session on logout', async () => {
     const storage = createStorage(JSON.stringify(session));
+    const gateway = createGateway();
     const service = createPersistentAuthService(
-      createGateway(),
+      gateway,
       createPersistentSessionService(storage),
     );
 
     await service.logout();
+
+    await expect(service.restoreSession()).resolves.toBeUndefined();
+    expect(storage.remove).toHaveBeenCalled();
+    expect(gateway.logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears an expired or revoked session during restoration', async () => {
+    const storage = createStorage(JSON.stringify(session));
+    const gateway = createGateway();
+    gateway.validateSession.mockRejectedValueOnce(new Error('Unauthorized'));
+    const service = createPersistentAuthService(gateway, createPersistentSessionService(storage));
 
     await expect(service.restoreSession()).resolves.toBeUndefined();
     expect(storage.remove).toHaveBeenCalled();

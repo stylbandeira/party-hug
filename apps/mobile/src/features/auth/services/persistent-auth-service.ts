@@ -13,7 +13,18 @@ export function createPersistentAuthService(
   return {
     login: async (credentials) => persist(await gateway.login(credentials)),
     register: async (registration) => persist(await gateway.register(registration)),
-    logout: () => sessionService.clear(),
-    restoreSession: () => sessionService.getSession(),
+    async logout() {
+      try { await gateway.logout?.(); } finally { await sessionService.clear(); }
+    },
+    async restoreSession() {
+      const session = await sessionService.getSession();
+      if (!session) return undefined;
+      try {
+        return gateway.validateSession ? await gateway.validateSession(session) : session;
+      } catch {
+        await sessionService.clear();
+        return undefined;
+      }
+    },
   };
 }
