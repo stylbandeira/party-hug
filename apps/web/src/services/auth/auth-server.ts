@@ -26,6 +26,13 @@ export async function registerAtApi(data: RegisterRequest): Promise<ApiRegisterR
   });
 }
 
+export async function registerEstablishmentAtApi(data: unknown): Promise<ApiRegisterResponse> {
+  return upstreamRequest<ApiRegisterResponse>("/establishments/register", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
 export async function authenticatedApiRequest<T>(path: string, token: string, request: RequestInit | string = "GET"): Promise<T> {
   const init = typeof request === "string" ? { method: request } : request;
   return upstreamRequest<T>(path, {
