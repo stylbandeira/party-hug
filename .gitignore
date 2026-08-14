@@ -22,6 +22,9 @@ apps/web/.env.*
 apps/mobile/.env
 apps/mobile/.env.*
 !apps/mobile/.env.example
+!apps/mobile/.env.development.example
+!apps/mobile/.env.staging.example
+!apps/mobile/.env.production.example
 
 # Dependencies and builds
 apps/api/vendor/

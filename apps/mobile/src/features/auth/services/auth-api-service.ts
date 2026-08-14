@@ -7,8 +7,9 @@ import type {
   RegisterResponse,
 } from '@/core/http/api-contracts';
 import { API_ENDPOINTS } from '@/core/http/api-routes';
-import type { AuthCredentials, Registration } from '@/features/auth/models/auth';
+import type { AuthCredentials, AuthSession, Registration } from '@/features/auth/models/auth';
 import type { AuthGateway } from '@/features/auth/services/auth-service';
+import * as Device from 'expo-device';
 
 /** Authentication gateway backed by the Laravel API. */
 export class AuthApiService implements AuthGateway {
@@ -17,7 +18,10 @@ export class AuthApiService implements AuthGateway {
   async login(credentials: AuthCredentials) {
     const response = await this.client.request<LoginResponse, LoginRequest>(API_ENDPOINTS.auth.login, {
       authenticated: false,
-      body: credentials,
+      body: {
+        ...credentials,
+        device_name: [Device.brand, Device.modelName, Device.osName].filter(Boolean).join(' ') || 'Party Hug Seller',
+      },
       method: 'POST',
     });
 
@@ -54,5 +58,11 @@ export class AuthApiService implements AuthGateway {
 
   logout() {
     return this.client.request<LogoutResponse>(API_ENDPOINTS.auth.logout, { method: 'POST' });
+  }
+
+  async validateSession(session: AuthSession) {
+    const response = await this.client.request<{ data: { user_type: string; user: { id: number | string; name: string; email: string } } }>(API_ENDPOINTS.auth.session);
+    if (response.data.user_type !== 'seller') throw new Error('The stored session is not a seller session.');
+    return { ...session, user: { id: String(response.data.user.id), name: response.data.user.name, email: response.data.user.email, profile: 'seller' as const } };
   }
 }

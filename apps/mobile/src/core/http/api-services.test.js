@@ -18,7 +18,7 @@ describe('API services', () => {
   it('uses centralized public authentication routes', async () => {
     const client = createClient({
       data: {
-        profile: 'client',
+        profile: 'seller',
         token: 'token',
         token_type: 'Bearer',
         user: { id: 42, name: 'Pessoa', email: 'pessoa@partyhug.test' },
@@ -33,13 +33,13 @@ describe('API services', () => {
         id: '42',
         name: 'Pessoa',
         email: 'pessoa@partyhug.test',
-        profile: 'client',
+        profile: 'seller',
       },
     });
 
     expect(client.request).toHaveBeenCalledWith(API_ENDPOINTS.auth.login, {
       authenticated: false,
-      body: credentials,
+      body: expect.objectContaining({ ...credentials, device_name: expect.any(String) }),
       method: 'POST',
     });
   });
@@ -92,7 +92,7 @@ describe('API services', () => {
     });
     expect(client.request).toHaveBeenNthCalledWith(2, API_ENDPOINTS.auth.login, {
       authenticated: false,
-      body: { email: 'cliente@partyhug.test', password: 'Password1!' },
+      body: expect.objectContaining({ email: 'cliente@partyhug.test', password: 'Password1!', device_name: expect.any(String) }),
       method: 'POST',
     });
   });

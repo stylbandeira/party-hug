@@ -2,7 +2,7 @@ import type { AuthCredentials } from '@/features/auth/models/auth';
 import type { ConsumptionEvent } from '@/features/history/models/consumption-event';
 import type { HomeSummary } from '@/features/home/models/home-summary';
 
-export type LoginRequest = AuthCredentials;
+export type LoginRequest = AuthCredentials & { device_name: string };
 export type LoginResponse = {
   data: {
     profile: 'admin' | 'company' | 'seller' | 'client';

@@ -3,6 +3,8 @@ import type { AuthCredentials, AuthSession, Registration } from '@/features/auth
 export interface AuthGateway {
   login(credentials: AuthCredentials): Promise<AuthSession>;
   register(registration: Registration): Promise<AuthSession>;
+  validateSession?(session: AuthSession): Promise<AuthSession>;
+  logout?(): Promise<void>;
 }
 
 export interface AuthService extends AuthGateway {

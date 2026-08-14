@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterEstablishmentController;
 use App\Http\Controllers\Auth\RegisterUserController;
+use App\Http\Controllers\Auth\SellerLoginController;
 use App\Http\Controllers\Auth\StartImpersonationController;
 use App\Http\Controllers\Auth\StopImpersonationController;
 use App\Http\Controllers\Company\CreateCompanyController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\Profile\ShowProfileController;
 use App\Http\Controllers\Profile\UpdateProfileController;
 use App\Http\Controllers\Seller\CreateSellerController;
 use App\Http\Controllers\Seller\FindSellerCardController;
+use App\Http\Controllers\Seller\ListSellerEstablishmentsController;
 use App\Http\Controllers\Seller\ListSellerEventProductsController;
 use App\Http\Controllers\Seller\ListSellerEventsController;
 use App\Http\Controllers\Seller\ListSellersController;
@@ -51,6 +53,7 @@ use App\Http\Controllers\TicketType\UpdateTicketTypeController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', LoginController::class);
+Route::post('/seller/login', SellerLoginController::class)->middleware('throttle:10,1');
 Route::post('/register', RegisterUserController::class);
 Route::post('/establishments/register', RegisterEstablishmentController::class)->middleware('throttle:10,1');
 Route::post('/logout', LogoutController::class)->middleware(['auth:sanctum', 'impersonation.context']);
@@ -103,6 +106,7 @@ Route::prefix('/sellers')->middleware(['auth:sanctum', 'profile:admin'])->group(
 });
 
 Route::prefix('/seller')->middleware(['auth:sanctum', 'profile:seller'])->group(function (): void {
+    Route::get('/establishments', ListSellerEstablishmentsController::class);
     Route::get('/events', ListSellerEventsController::class);
     Route::get('/events/{event}/products', ListSellerEventProductsController::class);
     Route::get('/cards/find', FindSellerCardController::class);

@@ -18,6 +18,7 @@ import { ProfileApiService } from '@/features/profile/services/profile-api-servi
 import type { ProfileService } from '@/features/profile/services/profile-service';
 import { SellerApiService } from '@/features/seller/services/seller-api-service';
 import type { SellerService } from '@/features/seller/services/seller-service';
+import { mockSellerService } from '@/features/seller/mocks/mock-seller-service';
 
 type Dependencies = {
   authService: AuthService;
@@ -59,5 +60,5 @@ export const dependencies: Dependencies = {
   historyService: mockHistoryService,
   profileService: apiDependencies?.profileService ?? mockProfileService,
   sessionService,
-  sellerService: apiDependencies?.sellerService,
+  sellerService: apiDependencies?.sellerService ?? mockSellerService,
 };
