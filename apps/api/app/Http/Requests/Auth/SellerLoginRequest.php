@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\DTOs\Auth\SellerLoginData;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class SellerLoginRequest extends FormRequest
@@ -19,6 +20,15 @@ final class SellerLoginRequest extends FormRequest
             'password' => ['required', 'string'],
             'device_name' => ['required', 'string', 'max:100'],
         ];
+    }
+
+    public function toDto(): SellerLoginData
+    {
+        return new SellerLoginData(
+            email: $this->string('email')->toString(),
+            password: $this->string('password')->toString(),
+            deviceName: $this->string('device_name')->toString(),
+        );
     }
 
     protected function prepareForValidation(): void

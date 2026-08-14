@@ -3,6 +3,7 @@
 namespace App\Actions\Auth;
 
 use App\DTOs\Auth\AuthenticatedSessionData;
+use App\DTOs\Auth\SellerLoginData;
 use App\Enums\UserStatus;
 use App\Enums\UserType;
 use App\Models\User;
@@ -13,16 +14,16 @@ use Illuminate\Support\Facades\Hash;
 final class SellerLoginAction
 {
     /** @throws AuthenticationException|AuthorizationException */
-    public function execute(string $email, string $password, string $deviceName): AuthenticatedSessionData
+    public function execute(SellerLoginData $data): AuthenticatedSessionData
     {
-        $user = User::query()->where('email', mb_strtolower(trim($email)))->first();
+        $user = User::query()->where('email', mb_strtolower(trim($data->email)))->first();
 
         if (! $user) {
             throw new AuthenticationException('Invalid credentials.');
         }
 
         $status = $user->getAttribute('status');
-        if (! $status instanceof UserStatus || $status !== UserStatus::Active || ! Hash::check($password, $user->password)) {
+        if (! $status instanceof UserStatus || $status !== UserStatus::Active || ! Hash::check($data->password, $user->password)) {
             throw new AuthenticationException('Invalid credentials.');
         }
 
@@ -31,7 +32,7 @@ final class SellerLoginAction
         }
 
         $permissions = ['sales.create', 'events.view'];
-        $tokenName = 'party-hug-seller:'.mb_substr(trim($deviceName), 0, 80);
+        $tokenName = 'party-hug-seller:'.mb_substr(trim($data->deviceName), 0, 80);
 
         return new AuthenticatedSessionData(
             user: $user->load('company'),

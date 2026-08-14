@@ -11,12 +11,6 @@ final class SellerLoginController extends Controller
 {
     public function __invoke(SellerLoginRequest $request, SellerLoginAction $action): AuthenticatedSessionResource
     {
-        $data = $request->validated();
-
-        return new AuthenticatedSessionResource($action->execute(
-            $data['email'],
-            $data['password'],
-            $data['device_name'],
-        ));
+        return new AuthenticatedSessionResource($action->execute($request->toDto()));
     }
 }
