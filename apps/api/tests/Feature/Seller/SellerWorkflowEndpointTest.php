@@ -36,7 +36,7 @@ final class SellerWorkflowEndpointTest extends TestCase
         $this->getJson('/api/seller/cards/find?event_id='.$event->id.'&code='.$card->code)
             ->assertOk()->assertJsonPath('data.id', $card->id);
         $this->postJson('/api/cards/'.$card->id.'/transactions', ['items' => [['event_product_id' => $product->id, 'quantity' => 2]]])
-            ->assertCreated()->assertJsonPath('data.total_amount', '24.00');
+            ->assertCreated()->assertJsonPath('data.transaction.total_amount', '24.00');
         $this->assertDatabaseHas('consumption_cards', ['id' => $card->id, 'credit_balance' => '26.00']);
         $this->assertDatabaseHas('card_transactions', ['created_by' => $seller->id, 'amount' => '24.00']);
     }

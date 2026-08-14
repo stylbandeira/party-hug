@@ -42,6 +42,19 @@ final class SaveCompanyRequest extends FormRequest
         ]);
     }
 
+    /** @return array<string, mixed> */
+    public function payload(): array
+    {
+        $data = $this->validated();
+        unset($data['password_confirmation']);
+
+        if (empty($data['password'])) {
+            unset($data['password']);
+        }
+
+        return $data;
+    }
+
     private function stringValue(string $key): ?string
     {
         $value = $this->input($key);

@@ -19,4 +19,16 @@ final class SyncProductsRequest extends FormRequest
             'source' => ['required', 'alpha_dash', 'max:60', 'not_in:manual,csv'],
         ];
     }
+
+    /** @return array{url: string, source: string, token: ?string} */
+    public function payload(): array
+    {
+        $token = $this->input('token');
+
+        return [
+            'url' => $this->string('url')->toString(),
+            'source' => $this->string('source')->toString(),
+            'token' => is_string($token) ? $token : null,
+        ];
+    }
 }

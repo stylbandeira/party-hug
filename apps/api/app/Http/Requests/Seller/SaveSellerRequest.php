@@ -41,4 +41,17 @@ final class SaveSellerRequest extends FormRequest
             'cpf' => DocumentNormalizer::normalize(is_string($cpf) ? $cpf : null),
         ]);
     }
+
+    /** @return array<string, mixed> */
+    public function payload(): array
+    {
+        $data = $this->validated();
+        unset($data['password_confirmation']);
+
+        if (empty($data['password'])) {
+            unset($data['password']);
+        }
+
+        return $data;
+    }
 }

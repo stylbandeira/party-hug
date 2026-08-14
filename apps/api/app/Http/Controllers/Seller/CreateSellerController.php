@@ -14,8 +14,7 @@ final class CreateSellerController extends Controller
 {
     public function __invoke(SaveSellerRequest $request): JsonResponse
     {
-        $data = $request->validated();
-        unset($data['password_confirmation']);
+        $data = $request->payload();
         $data['user_type'] = UserType::Seller;
         $data['status'] ??= UserStatus::Active;
 

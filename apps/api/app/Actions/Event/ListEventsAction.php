@@ -9,9 +9,10 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 final class ListEventsAction
 {
     /** @return LengthAwarePaginator<int, Event> */
-    public function execute(ListEventsData $data, int $companyId): LengthAwarePaginator
+    public function execute(ListEventsData $data, ?int $companyId): LengthAwarePaginator
     {
-        $query = Event::query()->where('created_by', $companyId)
+        $query = Event::query()
+            ->when($companyId, fn ($query, int $id) => $query->where('created_by', $id))
             ->when($data->status, fn ($query, $status) => $query->where('status', $status->value))
             ->when($data->date, fn ($query, $date) => $query->whereDate('starts_at', $date->format('Y-m-d')))
             ->when($data->search, function ($query, string $search) {

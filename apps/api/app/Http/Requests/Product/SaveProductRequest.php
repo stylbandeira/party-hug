@@ -22,4 +22,10 @@ final class SaveProductRequest extends FormRequest
             'status' => ['sometimes', Rule::enum(ProductStatus::class)],
         ];
     }
+
+    /** @return array<string, mixed> */
+    public function payload(): array
+    {
+        return $this->validated();
+    }
 }

@@ -13,7 +13,7 @@ final class CreateProductController extends Controller
 {
     public function __invoke(SaveProductRequest $request): JsonResponse
     {
-        $data = $request->validated();
+        $data = $request->payload();
         $data['status'] ??= ProductStatus::Active;
         $data['source'] = 'manual';
         $data['company_id'] = $request->user()->getAuthIdentifier();

@@ -18,9 +18,10 @@ final class EnsureOperatorOwnsCard
         if ($card instanceof ConsumptionCard && $user instanceof User) {
             $ownerId = (int) $card->event()->value('created_by');
             $type = $user->getAttribute('user_type');
-            $authorized = $type === UserType::Company
+            $authorized = $type === UserType::Admin
+                || ($type === UserType::Company
                 ? $ownerId === (int) $user->getKey()
-                : $type === UserType::Seller && $ownerId === (int) $user->company_id;
+                : $type === UserType::Seller && $ownerId === (int) $user->company_id);
             abort_unless($authorized, 404);
         }
 

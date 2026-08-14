@@ -27,8 +27,8 @@ class Event extends Model
             $creator = $event->creator()->first();
             $creatorType = $creator?->getAttribute('user_type');
 
-            if ($creatorType !== UserType::Company) {
-                throw new InvalidArgumentException('Only company users can create events.');
+            if (! in_array($creatorType, [UserType::Admin, UserType::Company], true)) {
+                throw new InvalidArgumentException('Only admin and company users can create events.');
             }
         });
     }

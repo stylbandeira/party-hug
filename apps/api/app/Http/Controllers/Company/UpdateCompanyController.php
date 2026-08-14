@@ -14,12 +14,7 @@ final class UpdateCompanyController extends Controller
     {
         $userType = $company->getAttribute('user_type');
         abort_unless($userType instanceof UserType && $userType === UserType::Company, 404);
-        $data = $request->validated();
-        unset($data['password_confirmation']);
-        if (empty($data['password'])) {
-            unset($data['password']);
-        }
-        $company->update($data);
+        $company->update($request->payload());
 
         return new UserResource($company->refresh());
     }

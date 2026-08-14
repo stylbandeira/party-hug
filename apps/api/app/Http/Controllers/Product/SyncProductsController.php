@@ -12,11 +12,13 @@ final class SyncProductsController extends Controller
 {
     public function __invoke(SyncProductsRequest $request, SyncProductsAction $action): JsonResponse
     {
+        $payload = $request->payload();
+
         try {
             return response()->json(['data' => $action->execute(
-                $request->string('url')->toString(),
-                $request->string('source')->toString(),
-                $request->input('token'),
+                $payload['url'],
+                $payload['source'],
+                $payload['token'],
                 (int) $request->user()->getAuthIdentifier(),
             )]);
         } catch (RuntimeException $error) {

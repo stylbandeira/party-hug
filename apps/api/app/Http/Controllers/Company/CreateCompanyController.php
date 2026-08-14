@@ -14,8 +14,7 @@ final class CreateCompanyController extends Controller
 {
     public function __invoke(SaveCompanyRequest $request): JsonResponse
     {
-        $data = $request->validated();
-        unset($data['password_confirmation']);
+        $data = $request->payload();
         $data['user_type'] = UserType::Company;
         $data['status'] ??= UserStatus::Active;
 

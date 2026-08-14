@@ -53,29 +53,29 @@ Route::post('/logout', LogoutController::class)->middleware('auth:sanctum');
 Route::get('/me', AuthenticatedUserController::class)->middleware('auth:sanctum');
 Route::get('/profile', ShowProfileController::class)->middleware('auth:sanctum');
 Route::patch('/profile', UpdateProfileController::class)->middleware('auth:sanctum');
-Route::post('/events', CreateEventController::class)->middleware(['auth:sanctum', 'profile:company']);
-Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 'profile:company']);
-Route::get('/events/history', ListEventHistoryController::class)->middleware(['auth:sanctum', 'profile:company']);
-Route::get('/events/{event}/summary', ShowEventSummaryController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
-Route::get('/events/{event}/sales-summary', ListEventSalesSummaryController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
-Route::get('/events/{event}/ticket-summary', ListEventTicketSummaryController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
-Route::get('/events/{event}/financial-report', ShowEventFinancialReportController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
-Route::get('/events/{event}/card-report', ListEventCardReportController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
-Route::get('/events/{event}', ShowEventController::class)->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
+Route::post('/events', CreateEventController::class)->middleware(['auth:sanctum', 'profile:admin,company']);
+Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 'profile:admin,company']);
+Route::get('/events/history', ListEventHistoryController::class)->middleware(['auth:sanctum', 'profile:admin,company']);
+Route::get('/events/{event}/summary', ShowEventSummaryController::class)->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
+Route::get('/events/{event}/sales-summary', ListEventSalesSummaryController::class)->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
+Route::get('/events/{event}/ticket-summary', ListEventTicketSummaryController::class)->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
+Route::get('/events/{event}/financial-report', ShowEventFinancialReportController::class)->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
+Route::get('/events/{event}/card-report', ListEventCardReportController::class)->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
+Route::get('/events/{event}', ShowEventController::class)->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
 Route::match(['put', 'patch'], '/events/{event}', UpdateEventController::class)
-    ->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
+    ->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
 Route::delete('/events/{event}', DeleteEventController::class)
-    ->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
+    ->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
 Route::get('/events/{event}/cards', ListConsumptionCardsController::class)
-    ->middleware(['auth:sanctum', 'profile:company', 'owns.event']);
+    ->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
 Route::get('/cards/{card}', ShowConsumptionCardController::class)
-    ->middleware(['auth:sanctum', 'profile:company']);
+    ->middleware(['auth:sanctum', 'profile:admin,company']);
 Route::post('/cards/{card}/credits', AddCardCreditController::class)
-    ->middleware(['auth:sanctum', 'profile:company']);
+    ->middleware(['auth:sanctum', 'profile:admin,company']);
 Route::get('/cards/{card}/transactions', ListConsumptionTransactionsController::class)
-    ->middleware(['auth:sanctum', 'profile:company,client']);
+    ->middleware(['auth:sanctum', 'profile:admin,company,client']);
 Route::post('/cards/{card}/transactions', DebitCardConsumptionController::class)
-    ->middleware(['auth:sanctum', 'profile:company,seller', 'owns.card']);
+    ->middleware(['auth:sanctum', 'profile:admin,company,seller', 'owns.card']);
 
 Route::prefix('/products')->middleware(['auth:sanctum', 'profile:company'])->group(function (): void {
     Route::get('/', ListProductsController::class);
@@ -103,7 +103,7 @@ Route::prefix('/seller')->middleware(['auth:sanctum', 'profile:seller'])->group(
 });
 
 Route::prefix('/events/{event}/ticket-types')
-    ->middleware(['auth:sanctum', 'profile:company', 'owns.event'])
+    ->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event'])
     ->scopeBindings()
     ->group(function (): void {
         Route::get('/', ListTicketTypesController::class);
@@ -113,7 +113,7 @@ Route::prefix('/events/{event}/ticket-types')
     });
 
 Route::prefix('/events/{event}/ticket-types/{ticketType}/batches')
-    ->middleware(['auth:sanctum', 'profile:company', 'owns.event'])
+    ->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event'])
     ->scopeBindings()
     ->group(function (): void {
         Route::get('/', ListTicketBatchesController::class);
