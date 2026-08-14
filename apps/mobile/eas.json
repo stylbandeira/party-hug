@@ -1,0 +1,18 @@
+{
+  "cli": { "version": ">= 16.0.0" },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": { "APP_ENV": "development", "EXPO_PUBLIC_DATA_SOURCE": "api", "EXPO_PUBLIC_API_URL": "http://10.0.2.2:8000/api" }
+    },
+    "preview": {
+      "distribution": "internal",
+      "env": { "APP_ENV": "staging", "EXPO_PUBLIC_DATA_SOURCE": "api", "EXPO_PUBLIC_API_URL": "https://api.staging.partyhug.app/api" }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": { "APP_ENV": "production", "EXPO_PUBLIC_DATA_SOURCE": "api", "EXPO_PUBLIC_API_URL": "https://api.partyhug.app/api" }
+    }
+  }
+}

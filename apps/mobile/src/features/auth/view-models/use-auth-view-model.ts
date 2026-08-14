@@ -8,8 +8,8 @@ import { ApiClientError } from '@/core/http/api-client';
 
 const COPY = {
   login: {
-    title: 'Boas-vindas!',
-    description: 'Entre para continuar aproveitando seus eventos.',
+    title: 'Olá, vendedor!',
+    description: 'Entre para acessar seus eventos e iniciar as vendas.',
     submitLabel: 'Entrar',
   },
   signup: {

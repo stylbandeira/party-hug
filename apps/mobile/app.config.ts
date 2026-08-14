@@ -3,16 +3,17 @@ import type { ExpoConfig } from 'expo/config';
 import { colorTokens } from './src/core/theme/color-tokens.ts';
 
 const config: ExpoConfig = {
-  name: 'app',
-  slug: 'app',
+  name: process.env.APP_ENV === 'production' ? 'Party Hug Vendedor' : `Party Hug Vendedor (${process.env.APP_ENV ?? 'development'})`,
+  slug: 'party-hug-seller',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
-  scheme: 'app',
+  scheme: 'party-hug-seller',
   userInterfaceStyle: 'dark',
   backgroundColor: colorTokens.dark.background,
   primaryColor: colorTokens.dark.primary,
   android: {
+    package: 'com.partyhug.seller',
     adaptiveIcon: {
       backgroundColor: colorTokens.dark.background,
       backgroundImage: './assets/images/android-icon-background.png',
@@ -31,6 +32,7 @@ const config: ExpoConfig = {
     typedRoutes: true,
   },
   ios: {
+    bundleIdentifier: 'com.partyhug.seller',
     config: {
       usesNonExemptEncryption: false,
     },
@@ -59,6 +61,7 @@ const config: ExpoConfig = {
       { cameraPermission: 'Permita que o Party Hug leia o QR Code do cartão.', barcodeScannerEnabled: true },
     ],
   ],
+  extra: { environment: process.env.APP_ENV ?? 'development' },
   web: {
     favicon: './assets/images/favicon.png',
     output: 'static',

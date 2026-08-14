@@ -1,8 +1,9 @@
 export const API_ENDPOINTS = {
   auth: {
-    login: '/login',
+    login: '/seller/login',
     logout: '/logout',
     register: '/register',
+    session: '/me',
   },
   cards: {
     activate: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/active`,
@@ -17,6 +18,7 @@ export const API_ENDPOINTS = {
   me: '/me',
   profile: '/profile',
   seller: {
+    establishments: '/seller/establishments',
     events: '/seller/events',
     products: (eventId: string) => `/seller/events/${encodeURIComponent(eventId)}/products`,
     findCard: (eventId: string, code: string) => `/seller/cards/find?event_id=${encodeURIComponent(eventId)}&code=${encodeURIComponent(code)}`,
