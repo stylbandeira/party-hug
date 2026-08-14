@@ -23,6 +23,7 @@ export const API_ENDPOINTS = {
     establishments: '/seller/establishments',
     events: '/seller/events',
     products: (eventId: string) => `/seller/events/${encodeURIComponent(eventId)}/products`,
+    orders: (eventId: string) => `/seller/events/${encodeURIComponent(eventId)}/orders`,
     findCard: (eventId: string, code: string) => `/seller/cards/find?event_id=${encodeURIComponent(eventId)}&code=${encodeURIComponent(code)}`,
     charge: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/transactions`,
   },

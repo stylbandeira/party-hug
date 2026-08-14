@@ -37,6 +37,7 @@ use App\Http\Controllers\Profile\UpdateProfileController;
 use App\Http\Controllers\Seller\AssignEventSellersController;
 use App\Http\Controllers\Seller\CancelSellerInvitationController;
 use App\Http\Controllers\Seller\CreateSellerController;
+use App\Http\Controllers\Seller\CreateSellerOrderController;
 use App\Http\Controllers\Seller\FindSellerCardController;
 use App\Http\Controllers\Seller\InviteSellerController;
 use App\Http\Controllers\Seller\InviteSellerToEventController;
@@ -121,6 +122,7 @@ Route::prefix('/seller')->middleware(['auth:sanctum', 'profile:seller'])->group(
     Route::get('/establishments', ListSellerEstablishmentsController::class);
     Route::get('/events', ListSellerEventsController::class);
     Route::get('/events/{event}/products', ListSellerEventProductsController::class);
+    Route::post('/events/{event}/orders', CreateSellerOrderController::class);
     Route::get('/cards/find', FindSellerCardController::class);
 });
 
