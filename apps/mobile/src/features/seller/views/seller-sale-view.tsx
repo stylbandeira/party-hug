@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useAuthSession } from '@/app-support/auth/auth-session-context';
@@ -14,6 +15,7 @@ import { useSellerCartStore } from '@/features/seller/stores/use-seller-cart-sto
 export function SellerSaleView() {
   const { signOut } = useAuthSession();
   const service = dependencies.sellerService;
+  const router = useRouter();
   const [events, setEvents] = useState<SellerEvent[]>([]);
   const [products, setProducts] = useState<SellerProduct[]>([]);
   const [busy, setBusy] = useState(false);
@@ -44,8 +46,7 @@ export function SellerSaleView() {
         quantity,
         expected_unit_price: product.price,
       })));
-      Alert.alert('Pedido criado', `${formatBRL(Number(order.total))} aguardando pagamento. O QR Code será apresentado na próxima etapa.`);
-      clear();
+      router.push({ pathname: '/checkout', params: { orderId: order.id } });
     } catch {
       Alert.alert('Carrinho desatualizado', 'Confira preços e disponibilidade dos itens e tente novamente.');
       void service.getProducts(eventId).then(setProducts);

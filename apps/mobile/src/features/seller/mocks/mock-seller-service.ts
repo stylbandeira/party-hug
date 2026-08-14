@@ -7,6 +7,9 @@ export const mockSellerService: SellerService = {
   respondToInvitation: async () => undefined,
   getProducts: async () => [],
   createOrder: async () => ({ id: 'mock-order', status: 'pending_payment', total: '0.00', expires_at: new Date().toISOString() }),
+  createCheckoutSession: async (orderId) => ({ id: 'mock-session', order_id: orderId, status: 'pending', total: '0.00', expires_at: new Date(Date.now() + 300_000).toISOString(), qr_code_payload: 'partyhug://checkout?token=mock' }),
+  getCheckoutSession: async (sessionId) => ({ id: sessionId, order_id: 'mock-order', status: 'pending', total: '0.00', expires_at: new Date(Date.now() + 300_000).toISOString() }),
+  cancelCheckoutSession: async () => undefined,
   findCard: async () => { throw new Error('Card lookup requires API mode.'); },
   charge: async () => undefined,
 };

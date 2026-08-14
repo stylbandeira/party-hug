@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\RegisterUserController;
 use App\Http\Controllers\Auth\SellerLoginController;
 use App\Http\Controllers\Auth\StartImpersonationController;
 use App\Http\Controllers\Auth\StopImpersonationController;
+use App\Http\Controllers\Checkout\AuthorizeCheckoutSessionController;
 use App\Http\Controllers\Company\CreateCompanyController;
 use App\Http\Controllers\Company\ListCompaniesController;
 use App\Http\Controllers\Company\UpdateCompanyController;
@@ -35,7 +36,9 @@ use App\Http\Controllers\Product\SyncProductsController;
 use App\Http\Controllers\Profile\ShowProfileController;
 use App\Http\Controllers\Profile\UpdateProfileController;
 use App\Http\Controllers\Seller\AssignEventSellersController;
+use App\Http\Controllers\Seller\CancelCheckoutSessionController;
 use App\Http\Controllers\Seller\CancelSellerInvitationController;
+use App\Http\Controllers\Seller\CreateCheckoutSessionController;
 use App\Http\Controllers\Seller\CreateSellerController;
 use App\Http\Controllers\Seller\CreateSellerOrderController;
 use App\Http\Controllers\Seller\FindSellerCardController;
@@ -51,6 +54,7 @@ use App\Http\Controllers\Seller\ListSellersController;
 use App\Http\Controllers\Seller\RemoveCollaboratorController;
 use App\Http\Controllers\Seller\RemoveEventSellerController;
 use App\Http\Controllers\Seller\RespondSellerInvitationController;
+use App\Http\Controllers\Seller\ShowCheckoutSessionController;
 use App\Http\Controllers\Seller\UpdateSellerController;
 use App\Http\Controllers\System\HealthController;
 use App\Http\Controllers\TicketBatch\CreateTicketBatchController;
@@ -73,6 +77,8 @@ Route::post('/impersonation', StartImpersonationController::class)->middleware('
 Route::delete('/impersonation', StopImpersonationController::class)->middleware(['auth:sanctum', 'impersonation.context']);
 Route::get('/profile', ShowProfileController::class)->middleware(['auth:sanctum', 'impersonation.context']);
 Route::patch('/profile', UpdateProfileController::class)->middleware(['auth:sanctum', 'impersonation.context']);
+Route::post('/checkout-sessions/{token}/authorize', AuthorizeCheckoutSessionController::class)
+    ->middleware(['auth:sanctum', 'profile:client']);
 Route::post('/events', CreateEventController::class)->middleware(['auth:sanctum', 'profile:admin,company']);
 Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 'profile:admin,company']);
 Route::get('/events/history', ListEventHistoryController::class)->middleware(['auth:sanctum', 'profile:admin,company']);
@@ -123,6 +129,9 @@ Route::prefix('/seller')->middleware(['auth:sanctum', 'profile:seller'])->group(
     Route::get('/events', ListSellerEventsController::class);
     Route::get('/events/{event}/products', ListSellerEventProductsController::class);
     Route::post('/events/{event}/orders', CreateSellerOrderController::class);
+    Route::post('/orders/{sellerOrder}/checkout-sessions', CreateCheckoutSessionController::class);
+    Route::get('/checkout-sessions/{checkoutSession}', ShowCheckoutSessionController::class);
+    Route::delete('/checkout-sessions/{checkoutSession}', CancelCheckoutSessionController::class);
     Route::get('/cards/find', FindSellerCardController::class);
 });
 
