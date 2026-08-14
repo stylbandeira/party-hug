@@ -3,12 +3,15 @@
 namespace App\Providers;
 
 use App\Authorization\Report;
+use App\Enums\UserStatus;
+use App\Enums\UserType;
 use App\Models\CardTransaction;
 use App\Models\ConsumptionCard;
 use App\Models\ConsumptionTransaction;
 use App\Models\Event;
 use App\Models\TicketBatch;
 use App\Models\TicketType;
+use App\Models\User;
 use App\Policies\CardPolicy;
 use App\Policies\EventPolicy;
 use App\Policies\ReportPolicy;
@@ -33,6 +36,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::define('access-web', static fn (User $user): bool => $user->getAttribute('status') === UserStatus::Active
+            && in_array($user->getAttribute('user_type'), [UserType::Admin, UserType::Company], true)
+        );
+
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(ConsumptionCard::class, CardPolicy::class);
         Gate::policy(TicketType::class, TicketPolicy::class);

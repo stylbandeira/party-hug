@@ -36,13 +36,13 @@ export function LoginForm() {
   });
 
   useEffect(() => {
-    if (status === "authenticated") router.replace(userType === "client" ? APP_ROUTES.dashboard : userType === "admin" ? APP_ROUTES.adminCompanies : APP_ROUTES.admin);
+    if (status === "authenticated") router.replace(userType === "admin" ? APP_ROUTES.adminCompanies : APP_ROUTES.admin);
   }, [router, status, userType]);
 
   const submit = async (fields: LoginFields) => {
     try {
       const session = await login(fields);
-      router.replace(session.profile === "client" ? APP_ROUTES.dashboard : session.profile === "admin" ? APP_ROUTES.adminCompanies : APP_ROUTES.admin);
+      router.replace(session.profile === "admin" ? APP_ROUTES.adminCompanies : APP_ROUTES.admin);
     } catch (error) {
       setError("root", {
         message: error instanceof AuthError ? error.message : "Não foi possível entrar. Tente novamente.",

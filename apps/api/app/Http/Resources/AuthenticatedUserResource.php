@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Authorization\WebPermissions;
 use App\Enums\UserType;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class AuthenticatedUserResource extends JsonResource
         return [
             'user' => new UserResource($user),
             'user_type' => $userType->value,
+            'permissions' => WebPermissions::for($userType),
             'profile' => $this->profileData($user, $userType),
         ];
     }

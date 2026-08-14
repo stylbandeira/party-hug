@@ -20,12 +20,14 @@ export type ApiLoginResponse = {
     token: string;
     token_type: "Bearer";
     profile: UserProfile;
+    permissions: string[];
     user: AuthenticatedUser;
   };
 };
 
 export type AuthSession = {
   profile: UserProfile;
+  permissions: string[];
   user: AuthenticatedUser;
 };
 
@@ -33,6 +35,7 @@ export type ApiAuthenticatedUserResponse = {
   data: {
     user: AuthenticatedUser;
     user_type: UserProfile;
+    permissions: string[];
     profile: Record<string, string | null>;
   };
 };
