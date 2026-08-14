@@ -7,7 +7,12 @@ const {
 
 const session = {
   token: 'persisted-token',
-  user: { id: 'user-1', name: 'Pessoa', email: 'pessoa@partyhug.test' },
+  user: {
+    id: 'user-1',
+    name: 'Pessoa',
+    email: 'pessoa@partyhug.test',
+    profile: 'client',
+  },
 };
 
 function createStorage(initialValue = null) {
