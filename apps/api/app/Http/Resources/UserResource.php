@@ -21,6 +21,7 @@ class UserResource extends JsonResource
         $status = $user->getAttribute('status');
         $createdAt = $user->getAttribute('created_at');
         $updatedAt = $user->getAttribute('updated_at');
+        $company = $user->relationLoaded('company') ? $user->getRelation('company') : null;
 
         return [
             'id' => $user->getKey(),
@@ -31,7 +32,9 @@ class UserResource extends JsonResource
             'cnpj' => $user->cnpj,
             'phone' => $user->phone,
             'company_id' => $user->company_id,
-            'company' => $this->whenLoaded('company', fn () => $user->company ? ['id' => $user->company->getKey(), 'name' => $user->company->name] : null),
+            'company' => $this->whenLoaded('company', fn () => $company instanceof User
+                ? ['id' => $company->getKey(), 'name' => $company->getAttribute('name')]
+                : null),
             'status' => $status instanceof UserStatus ? $status->value : null,
             'created_at' => $createdAt instanceof CarbonInterface ? $createdAt->toISOString() : null,
             'updated_at' => $updatedAt instanceof CarbonInterface ? $updatedAt->toISOString() : null,

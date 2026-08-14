@@ -84,11 +84,13 @@ class User extends Authenticatable
         return $this->hasMany(Event::class, 'created_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function company(): BelongsTo
     {
         return $this->belongsTo(self::class, 'company_id');
     }
 
+    /** @return HasMany<User, $this> */
     public function sellers(): HasMany
     {
         return $this->hasMany(self::class, 'company_id');
