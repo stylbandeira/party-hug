@@ -15,6 +15,8 @@ export async function GET() {
       profile: response.data.user_type,
       permissions: response.data.permissions,
       user: response.data.user,
+      realUser: response.data.real_user,
+      impersonation: response.data.impersonation,
     });
   } catch (error) {
     if (error instanceof UpstreamApiError && error.status === 401) cookieStore.delete(AUTH_COOKIE);

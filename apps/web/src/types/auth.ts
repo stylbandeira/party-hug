@@ -22,6 +22,8 @@ export type ApiLoginResponse = {
     profile: UserProfile;
     permissions: string[];
     user: AuthenticatedUser;
+    real_user: AuthenticatedUser;
+    impersonation: ImpersonationState;
   };
 };
 
@@ -29,13 +31,23 @@ export type AuthSession = {
   profile: UserProfile;
   permissions: string[];
   user: AuthenticatedUser;
+  realUser: AuthenticatedUser;
+  impersonation: ImpersonationState;
+};
+
+export type ImpersonationState = {
+  active: boolean;
+  company: AuthenticatedUser | null;
+  started_at: string | null;
 };
 
 export type ApiAuthenticatedUserResponse = {
   data: {
     user: AuthenticatedUser;
+    real_user: AuthenticatedUser;
     user_type: UserProfile;
     permissions: string[];
+    impersonation: ImpersonationState;
     profile: Record<string, string | null>;
   };
 };
