@@ -6,6 +6,7 @@ export const mockSellerService: SellerService = {
   getInvitations: async () => [],
   respondToInvitation: async () => undefined,
   getProducts: async () => [],
+  createOrder: async () => ({ id: 'mock-order', status: 'pending_payment', total: '0.00', expires_at: new Date().toISOString() }),
   findCard: async () => { throw new Error('Card lookup requires API mode.'); },
   charge: async () => undefined,
 };
