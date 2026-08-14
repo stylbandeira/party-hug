@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -94,6 +95,46 @@ class User extends Authenticatable
     public function sellers(): HasMany
     {
         return $this->hasMany(self::class, 'company_id');
+    }
+
+    public function sellerInvitations(): HasMany
+    {
+        return $this->hasMany(SellerInvitation::class, 'seller_id');
+    }
+
+    public function sentSellerInvitations(): HasMany
+    {
+        return $this->hasMany(SellerInvitation::class, 'sender_id');
+    }
+
+    public function companyInvitations(): HasMany
+    {
+        return $this->hasMany(SellerInvitation::class, 'company_id');
+    }
+
+    public function sellerMemberships(): HasMany
+    {
+        return $this->hasMany(CompanySeller::class, 'seller_id');
+    }
+
+    public function companyMemberships(): HasMany
+    {
+        return $this->hasMany(CompanySeller::class, 'company_id');
+    }
+
+    public function collaboratingCompanies(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'company_seller', 'seller_id', 'company_id')->withPivot(['is_active', 'removed_at'])->withTimestamps();
+    }
+
+    public function collaborators(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'company_seller', 'company_id', 'seller_id')->withPivot(['is_active', 'removed_at'])->withTimestamps();
+    }
+
+    public function assignedEvents(): BelongsToMany
+    {
+        return $this->belongsToMany(Event::class, 'event_seller_assignments', 'seller_id', 'event_id')->withPivot(['is_active', 'removed_at'])->withTimestamps();
     }
 
     /** @return HasMany<ConsumptionCard, $this> */

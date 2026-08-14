@@ -3,6 +3,7 @@
 import { Badge, Button, Card, ConfirmDialog, ErrorState, Loading } from "@/components/ui";
 import { EventDashboardNav } from "@/features/events/components/event-dashboard-nav";
 import { EventKpiCard } from "@/features/events/components/event-kpi-card";
+import { EventSellerManager } from "@/features/sellers/components/event-seller-manager";
 import { adminEventCardsRoute, APP_ROUTES } from "@/routes/app-routes";
 import { eventClient } from "@/services/events/event-client";
 import type { EventResponse, EventStatus, EventSummaryResponse } from "@/types/event";
@@ -90,6 +91,7 @@ export function EventDetailsPage({ eventId, backHref = APP_ROUTES.admin, backLab
           <EventKpiCard label="Créditos" value={currency.format(Number(summary.credits_added))} icon="+" />
           <EventKpiCard label="Valores pendentes" value={currency.format(Number(summary.amount_pending))} icon="!" emphasis={Number(summary.amount_pending) > 0} />
         </div>}
+        <EventSellerManager eventId={event.id} />
         <ConfirmDialog open={confirmDelete} title="Excluir evento?" description={`O evento “${event.name}”, seus ingressos e suas imagens serão excluídos permanentemente.`} confirmLabel="Excluir evento" danger loading={deleting} onClose={() => setConfirmDelete(false)} onConfirm={() => void deleteEvent()} />
       </>}
     </section>
