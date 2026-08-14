@@ -9,7 +9,7 @@ final class HealthController extends Controller
 {
     public function __invoke(): HealthResource
     {
-        return new HealthResource([
+        return new HealthResource((object) [
             'service' => 'party-hug-api',
             'status' => 'ok',
             'timestamp' => now()->toIso8601String(),
