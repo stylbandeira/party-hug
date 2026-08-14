@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\DTOs\Auth\RegisterEstablishmentData;
 use App\Rules\UniqueDocument;
 use App\Rules\ValidCnpj;
 use App\Rules\ValidCpf;
@@ -39,5 +40,25 @@ final class RegisterEstablishmentRequest extends FormRequest
             'cpf' => DocumentNormalizer::normalize($this->input('cpf')),
             'cnpj' => DocumentNormalizer::normalize($this->input('cnpj')),
         ]);
+    }
+
+    public function toDto(): RegisterEstablishmentData
+    {
+        return new RegisterEstablishmentData(
+            establishmentName: $this->string('establishment_name')->toString(),
+            responsibleName: $this->string('responsible_name')->toString(),
+            email: $this->string('email')->toString(),
+            phone: $this->string('phone')->toString(),
+            password: $this->string('password')->toString(),
+            cpf: $this->stringOrNull('cpf'),
+            cnpj: $this->stringOrNull('cnpj'),
+        );
+    }
+
+    private function stringOrNull(string $key): ?string
+    {
+        $value = $this->input($key);
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 }
