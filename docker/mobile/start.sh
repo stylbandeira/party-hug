@@ -12,4 +12,4 @@ if [[ ! -x node_modules/.bin/expo ]]; then
   npm install --no-audit --no-fund --legacy-peer-deps
 fi
 
-exec npx expo start --lan --port 8081
+exec npx expo start --lan --port "${EXPO_PORT:-8081}"

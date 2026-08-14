@@ -1,12 +1,13 @@
 # Party Hug — bootstrap automático
 
-Este pacote cria automaticamente os três projetos em `apps/api`, `apps/web` e `apps/mobile`.
+Este pacote mantém quatro projetos: API, Web e dois aplicativos Expo independentes.
 
 ## Documentação dos projetos
 
 - [API — Laravel](apps/api/README.md)
 - [Web — Next.js](apps/web/README.md)
-- [Mobile — Expo](apps/mobile/README.md)
+- [Users Mobile — Expo](apps/users-mobile/README.md)
+- [Admin Mobile — Expo](apps/admin-mobile/README.md)
 
 ## Único comando necessário
 
@@ -21,13 +22,14 @@ Na primeira execução, o Docker cria Laravel 13, Next.js e Expo, instala depend
 - API: http://localhost:8000
 - Health: http://localhost:8000/api/health
 - Web: http://localhost:3000
-- Expo/Metro: http://localhost:8081
+- Users Mobile/Metro: http://localhost:8081
+- Admin Mobile/Metro: http://localhost:8082
 - Mailpit: http://localhost:8025
 
 Acompanhe a instalação com:
 
 ```bash
-docker compose logs -f bootstrap-api bootstrap-web bootstrap-mobile
+docker compose logs -f bootstrap-api bootstrap-web bootstrap-users-mobile bootstrap-admin-mobile
 ```
 
 Os serviços `bootstrap-*` terminam com `Exited (0)` depois de criar os projetos. Isso é normal.
@@ -41,9 +43,12 @@ docker compose up -d
 
 Os projetos não são recriados porque os scripts verificam a existência de `artisan` ou `package.json`.
 
-## Mobile
+## Apps mobile
 
-O endereço padrão da API no mobile é `http://10.0.2.2:8000/api`, adequado ao Android Emulator. Para aparelho físico, altere `EXPO_PUBLIC_API_URL` e `HOST_LAN_IP` no `.env` da raiz para o IP local do computador e reinicie `mobile`.
+O endereço padrão da API nos apps é `http://10.0.2.2:8000/api`, adequado ao
+Android Emulator. Para aparelho físico, altere `EXPO_PUBLIC_API_URL` e
+`HOST_LAN_IP` no `.env` da raiz para o IP local do computador e reinicie
+`users-mobile` e `admin-mobile`.
 
 ## Reset completo
 
@@ -64,7 +69,7 @@ da `main` exige os checks `API CI`, `Web CI` e `Mobile CI`, resolução das
 conversas e histórico linear por squash merge. Force push e exclusão da branch
 são proibidos.
 
-Os três workflows executam em todos os Pull Requests para `main`. Essa decisão
+Os workflows executam em todos os Pull Requests para `main`. Essa decisão
 é intencional: workflows filtrados por caminho podem não criar um check
 obrigatório e deixar o Pull Request bloqueado indefinidamente. Em pushes, os
 filtros por aplicação continuam ativos para reduzir consumo de CI.
@@ -98,17 +103,15 @@ Esta versão corrige:
 
 Se o Web já foi criado, preserve `apps/web`.
 
-Como o bootstrap mobile anterior ficou incompleto, remova somente a pasta mobile antes de subir esta versão:
+Os aplicativos Expo atuais ficam em diretórios separados e podem ser iniciados
+simultaneamente:
 
 ```bash
-docker compose down
-rm -rf apps/mobile
-mkdir -p apps/mobile
-docker compose up -d --build
+docker compose up -d --build users-mobile admin-mobile
 ```
 
 Para acompanhar:
 
 ```bash
-docker compose logs -f bootstrap-mobile web mobile
+docker compose logs -f users-mobile admin-mobile
 ```
