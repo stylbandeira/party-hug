@@ -21,6 +21,12 @@ const loginSchema = z.object({
 
 type LoginFields = z.infer<typeof loginSchema>;
 
+const destinationFor = (profile: "admin" | "company" | "seller" | "client" | null) => {
+  if (profile === "admin") return APP_ROUTES.adminCompanies;
+  if (profile === "company") return APP_ROUTES.admin;
+  return APP_ROUTES.dashboard;
+};
+
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
@@ -36,13 +42,13 @@ export function LoginForm() {
   });
 
   useEffect(() => {
-    if (status === "authenticated") router.replace(userType === "admin" ? APP_ROUTES.adminCompanies : APP_ROUTES.admin);
+    if (status === "authenticated") router.replace(destinationFor(userType));
   }, [router, status, userType]);
 
   const submit = async (fields: LoginFields) => {
     try {
       const session = await login(fields);
-      router.replace(session.profile === "admin" ? APP_ROUTES.adminCompanies : APP_ROUTES.admin);
+      router.replace(destinationFor(session.profile));
     } catch (error) {
       setError("root", {
         message: error instanceof AuthError ? error.message : "Não foi possível entrar. Tente novamente.",

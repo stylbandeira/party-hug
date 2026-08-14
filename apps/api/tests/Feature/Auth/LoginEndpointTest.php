@@ -74,6 +74,22 @@ class LoginEndpointTest extends TestCase
             ->assertJsonMissingPath('data.user.password');
     }
 
+    public function test_client_registered_by_the_web_can_log_in_without_management_permissions(): void
+    {
+        $client = User::factory()->client()->create([
+            'email' => 'client@partyhug.test',
+            'password' => 'Password1!',
+        ]);
+
+        $this->postJson('/api/login', [
+            'email' => $client->email,
+            'password' => 'Password1!',
+        ])->assertOk()
+            ->assertJsonPath('data.profile', 'client')
+            ->assertJsonPath('data.permissions', [])
+            ->assertJsonPath('data.user.id', $client->id);
+    }
+
     /** @return iterable<string, array{string, string}> */
     public static function invalidCredentials(): iterable
     {
@@ -110,13 +126,13 @@ class LoginEndpointTest extends TestCase
 
     public function test_rejects_an_active_profile_without_web_access(): void
     {
-        $client = User::factory()->client()->create([
-            'email' => 'client@partyhug.test',
+        $seller = User::factory()->seller()->create([
+            'email' => 'seller@partyhug.test',
             'password' => 'Password1!',
         ]);
 
         $this->postJson('/api/login', [
-            'email' => $client->email,
+            'email' => $seller->email,
             'password' => 'Password1!',
         ])->assertForbidden();
 
