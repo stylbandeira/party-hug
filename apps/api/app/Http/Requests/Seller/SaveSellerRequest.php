@@ -13,11 +13,15 @@ use Illuminate\Validation\Rules\Password;
 
 final class SaveSellerRequest extends FormRequest
 {
-    public function authorize(): bool { return true; }
+    public function authorize(): bool
+    {
+        return true;
+    }
 
     public function rules(): array
     {
         $sellerId = $this->route('seller')?->getKey();
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($sellerId)],

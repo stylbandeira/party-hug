@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\UserType;
 use App\Enums\UserStatus;
+use App\Enums\UserType;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;

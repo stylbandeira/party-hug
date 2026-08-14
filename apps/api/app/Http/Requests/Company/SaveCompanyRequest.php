@@ -13,11 +13,15 @@ use Illuminate\Validation\Rules\Password;
 
 final class SaveCompanyRequest extends FormRequest
 {
-    public function authorize(): bool { return true; }
+    public function authorize(): bool
+    {
+        return true;
+    }
 
     public function rules(): array
     {
         $companyId = $this->route('company')?->getKey();
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($companyId)],
@@ -41,6 +45,7 @@ final class SaveCompanyRequest extends FormRequest
     private function stringValue(string $key): ?string
     {
         $value = $this->input($key);
+
         return is_string($value) ? $value : null;
     }
 }

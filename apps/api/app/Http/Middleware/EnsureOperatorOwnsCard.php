@@ -23,6 +23,7 @@ final class EnsureOperatorOwnsCard
                 : $type === UserType::Seller && $ownerId === (int) $user->company_id;
             abort_unless($authorized, 404);
         }
+
         return $next($request);
     }
 }

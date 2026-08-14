@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Middleware\EnsureUserHasProfile;
 use App\Http\Middleware\EnsureCompanyOwnsEvent;
 use App\Http\Middleware\EnsureOperatorOwnsCard;
+use App\Http\Middleware\EnsureUserHasProfile;
 use App\Http\Responses\ApiErrorResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;

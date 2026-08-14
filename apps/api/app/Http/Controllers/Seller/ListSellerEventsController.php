@@ -1,10 +1,13 @@
 <?php
+
 namespace App\Http\Controllers\Seller;
+
 use App\Enums\EventStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EventResource;
 use App\Models\Event;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
 final class ListSellerEventsController extends Controller
 {
     public function __invoke(): AnonymousResourceCollection
