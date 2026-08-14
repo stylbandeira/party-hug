@@ -10,8 +10,12 @@ final class ListSellerEstablishmentsController extends Controller
 {
     public function __invoke(): AnonymousResourceCollection
     {
-        $company = request()->user()->company;
+        $seller = request()->user();
+        $companies = $seller->sellerMemberships()->where('is_active', true)->with('company')->get()->pluck('company');
+        if ($companies->isEmpty() && $seller->company) {
+            $companies = collect([$seller->company]);
+        }
 
-        return UserResource::collection($company ? collect([$company]) : collect());
+        return UserResource::collection($companies);
     }
 }

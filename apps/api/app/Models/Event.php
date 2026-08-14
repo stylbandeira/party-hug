@@ -85,6 +85,11 @@ class Event extends Model
             ->withTimestamps();
     }
 
+    public function assignedSellers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'event_seller_assignments', 'event_id', 'seller_id')->withPivot(['assigned_by', 'is_active', 'removed_at'])->withTimestamps();
+    }
+
     /**
      * @return array<string, string>
      */

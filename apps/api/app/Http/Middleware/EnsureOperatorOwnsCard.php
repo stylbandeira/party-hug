@@ -21,7 +21,9 @@ final class EnsureOperatorOwnsCard
             $authorized = $type === UserType::Admin
                 || ($type === UserType::Company
                 ? $ownerId === (int) $user->getKey()
-                : $type === UserType::Seller && $ownerId === (int) $user->company_id);
+                : $type === UserType::Seller && ($user->sellerMemberships()->exists()
+                    ? $card->event->assignedSellers()->where('users.id', $user->getKey())->wherePivot('is_active', true)->exists()
+                    : $ownerId === (int) $user->company_id));
             abort_unless($authorized, 404);
         }
 

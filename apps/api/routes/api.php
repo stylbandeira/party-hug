@@ -34,12 +34,22 @@ use App\Http\Controllers\Product\ListProductsController;
 use App\Http\Controllers\Product\SyncProductsController;
 use App\Http\Controllers\Profile\ShowProfileController;
 use App\Http\Controllers\Profile\UpdateProfileController;
+use App\Http\Controllers\Seller\AssignEventSellersController;
+use App\Http\Controllers\Seller\CancelSellerInvitationController;
 use App\Http\Controllers\Seller\CreateSellerController;
 use App\Http\Controllers\Seller\FindSellerCardController;
+use App\Http\Controllers\Seller\InviteSellerController;
+use App\Http\Controllers\Seller\InviteSellerToEventController;
+use App\Http\Controllers\Seller\ListCompanyTeamController;
+use App\Http\Controllers\Seller\ListEventSellersController;
+use App\Http\Controllers\Seller\ListMySellerInvitationsController;
 use App\Http\Controllers\Seller\ListSellerEstablishmentsController;
 use App\Http\Controllers\Seller\ListSellerEventProductsController;
 use App\Http\Controllers\Seller\ListSellerEventsController;
 use App\Http\Controllers\Seller\ListSellersController;
+use App\Http\Controllers\Seller\RemoveCollaboratorController;
+use App\Http\Controllers\Seller\RemoveEventSellerController;
+use App\Http\Controllers\Seller\RespondSellerInvitationController;
 use App\Http\Controllers\Seller\UpdateSellerController;
 use App\Http\Controllers\System\HealthController;
 use App\Http\Controllers\TicketBatch\CreateTicketBatchController;
@@ -106,10 +116,26 @@ Route::prefix('/sellers')->middleware(['auth:sanctum', 'profile:admin'])->group(
 });
 
 Route::prefix('/seller')->middleware(['auth:sanctum', 'profile:seller'])->group(function (): void {
+    Route::get('/invitations', ListMySellerInvitationsController::class);
+    Route::patch('/invitations/{invitation}', RespondSellerInvitationController::class);
     Route::get('/establishments', ListSellerEstablishmentsController::class);
     Route::get('/events', ListSellerEventsController::class);
     Route::get('/events/{event}/products', ListSellerEventProductsController::class);
     Route::get('/cards/find', FindSellerCardController::class);
+});
+
+Route::prefix('/team')->middleware(['auth:sanctum', 'profile:company'])->group(function (): void {
+    Route::get('/', ListCompanyTeamController::class);
+    Route::post('/invitations', InviteSellerController::class);
+    Route::delete('/invitations/{invitation}', CancelSellerInvitationController::class);
+    Route::delete('/collaborators/{seller}', RemoveCollaboratorController::class);
+});
+
+Route::prefix('/events/{event}/sellers')->middleware(['auth:sanctum', 'profile:company', 'owns.event'])->group(function (): void {
+    Route::get('/', ListEventSellersController::class);
+    Route::post('/', AssignEventSellersController::class);
+    Route::post('/invite', InviteSellerToEventController::class);
+    Route::delete('/{seller}', RemoveEventSellerController::class);
 });
 
 Route::prefix('/events/{event}/ticket-types')

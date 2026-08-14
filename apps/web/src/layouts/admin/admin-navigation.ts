@@ -8,6 +8,7 @@ export const ADMIN_NAV_ITEMS = [
   { label: "Home", href: APP_ROUTES.admin, icon: "home" },
   { label: "Eventos", href: APP_ROUTES.adminEvents, icon: "calendar" },
   { label: "Produtos", href: APP_ROUTES.adminProducts, icon: "products" },
+  { label: "Colaboradores", href: APP_ROUTES.adminSellers, icon: "sellers" },
   { label: "Histórico", href: APP_ROUTES.adminHistory, icon: "history" },
   { label: "Relatórios", href: APP_ROUTES.adminReports, icon: "reports" },
   { label: "Perfil", href: APP_ROUTES.adminProfile, icon: "profile" },
