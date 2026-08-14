@@ -11,7 +11,7 @@ class LoginEndpointTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_logs_in_and_returns_user_profile_and_sanctum_token(): void
+    public function test_company_logs_in_and_receives_its_profile_permissions_and_sanctum_token(): void
     {
         $user = User::factory()->company()->create([
             'name' => 'Empresa Party Hug',
@@ -28,6 +28,7 @@ class LoginEndpointTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.token_type', 'Bearer')
             ->assertJsonPath('data.profile', 'company')
+            ->assertJsonPath('data.permissions', ['events.manage', 'products.manage', 'reports.view', 'profile.manage'])
             ->assertJsonPath('data.user.id', $user->id)
             ->assertJsonPath('data.user.name', 'Empresa Party Hug')
             ->assertJsonPath('data.user.email', 'company@partyhug.test')
@@ -38,6 +39,7 @@ class LoginEndpointTest extends TestCase
                     'token',
                     'token_type',
                     'profile',
+                    'permissions',
                     'user' => ['id', 'name', 'email', 'user_type', 'phone', 'status'],
                 ],
             ]);
@@ -48,10 +50,44 @@ class LoginEndpointTest extends TestCase
         $this->assertDatabaseHas('personal_access_tokens', [
             'tokenable_id' => $user->id,
             'tokenable_type' => User::class,
-            'name' => 'party-hug-client',
+            'name' => 'party-hug-web',
         ]);
 
+        $response->assertJsonMissingPath('data.user.password');
+
         $this->withToken($token)->getJson('/api/user')->assertOk()->assertJsonPath('data.id', $user->id);
+    }
+
+    public function test_admin_logs_in_and_receives_administrative_permissions(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'email' => 'admin@partyhug.test',
+            'password' => 'Password1!',
+        ]);
+
+        $this->postJson('/api/login', [
+            'email' => $admin->email,
+            'password' => 'Password1!',
+        ])->assertOk()
+            ->assertJsonPath('data.profile', 'admin')
+            ->assertJsonPath('data.permissions', ['companies.manage', 'sellers.manage', 'profile.manage'])
+            ->assertJsonMissingPath('data.user.password');
+    }
+
+    public function test_client_registered_by_the_web_can_log_in_without_management_permissions(): void
+    {
+        $client = User::factory()->client()->create([
+            'email' => 'client@partyhug.test',
+            'password' => 'Password1!',
+        ]);
+
+        $this->postJson('/api/login', [
+            'email' => $client->email,
+            'password' => 'Password1!',
+        ])->assertOk()
+            ->assertJsonPath('data.profile', 'client')
+            ->assertJsonPath('data.permissions', [])
+            ->assertJsonPath('data.user.id', $client->id);
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -84,6 +120,21 @@ class LoginEndpointTest extends TestCase
             'email' => 'inactive@partyhug.test',
             'password' => 'Password1!',
         ])->assertUnauthorized();
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_rejects_an_active_profile_without_web_access(): void
+    {
+        $seller = User::factory()->seller()->create([
+            'email' => 'seller@partyhug.test',
+            'password' => 'Password1!',
+        ]);
+
+        $this->postJson('/api/login', [
+            'email' => $seller->email,
+            'password' => 'Password1!',
+        ])->assertForbidden();
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }

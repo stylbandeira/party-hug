@@ -20,6 +20,7 @@ class AuthenticatedSessionResource extends JsonResource
             'token' => $session->token,
             'token_type' => 'Bearer',
             'profile' => $userType instanceof UserType ? $userType->value : null,
+            'permissions' => $session->permissions,
             'user' => new UserResource($session->user),
         ];
     }

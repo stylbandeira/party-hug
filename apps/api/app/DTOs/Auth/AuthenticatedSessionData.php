@@ -9,5 +9,7 @@ final readonly class AuthenticatedSessionData
     public function __construct(
         public User $user,
         public string $token,
+        /** @var list<string> */
+        public array $permissions,
     ) {}
 }

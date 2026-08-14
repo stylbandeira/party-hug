@@ -10,6 +10,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 const profiles = [
+  { value: "admin", label: "Administrador", description: "Gerencie estabelecimentos", icon: "A" },
+  { value: "company", label: "Empresa", description: "Gerencie eventos e vendas", icon: "E" },
   { value: "client", label: "Cliente", description: "Aproveite cada evento", icon: "C" },
 ] as const;
 
@@ -50,7 +52,7 @@ export function RegisterForm() {
   const { register, handleSubmit, control, setValue, setError, clearErrors, formState: { errors, isSubmitting } } =
     useForm<RegisterFields>({
       resolver: zodResolver(registerSchema),
-      defaultValues: { userType: "client", companyDocument: "cnpj", name: "", email: "", phone: "", cpf: "", cnpj: "", password: "", passwordConfirmation: "" },
+      defaultValues: { userType: "company", companyDocument: "cnpj", name: "", email: "", phone: "", cpf: "", cnpj: "", password: "", passwordConfirmation: "" },
     });
   const userType = useWatch({ control, name: "userType" });
   const companyDocument = useWatch({ control, name: "companyDocument" });

@@ -9,6 +9,7 @@ export type AuthenticationStatus = "loading" | "authenticated" | "unauthenticate
 type AuthContextValue = {
   user: AuthenticatedUser | null;
   userType: UserProfile | null;
+  permissions: readonly string[];
   status: AuthenticationStatus;
   isAuthenticated: boolean;
   login: (credentials: { email: string; password: string }) => Promise<AuthSession>;
@@ -72,6 +73,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     user: session?.user ?? null,
     userType: session?.profile ?? null,
+    permissions: session?.permissions ?? [],
     status,
     isAuthenticated: status === "authenticated",
     login,

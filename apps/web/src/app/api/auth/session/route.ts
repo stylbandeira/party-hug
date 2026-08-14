@@ -11,7 +11,11 @@ export async function GET() {
 
   try {
     const response = await authenticatedApiRequest<ApiAuthenticatedUserResponse>("/me", token);
-    return NextResponse.json({ profile: response.data.user_type, user: response.data.user });
+    return NextResponse.json({
+      profile: response.data.user_type,
+      permissions: response.data.permissions,
+      user: response.data.user,
+    });
   } catch (error) {
     if (error instanceof UpstreamApiError && error.status === 401) cookieStore.delete(AUTH_COOKIE);
     const status = error instanceof UpstreamApiError ? error.status : 500;

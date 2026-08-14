@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Authorization\WebPermissions;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -27,6 +28,7 @@ class AuthenticatedUserEndpointTest extends TestCase
             ->assertJsonPath('data.user.id', $user->id)
             ->assertJsonPath('data.user.email', $user->email)
             ->assertJsonPath('data.user_type', $factoryState)
+            ->assertJsonPath('data.permissions', WebPermissions::for($user->user_type))
             ->assertJsonPath('data.profile', $expectedProfile)
             ->assertJsonMissingPath('data.user.password');
     }

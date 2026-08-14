@@ -21,7 +21,11 @@ export async function POST(request: Request) {
       priority: "high",
     });
 
-    return NextResponse.json({ profile: session.data.profile, user: session.data.user });
+    return NextResponse.json({
+      profile: session.data.profile,
+      permissions: session.data.permissions,
+      user: session.data.user,
+    });
   } catch (error) {
     if (error instanceof UpstreamApiError) {
       return NextResponse.json({ message: error.message, errors: error.errors }, { status: error.status });

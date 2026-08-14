@@ -34,13 +34,13 @@ class AuthActionsTest extends TestCase
 
     public function test_login_action_returns_an_active_user_for_valid_credentials(): void
     {
-        $user = User::factory()->client()->create([
-            'email' => 'client@partyhug.test',
+        $user = User::factory()->company()->create([
+            'email' => 'company@partyhug.test',
             'password' => 'StrongPassword1',
         ]);
 
         $session = app(LoginAction::class)->execute(new LoginData(
-            email: ' CLIENT@PARTYHUG.TEST ',
+            email: ' COMPANY@PARTYHUG.TEST ',
             password: 'StrongPassword1',
         ));
 

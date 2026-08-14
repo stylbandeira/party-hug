@@ -2,11 +2,13 @@
 
 namespace App\Actions\Auth;
 
+use App\Authorization\WebPermissions;
 use App\DTOs\Auth\AuthenticatedSessionData;
 use App\DTOs\Auth\LoginData;
 use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 
 final class LoginAction
@@ -28,9 +30,15 @@ final class LoginAction
             throw new AuthenticationException('Invalid credentials.');
         }
 
+        Gate::forUser($user)->authorize('access-web');
+
+        $userType = $user->getAttribute('user_type');
+        $permissions = WebPermissions::for($userType);
+
         return new AuthenticatedSessionData(
             user: $user,
-            token: $user->createToken('party-hug-client')->plainTextToken,
+            token: $user->createToken('party-hug-web', $permissions)->plainTextToken,
+            permissions: $permissions,
         );
     }
 }
