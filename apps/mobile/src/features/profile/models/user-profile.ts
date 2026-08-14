@@ -8,7 +8,7 @@ export type UserProfile = {
   birthDate?: string;
   avatarUrl?: string;
   status?: 'active' | 'inactive';
-  userType?: 'admin' | 'company' | 'client';
+  userType?: 'admin' | 'company' | 'seller' | 'client';
 };
 
 export type UpdateUserProfile = Pick<UserProfile, 'name' | 'email' | 'phone' | 'cpf' | 'cnpj'>;

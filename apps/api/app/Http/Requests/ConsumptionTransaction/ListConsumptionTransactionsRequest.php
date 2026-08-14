@@ -3,9 +3,11 @@
 namespace App\Http\Requests\ConsumptionTransaction;
 
 use App\DTOs\ConsumptionTransaction\ListConsumptionTransactionsData;
-use App\Enums\UserType;
 use App\Models\ConsumptionCard;
+use App\Models\ConsumptionTransaction;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class ListConsumptionTransactionsRequest extends FormRequest
 {
@@ -13,11 +15,10 @@ class ListConsumptionTransactionsRequest extends FormRequest
     {
         $user = $this->user();
         $card = $this->route('card');
-        $userType = $user?->getAttribute('user_type');
 
-        return $user !== null
+        return $user instanceof User
             && $card instanceof ConsumptionCard
-            && ($userType === UserType::Admin || $user->getKey() === $card->user_id);
+            && Gate::forUser($user)->allows('viewAny', [ConsumptionTransaction::class, $card]);
     }
 
     /** @return array<string, mixed> */

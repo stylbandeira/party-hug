@@ -9,9 +9,9 @@ import { ProtectedRoute } from "@/features/auth/components/protected-route";
 import { useAuth } from "@/hooks/use-auth";
 import { APP_ROUTES } from "@/routes/app-routes";
 import { AdminIcon } from "./admin-icon";
-import { ADMIN_NAV_ITEMS } from "./admin-navigation";
+import { adminNavigationFor } from "./admin-navigation";
 
-const adminOnly = ["admin"] as const;
+const managementProfiles = ["admin", "company"] as const;
 
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -22,6 +22,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const navigationPath = pathname.startsWith("/historico") ? APP_ROUTES.adminHistory : pathname;
   const router = useRouter();
   const { user, logout } = useAuth();
+  const navigationItems = adminNavigationFor(user?.user_type ?? "company");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -47,6 +48,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (user?.user_type === "admin" && !pathname.startsWith(APP_ROUTES.adminCompanies) && !pathname.startsWith(APP_ROUTES.adminSellers) && !pathname.startsWith(APP_ROUTES.adminProfile)) {
+      router.replace(APP_ROUTES.adminCompanies);
+    }
+  }, [pathname, router, user?.user_type]);
+
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
@@ -58,7 +65,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ProtectedRoute allowedProfiles={adminOnly}>
+    <ProtectedRoute allowedProfiles={managementProfiles}>
       {user && (
         <div className="admin-shell">
           <button
@@ -76,7 +83,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <nav className="admin-nav">
-              {ADMIN_NAV_ITEMS.map((item) => {
+              {navigationItems.map((item) => {
                 const active = item.href === APP_ROUTES.admin
                   ? navigationPath === item.href
                   : navigationPath.startsWith(item.href);
@@ -101,7 +108,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </button>
               <div className="admin-header__context">
                 <span>Painel administrativo</span>
-                <strong>{ADMIN_NAV_ITEMS.find((item) => item.href === navigationPath || (item.href !== APP_ROUTES.admin && navigationPath.startsWith(item.href)))?.label ?? "Party Hug"}</strong>
+                <strong>{navigationItems.find((item) => item.href === navigationPath || (item.href !== APP_ROUTES.admin && navigationPath.startsWith(item.href)))?.label ?? "Party Hug"}</strong>
               </div>
               <ThemeToggle />
               <div className="admin-user" ref={userMenuRef}>

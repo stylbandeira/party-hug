@@ -7,6 +7,7 @@ describe("admin navigation", () => {
     expect(ADMIN_NAV_ITEMS.map(({ label, href }) => ({ label, href }))).toEqual([
       { label: "Home", href: APP_ROUTES.admin },
       { label: "Eventos", href: APP_ROUTES.adminEvents },
+      { label: "Produtos", href: APP_ROUTES.adminProducts },
       { label: "Histórico", href: APP_ROUTES.adminHistory },
       { label: "Relatórios", href: APP_ROUTES.adminReports },
       { label: "Perfil", href: APP_ROUTES.adminProfile },

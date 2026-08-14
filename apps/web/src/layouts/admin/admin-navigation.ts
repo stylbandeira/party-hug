@@ -1,10 +1,13 @@
 import { APP_ROUTES } from "../../routes/app-routes";
 
-export type AdminNavigationIcon = "home" | "calendar" | "history" | "reports" | "profile";
+import type { UserProfile } from "@/types/auth";
+
+export type AdminNavigationIcon = "home" | "calendar" | "products" | "companies" | "sellers" | "history" | "reports" | "profile";
 
 export const ADMIN_NAV_ITEMS = [
   { label: "Home", href: APP_ROUTES.admin, icon: "home" },
   { label: "Eventos", href: APP_ROUTES.adminEvents, icon: "calendar" },
+  { label: "Produtos", href: APP_ROUTES.adminProducts, icon: "products" },
   { label: "Histórico", href: APP_ROUTES.adminHistory, icon: "history" },
   { label: "Relatórios", href: APP_ROUTES.adminReports, icon: "reports" },
   { label: "Perfil", href: APP_ROUTES.adminProfile, icon: "profile" },
@@ -13,3 +16,13 @@ export const ADMIN_NAV_ITEMS = [
   href: string;
   icon: AdminNavigationIcon;
 }>;
+
+export const PLATFORM_ADMIN_NAV_ITEMS = [
+  { label: "Estabelecimentos", href: APP_ROUTES.adminCompanies, icon: "companies" },
+  { label: "Vendedores", href: APP_ROUTES.adminSellers, icon: "sellers" },
+  { label: "Perfil", href: APP_ROUTES.adminProfile, icon: "profile" },
+] as const;
+
+export function adminNavigationFor(profile: UserProfile) {
+  return profile === "admin" ? PLATFORM_ADMIN_NAV_ITEMS : ADMIN_NAV_ITEMS;
+}

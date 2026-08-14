@@ -23,7 +23,9 @@ function parseSession(value: string | null): AuthSession | undefined {
       'name' in session.user &&
       typeof session.user.name === 'string' &&
       'email' in session.user &&
-      typeof session.user.email === 'string'
+      typeof session.user.email === 'string' &&
+      'profile' in session.user &&
+      typeof session.user.profile === 'string'
     ) {
       return session as AuthSession;
     }

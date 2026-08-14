@@ -11,13 +11,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use InvalidArgumentException;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'user_type', 'cpf', 'rg', 'cnpj', 'phone', 'status'])]
+#[Fillable(['name', 'email', 'password', 'user_type', 'cpf', 'rg', 'cnpj', 'phone', 'status', 'company_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -33,8 +34,8 @@ class User extends Authenticatable
                 throw new InvalidArgumentException('A valid user type is required.');
             }
 
-            if (in_array($userType, [UserType::Admin, UserType::Client], true) && ! $user->cpf) {
-                throw new InvalidArgumentException('CPF is required for admin and client users.');
+            if (in_array($userType, [UserType::Admin, UserType::Seller, UserType::Client], true) && ! $user->cpf) {
+                throw new InvalidArgumentException('CPF is required for admin, seller and client users.');
             }
 
             if ($userType === UserType::Company && ! $user->cpf && ! $user->cnpj) {
@@ -81,6 +82,18 @@ class User extends Authenticatable
     public function createdEvents(): HasMany
     {
         return $this->hasMany(Event::class, 'created_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'company_id');
+    }
+
+    /** @return HasMany<User, $this> */
+    public function sellers(): HasMany
+    {
+        return $this->hasMany(self::class, 'company_id');
     }
 
     /** @return HasMany<ConsumptionCard, $this> */

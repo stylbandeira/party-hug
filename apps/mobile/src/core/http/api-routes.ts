@@ -16,6 +16,12 @@ export const API_ENDPOINTS = {
   },
   me: '/me',
   profile: '/profile',
+  seller: {
+    events: '/seller/events',
+    products: (eventId: string) => `/seller/events/${encodeURIComponent(eventId)}/products`,
+    findCard: (eventId: string, code: string) => `/seller/cards/find?event_id=${encodeURIComponent(eventId)}&code=${encodeURIComponent(code)}`,
+    charge: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/transactions`,
+  },
 } as const;
 
 /** Authentication API integration is enabled; remaining feature services stay explicitly mocked. */

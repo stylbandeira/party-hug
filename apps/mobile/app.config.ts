@@ -54,6 +54,10 @@ const config: ExpoConfig = {
       },
     ],
     'expo-image',
+    [
+      'expo-camera',
+      { cameraPermission: 'Permita que o Party Hug leia o QR Code do cartão.', barcodeScannerEnabled: true },
+    ],
   ],
   web: {
     favicon: './assets/images/favicon.png',

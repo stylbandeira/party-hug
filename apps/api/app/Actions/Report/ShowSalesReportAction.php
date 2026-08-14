@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\DB;
 
 final class ShowSalesReportAction
 {
-    public function execute(SalesReportFiltersData $filters): SalesReportData
+    public function execute(SalesReportFiltersData $filters, ?int $companyId): SalesReportData
     {
-        $base = $this->baseQuery($filters);
+        $base = $this->baseQuery($filters, $companyId);
         $byProduct = $this->groups(
             (clone $base)
                 ->join('event_products', 'event_products.id', '=', 'items.event_product_id')
@@ -51,11 +51,13 @@ final class ShowSalesReportAction
         );
     }
 
-    private function baseQuery(SalesReportFiltersData $filters): Builder
+    private function baseQuery(SalesReportFiltersData $filters, ?int $companyId): Builder
     {
         return DB::table('consumption_transaction_items as items')
             ->join('consumption_transactions as transactions', 'transactions.id', '=', 'items.consumption_transaction_id')
             ->join('consumption_cards as cards', 'cards.id', '=', 'transactions.consumption_card_id')
+            ->join('events as company_events', 'company_events.id', '=', 'cards.event_id')
+            ->when($companyId, fn (Builder $query, int $id): Builder => $query->where('company_events.created_by', $id))
             ->when($filters->dateFrom, fn (Builder $query, $date): Builder => $query->whereDate('transactions.occurred_at', '>=', $date->format('Y-m-d')))
             ->when($filters->dateTo, fn (Builder $query, $date): Builder => $query->whereDate('transactions.occurred_at', '<=', $date->format('Y-m-d')))
             ->when($filters->eventId, fn (Builder $query, int $eventId): Builder => $query->where('cards.event_id', $eventId))

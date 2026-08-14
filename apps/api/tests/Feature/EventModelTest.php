@@ -39,7 +39,7 @@ class EventModelTest extends TestCase
         $client = User::factory()->client()->create();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only admin users can create events.');
+        $this->expectExceptionMessage('Only admin and company users can create events.');
 
         Event::factory()->for($client, 'creator')->create();
     }

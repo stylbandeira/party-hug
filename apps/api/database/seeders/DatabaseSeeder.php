@@ -25,6 +25,12 @@ class DatabaseSeeder extends Seeder
             'email' => 'company@partyhug.test',
         ]);
 
+        User::factory()->seller()->create([
+            'name' => 'Party Hug Seller',
+            'email' => 'seller@partyhug.test',
+            'company_id' => User::query()->where('email', 'company@partyhug.test')->value('id'),
+        ]);
+
         User::factory()->client()->create([
             'name' => 'Party Hug Client',
             'email' => 'client@partyhug.test',

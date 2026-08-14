@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Event;
 
 use App\Actions\Event\ListEventHistoryAction;
+use App\Enums\UserType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Event\ListEventHistoryRequest;
 use App\Http\Resources\EventHistoryResource;
@@ -12,6 +13,11 @@ final class ListEventHistoryController extends Controller
 {
     public function __invoke(ListEventHistoryRequest $request, ListEventHistoryAction $action): AnonymousResourceCollection
     {
-        return EventHistoryResource::collection($action->execute($request->toDto()));
+        $user = $request->user();
+        $companyId = $user->getAttribute('user_type') === UserType::Company
+            ? (int) $user->getAuthIdentifier()
+            : null;
+
+        return EventHistoryResource::collection($action->execute($request->toDto(), $companyId));
     }
 }

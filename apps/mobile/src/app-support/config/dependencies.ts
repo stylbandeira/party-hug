@@ -16,6 +16,8 @@ import { createPersistentCardSelectionService } from '@/features/home/services/p
 import { mockProfileService } from '@/features/profile/mocks/mock-profile-service';
 import { ProfileApiService } from '@/features/profile/services/profile-api-service';
 import type { ProfileService } from '@/features/profile/services/profile-service';
+import { SellerApiService } from '@/features/seller/services/seller-api-service';
+import type { SellerService } from '@/features/seller/services/seller-service';
 
 type Dependencies = {
   authService: AuthService;
@@ -24,6 +26,7 @@ type Dependencies = {
   historyService: HistoryService;
   profileService: ProfileService;
   sessionService: SessionService;
+  sellerService?: SellerService;
 };
 
 const sessionService = createPersistentSessionService(secureKeyValueStorage);
@@ -40,6 +43,7 @@ function createApiDependencies() {
   return {
     authService: new AuthApiService(client),
     profileService: new ProfileApiService(client),
+    sellerService: new SellerApiService(client),
   };
 }
 
@@ -55,4 +59,5 @@ export const dependencies: Dependencies = {
   historyService: mockHistoryService,
   profileService: apiDependencies?.profileService ?? mockProfileService,
   sessionService,
+  sellerService: apiDependencies?.sellerService,
 };

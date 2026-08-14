@@ -11,6 +11,7 @@ import type { UserProfile } from "@/types/auth";
 const profileNames = {
   admin: "Administrador",
   company: "Empresa",
+  seller: "Vendedor",
   client: "Cliente",
 };
 

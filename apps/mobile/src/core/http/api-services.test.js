@@ -29,7 +29,12 @@ describe('API services', () => {
 
     await expect(service.login(credentials)).resolves.toEqual({
       token: 'token',
-      user: { id: '42', name: 'Pessoa', email: 'pessoa@partyhug.test' },
+      user: {
+        id: '42',
+        name: 'Pessoa',
+        email: 'pessoa@partyhug.test',
+        profile: 'client',
+      },
     });
 
     expect(client.request).toHaveBeenCalledWith(API_ENDPOINTS.auth.login, {
@@ -64,7 +69,12 @@ describe('API services', () => {
       phone: '(81) 99999-9999',
     })).resolves.toEqual({
       token: 'registered-token',
-      user: { id: '7', name: 'Cliente', email: 'cliente@partyhug.test' },
+      user: {
+        id: '7',
+        name: 'Cliente',
+        email: 'cliente@partyhug.test',
+        profile: 'client',
+      },
     });
 
     expect(client.request).toHaveBeenNthCalledWith(1, API_ENDPOINTS.auth.register, {

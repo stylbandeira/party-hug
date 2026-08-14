@@ -42,8 +42,11 @@ function RootNavigator() {
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Protected guard={session !== undefined}>
+      <Stack.Protected guard={session !== undefined && session.user.profile === 'client'}>
         <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={session?.user.profile === 'seller'}>
+        <Stack.Screen name="(seller)" />
       </Stack.Protected>
     </Stack>
   );

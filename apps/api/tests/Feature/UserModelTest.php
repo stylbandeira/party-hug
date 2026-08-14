@@ -35,14 +35,14 @@ class UserModelTest extends TestCase
         $this->assertSame(UserStatus::Inactive, $user->status);
     }
 
-    public function test_admin_and_client_require_cpf(): void
+    public function test_admin_seller_and_client_require_cpf(): void
     {
-        foreach ([UserType::Admin, UserType::Client] as $type) {
+        foreach ([UserType::Admin, UserType::Seller, UserType::Client] as $type) {
             try {
                 User::factory()->create(['user_type' => $type, 'cpf' => null]);
                 $this->fail("A {$type->value} user without CPF was persisted.");
             } catch (InvalidArgumentException $exception) {
-                $this->assertSame('CPF is required for admin and client users.', $exception->getMessage());
+                $this->assertSame('CPF is required for admin, seller and client users.', $exception->getMessage());
             }
         }
     }
