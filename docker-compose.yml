@@ -169,7 +169,7 @@ services:
     networks: [party-hug]
     restart: unless-stopped
 
-  bootstrap-mobile:
+  bootstrap-users-mobile:
     build:
       context: .
       dockerfile: docker/mobile/Dockerfile
@@ -177,31 +177,68 @@ services:
     working_dir: /workspace
     entrypoint: ["/usr/local/bin/bootstrap-mobile"]
     volumes:
-      - ./apps/mobile:/workspace
+      - ./apps/users-mobile:/workspace
     networks: [party-hug]
     restart: "no"
 
-  mobile:
+  users-mobile:
     build:
       context: .
       dockerfile: docker/mobile/Dockerfile
     working_dir: /app
     entrypoint: ["/usr/local/bin/start-mobile"]
     ports:
-      - "${MOBILE_METRO_PORT:-8081}:8081"
-      - "19000:19000"
-      - "19001:19001"
-      - "19002:19002"
+      - "${USERS_MOBILE_METRO_PORT:-8081}:8081"
     environment:
       EXPO_NO_TELEMETRY: "1"
+      EXPO_PORT: "8081"
       REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_LAN_IP:-localhost}
       EXPO_PUBLIC_DATA_SOURCE: ${EXPO_PUBLIC_DATA_SOURCE:-mock}
       EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-http://10.0.2.2:8000/api}
     volumes:
-      - ./apps/mobile:/app
-      - expo-cache:/root/.expo
+      - ./apps/users-mobile:/app
+      - users-expo-cache:/root/.expo
     depends_on:
-      bootstrap-mobile:
+      bootstrap-users-mobile:
+        condition: service_completed_successfully
+      nginx:
+        condition: service_started
+    networks: [party-hug]
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+  bootstrap-admin-mobile:
+    build:
+      context: .
+      dockerfile: docker/mobile/Dockerfile
+    user: root
+    working_dir: /workspace
+    entrypoint: ["/usr/local/bin/bootstrap-mobile"]
+    volumes:
+      - ./apps/admin-mobile:/workspace
+    networks: [party-hug]
+    restart: "no"
+
+  admin-mobile:
+    build:
+      context: .
+      dockerfile: docker/mobile/Dockerfile
+    working_dir: /app
+    entrypoint: ["/usr/local/bin/start-mobile"]
+    ports:
+      - "${ADMIN_MOBILE_METRO_PORT:-8082}:8082"
+    environment:
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_PORT: "8082"
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_LAN_IP:-localhost}
+      EXPO_PUBLIC_DATA_SOURCE: ${EXPO_PUBLIC_DATA_SOURCE:-mock}
+      EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-http://10.0.2.2:8000/api}
+    volumes:
+      - ./apps/admin-mobile:/app
+      - admin-expo-cache:/root/.expo
+    depends_on:
+      bootstrap-admin-mobile:
         condition: service_completed_successfully
       nginx:
         condition: service_started
@@ -214,7 +251,8 @@ volumes:
   postgres-data:
   redis-data:
   web-next-cache:
-  expo-cache:
+  users-expo-cache:
+  admin-expo-cache:
 
 networks:
   party-hug:

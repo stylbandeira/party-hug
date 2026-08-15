@@ -16,12 +16,17 @@ describe("Party Hug brand assets", () => {
     expect(existsSync(resolve(root, asset))).toBe(true);
   });
 
-  it("uses the current Mobile logo in every Web entry point", () => {
-    const mobileLogoHash = fileHash(resolve(root, "../mobile/assets/logos/party-hug-icon-transparent.png"));
+  it.each(["users-mobile", "admin-mobile"])(
+    "uses the current %s logo in every Web entry point",
+    (mobileApp) => {
+      const mobileLogoHash = fileHash(
+        resolve(root, `../${mobileApp}/assets/logos/party-hug-icon-transparent.png`),
+      );
 
-    expect(fileHash(resolve(root, "public/brand/party-hug-icon.png"))).toBe(mobileLogoHash);
-    expect(fileHash(resolve(root, "src/app/icon.png"))).toBe(mobileLogoHash);
-  });
+      expect(fileHash(resolve(root, "public/brand/party-hug-icon.png"))).toBe(mobileLogoHash);
+      expect(fileHash(resolve(root, "src/app/icon.png"))).toBe(mobileLogoHash);
+    },
+  );
 
   it("supports complete, icon-only, light and dark logo variants", () => {
     const component = readFileSync(resolve(root, "src/components/brand-logo.tsx"), "utf8");

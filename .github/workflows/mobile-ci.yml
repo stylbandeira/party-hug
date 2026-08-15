@@ -8,7 +8,8 @@ on:
     branches:
       - main
     paths:
-      - "apps/mobile/**"
+      - "apps/users-mobile/**"
+      - "apps/admin-mobile/**"
       - "docker/mobile/**"
       - ".github/workflows/mobile-ci.yml"
   workflow_dispatch:
@@ -26,9 +27,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [users-mobile, admin-mobile]
+
     defaults:
       run:
-        working-directory: apps/mobile
+        working-directory: apps/${{ matrix.app }}
         shell: bash
 
     env:
@@ -46,7 +52,7 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
+          cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
 
       - name: Install dependencies
         run: npm ci
