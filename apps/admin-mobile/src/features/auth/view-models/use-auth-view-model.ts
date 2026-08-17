@@ -30,6 +30,7 @@ export function getAuthenticationErrorMessage(error: unknown) {
   }
 
   if (error.status === 401) return 'E-mail ou senha inválidos.';
+  if (error.status === 422) return getRegistrationValidationMessage(error.errors);
   if (error.code === 'timeout') {
     return 'A API não respondeu. Confirme se o aparelho e o servidor estão na mesma rede.';
   }
@@ -38,6 +39,31 @@ export function getAuthenticationErrorMessage(error: unknown) {
   }
 
   return 'Não foi possível entrar agora. Tente novamente em instantes.';
+}
+
+function getRegistrationValidationMessage(errors: Record<string, string[]> | undefined) {
+  const emailError = errors?.email?.[0];
+  if (emailError) {
+    return /taken|cadastrad|uso/i.test(emailError)
+      ? 'Este e-mail já está cadastrado. Se a tentativa anterior expirou, tente entrar com a mesma senha.'
+      : 'Confira o e-mail informado.';
+  }
+
+  const cpfError = errors?.cpf?.[0];
+  if (cpfError) {
+    return /taken|cadastrad|uso/i.test(cpfError)
+      ? 'Este CPF já está cadastrado. Tente entrar com a conta existente.'
+      : 'Confira o CPF informado.';
+  }
+
+  if (errors?.password?.length) {
+    return 'A senha deve ter ao menos 8 caracteres, com maiúscula, minúscula, número e símbolo.';
+  }
+  if (errors?.password_confirmation?.length) return 'A confirmação da senha não confere.';
+  if (errors?.name?.length) return 'Confira o nome informado.';
+  if (errors?.phone?.length) return 'Confira o telefone informado.';
+
+  return 'Não foi possível concluir o cadastro. Confira os dados informados.';
 }
 
 export function useAuthViewModel(service: AuthService = dependencies.authService) {
