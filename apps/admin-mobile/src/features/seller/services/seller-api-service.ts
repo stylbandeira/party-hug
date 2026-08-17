@@ -10,6 +10,7 @@ export class SellerApiService implements SellerService {
   async respondToInvitation(invitationId: string, response: 'accepted' | 'rejected') { await this.client.request(API_ENDPOINTS.seller.invitation(invitationId), { method: 'PATCH', body: { response } }); }
   async getProducts(eventId: string) { const response = await this.client.request<{ data: (Omit<SellerProduct, 'id'> & { id: string | number })[] }>(API_ENDPOINTS.seller.products(eventId)); return response.data.map((row) => ({ ...row, id: String(row.id) })); }
   async createOrder(eventId: string, idempotencyKey: string, items: SellerOrderItemInput[]) { const response = await this.client.request<{ data: SellerOrder }>(API_ENDPOINTS.seller.orders(eventId), { method: 'POST', body: { idempotency_key: idempotencyKey, items } }); return response.data; }
+  async getSales() { const response = await this.client.request<{ data: SellerOrder[] }>(API_ENDPOINTS.seller.sales); return response.data; }
   async createCheckoutSession(orderId: string) { const response = await this.client.request<{ data: CheckoutSession }>(API_ENDPOINTS.seller.checkoutSessions(orderId), { method: 'POST' }); return response.data; }
   async getCheckoutSession(sessionId: string) { const response = await this.client.request<{ data: CheckoutSession }>(API_ENDPOINTS.seller.checkoutSession(sessionId)); return response.data; }
   async cancelCheckoutSession(sessionId: string) { await this.client.request(API_ENDPOINTS.seller.checkoutSession(sessionId), { method: 'DELETE' }); }

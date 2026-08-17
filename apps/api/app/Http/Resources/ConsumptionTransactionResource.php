@@ -16,9 +16,14 @@ class ConsumptionTransactionResource extends JsonResource
         $occurredAt = $this->getAttribute('occurred_at');
 
         return [
-            'id' => $this->getKey(),
+            'id' => $this->public_id ?? $this->getKey(),
             'card_id' => $this->consumption_card_id,
+            'order_id' => $this->seller_order_id,
             'total_amount' => $this->total_amount,
+            'balance_used' => $this->balance_used,
+            'excess_amount' => $this->excess_amount,
+            'initial_status' => $this->initial_status,
+            'status' => $this->final_status,
             'occurred_at' => $occurredAt instanceof CarbonInterface ? $occurredAt->toISOString() : null,
             'items' => ConsumptionTransactionItemResource::collection($this->items),
         ];

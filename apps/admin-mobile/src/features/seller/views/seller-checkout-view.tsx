@@ -51,13 +51,7 @@ export function SellerCheckoutView() {
     }, 2_000);
     return () => clearInterval(timer);
   }, [service, session?.id, session?.status]);
-  useEffect(() => {
-    if (session?.status !== 'completed') return;
-    clearCart();
-    Alert.alert('Pagamento confirmado', 'O pedido foi pago com sucesso.', [
-      { text: 'Concluir', onPress: () => router.replace('/sale') },
-    ]);
-  }, [clearCart, router, session?.status]);
+  useEffect(() => { if (session?.status === 'completed') clearCart(); }, [clearCart, session?.status]);
 
   const expired = session?.status === 'expired' || (session ? new Date(session.expires_at).getTime() <= now : false);
   const secondsLeft = useMemo(() => session ? Math.max(0, Math.ceil((new Date(session.expires_at).getTime() - now) / 1_000)) : 0, [now, session]);
@@ -75,6 +69,16 @@ export function SellerCheckoutView() {
   if (!service) return <View style={styles.center}><ThemedText>Integração com a API indisponível.</ThemedText></View>;
   if (busy && !session) return <View style={styles.center}><LoadingIndicator label="Gerando checkout seguro…" size="large" /></View>;
 
+  if (session?.status === 'completed') return <ScrollView contentContainerStyle={styles.container}>
+    <AppCard accessibilityRole="summary" style={styles.checkoutCard}>
+      <ThemedText type="subtitle" themeColor="success">Pagamento aprovado</ThemedText>
+      <ThemedText type="title">{formatBRL(Number(session.total))}</ThemedText>
+      <ThemedText>Pedido {session.order_id}</ThemedText>
+      {session.operation && <ThemedText type="small">Transação {session.operation.id}</ThemedText>}
+    </AppCard>
+    <AppButton label="Iniciar nova venda" onPress={() => router.replace('/sale')} />
+  </ScrollView>;
+
   return <ScrollView contentContainerStyle={styles.container}>
     <View style={styles.header}><ThemedText type="subtitle">Checkout</ThemedText><ThemedText type="small" themeColor="muted">Pedido {orderId}</ThemedText></View>
     <AppCard style={styles.checkoutCard}>
@@ -82,11 +86,11 @@ export function SellerCheckoutView() {
       {session?.qr_code_payload && !expired && <View accessibilityLabel="QR Code para pagamento" accessibilityRole="image" style={styles.qrCode}>
         <QRCode backgroundColor="#ffffff" color="#000000" ecl="M" quietZone={tokens.spacing.sm} size={qrSize} value={session.qr_code_payload} />
       </View>}
-      {expired ? <View style={styles.status}><ThemedText accessibilityRole="alert" type="subtitle" themeColor="danger">Sessão expirada</ThemedText><ThemedText themeColor="muted">Gere uma nova sessão para o mesmo pedido.</ThemedText></View> : <View style={styles.status}><LoadingIndicator label="Aguardando pagamento…" /><ThemedText type="small" themeColor="muted">Expira em {secondsLeft}s</ThemedText></View>}
+      {expired ? <View style={styles.status}><ThemedText accessibilityRole="alert" type="subtitle" themeColor="danger">Sessão expirada</ThemedText><ThemedText themeColor="muted">Gere uma nova sessão para o mesmo pedido.</ThemedText></View> : session?.failure_reason ? <View style={styles.status}><ThemedText accessibilityRole="alert" type="subtitle" themeColor="danger">Pagamento recusado</ThemedText><ThemedText>{session.failure_reason}</ThemedText><ThemedText type="small" themeColor="muted">O cliente pode corrigir o motivo e tentar novamente com este checkout.</ThemedText></View> : <View style={styles.status}><LoadingIndicator label="Aguardando pagamento…" /><ThemedText type="small" themeColor="muted">Expira em {secondsLeft}s</ThemedText></View>}
       <View style={styles.total}><ThemedText themeColor="muted">Total do pedido</ThemedText><ThemedText type="title">{formatBRL(Number(session?.total ?? 0))}</ThemedText></View>
     </AppCard>
     {expired && <AppButton label="Gerar nova sessão" loading={busy} onPress={() => void generateSession()} />}
-    <AppButton label="Cancelar checkout" variant="danger" disabled={busy || session?.status === 'completed'} onPress={cancel} />
+    <AppButton label="Cancelar checkout" variant="danger" disabled={busy} onPress={cancel} />
     <ThemedText type="small" themeColor="muted" style={styles.centerText}>A aproximação por NFC estará disponível futuramente.</ThemedText>
   </ScrollView>;
 }

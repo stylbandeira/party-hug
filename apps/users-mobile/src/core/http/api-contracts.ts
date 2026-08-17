@@ -71,7 +71,7 @@ export type ApiConsumptionCard = {
   event: {
     id: number | string;
     name: string;
-    venue_name: string;
+    venue_name?: string;
   };
   user: { name: string };
 };

@@ -15,7 +15,12 @@ export const API_ENDPOINTS = {
     detail: (eventId: string) => `/consumption-events/${encodeURIComponent(eventId)}`,
     list: '/consumption-events',
   },
+  checkout: {
+    detail: (token: string) => `/checkout-sessions/${encodeURIComponent(token)}`,
+    authorize: (token: string) => `/checkout-sessions/${encodeURIComponent(token)}/authorize`,
+  },
   me: '/me',
+  myPayments: '/me/payments',
   profile: '/profile',
   seller: {
     invitations: '/seller/invitations',

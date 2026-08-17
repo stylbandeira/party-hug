@@ -9,6 +9,7 @@ const paths: Record<AdminIconName, React.ReactNode> = {
   companies: <><path d="M3 21h18M5 21V6l7-3 7 3v15"/><path d="M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></>,
   sellers: <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0M18 8h4M20 6v4"/></>,
   history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>,
+  operations: <><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></>,
   reports: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
   profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,

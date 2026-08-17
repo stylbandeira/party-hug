@@ -11,7 +11,7 @@ final class ShowCheckoutSessionController extends Controller
 {
     public function __invoke(CheckoutSession $checkoutSession): CheckoutSessionResource
     {
-        $checkoutSession->load('order');
+        $checkoutSession->load(['order', 'transaction']);
         $order = $checkoutSession->getRelation('order');
         abort_unless($order instanceof SellerOrder && (int) $order->getAttribute('seller_id') === (int) request()->user()->getKey(), 404);
 

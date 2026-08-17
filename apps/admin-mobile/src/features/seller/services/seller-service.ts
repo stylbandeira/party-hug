@@ -6,6 +6,7 @@ export interface SellerService {
   respondToInvitation(invitationId: string, response: 'accepted' | 'rejected'): Promise<void>;
   getProducts(eventId: string): Promise<SellerProduct[]>;
   createOrder(eventId: string, idempotencyKey: string, items: SellerOrderItemInput[]): Promise<SellerOrder>;
+  getSales(): Promise<SellerOrder[]>;
   createCheckoutSession(orderId: string): Promise<CheckoutSession>;
   getCheckoutSession(sessionId: string): Promise<CheckoutSession>;
   cancelCheckoutSession(sessionId: string): Promise<void>;

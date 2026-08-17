@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'public_id', 'seller_order_id', 'token_hash', 'token_ciphertext', 'status',
     'expires_at', 'used_at', 'cancelled_at', 'consumption_transaction_id',
+    'last_failure_reason', 'failed_at',
 ])]
 final class CheckoutSession extends Model
 {
@@ -36,6 +37,7 @@ final class CheckoutSession extends Model
             'expires_at' => 'immutable_datetime',
             'used_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
+            'failed_at' => 'immutable_datetime',
         ];
     }
 }

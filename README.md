@@ -1,13 +1,31 @@
 # Party Hug — bootstrap automático
 
-Este pacote mantém quatro projetos: API, Web e dois aplicativos Expo independentes.
+Este monorepositório mantém quatro aplicações integradas: API, Web, Mobile
+Cliente e Mobile Vendedor.
 
 ## Documentação dos projetos
 
 - [API — Laravel](apps/api/README.md)
 - [Web — Next.js](apps/web/README.md)
-- [Users Mobile — Expo](apps/users-mobile/README.md)
-- [Admin Mobile — Expo](apps/admin-mobile/README.md)
+- [Mobile Cliente — Expo](apps/users-mobile/README.md) — cartões, histórico e autorização de pagamentos.
+- [Mobile Vendedor — Expo](apps/admin-mobile/README.md) — eventos, pedidos e checkout por QR Code.
+- [Fluxo integrado de pedido e pagamento](docs/payment-flow.md)
+
+## Arquitetura
+
+```text
+Web ───────────────┐
+                   │ administração e consultas
+Mobile Vendedor ───┼──> API Laravel ──> PostgreSQL / Redis
+                   │ pedidos e checkout
+Mobile Cliente ────┘ autorização e histórico
+```
+
+A API é a fonte de verdade e aplica autorização, escopo por estabelecimento,
+regras financeiras e persistência. O Web é a interface administrativa. O Mobile
+Vendedor cria a venda e apresenta o QR Code; o Mobile Cliente seleciona seu
+cartão e confirma o pagamento. Os aplicativos são independentes e não devem ser
+instalados ou configurados como se fossem o mesmo produto.
 
 ## Único comando necessário
 
@@ -15,15 +33,17 @@ Este pacote mantém quatro projetos: API, Web e dois aplicativos Expo independen
 docker compose up -d --build
 ```
 
-Na primeira execução, o Docker cria Laravel 13, Next.js e Expo, instala dependências, configura PostgreSQL/Redis/Mailpit, gera a chave do Laravel, executa migrations e inicia todos os serviços.
+Na primeira execução, o Docker prepara Laravel 13, Next.js e os dois aplicativos
+Expo, instala dependências, configura PostgreSQL/Redis/Mailpit, gera a chave do
+Laravel, executa migrations e inicia todos os serviços.
 
 ## Endereços
 
 - API: http://localhost:8000
 - Health: http://localhost:8000/api/health
 - Web: http://localhost:3000
-- Users Mobile/Metro: http://localhost:8081
-- Admin Mobile/Metro: http://localhost:8082
+- Mobile Cliente/Metro: http://localhost:8081
+- Mobile Vendedor/Metro: http://localhost:8082
 - Mailpit: http://localhost:8025
 
 Acompanhe a instalação com:
@@ -48,7 +68,7 @@ Os projetos não são recriados porque os scripts verificam a existência de `ar
 O endereço padrão da API nos apps é `http://10.0.2.2:8000/api`, adequado ao
 Android Emulator. Para aparelho físico, altere `EXPO_PUBLIC_API_URL` e
 `HOST_LAN_IP` no `.env` da raiz para o IP local do computador e reinicie
-`users-mobile` e `admin-mobile`.
+`users-mobile` (Cliente) e `admin-mobile` (Vendedor).
 
 ## Reset completo
 
@@ -104,7 +124,8 @@ Esta versão corrige:
 Se o Web já foi criado, preserve `apps/web`.
 
 Os aplicativos Expo atuais ficam em diretórios separados e podem ser iniciados
-simultaneamente:
+simultaneamente. `users-mobile` é o Mobile Cliente e `admin-mobile` é o Mobile
+Vendedor:
 
 ```bash
 docker compose up -d --build users-mobile admin-mobile
