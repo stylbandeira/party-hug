@@ -23,8 +23,8 @@ final class ListOperationalPaymentsController extends Controller
             ->when($data->sellerId, fn (Builder $query, int $id) => $query->where('seller_id', $id))
             ->when($data->search, function (Builder $query, string $search): void {
                 $term = trim($search);
-                $query->where(fn (Builder $fields) => $fields->whereRaw('LOWER(public_id) LIKE ?', ['%'.mb_strtolower($term).'%'])
-                    ->orWhereHas('checkoutSessions.transaction', fn (Builder $transaction) => $transaction->whereRaw('LOWER(public_id) LIKE ?', ['%'.mb_strtolower($term).'%'])));
+                $query->where(fn (Builder $fields) => $fields->whereRaw('LOWER(CAST(public_id AS TEXT)) LIKE ?', ['%'.mb_strtolower($term).'%'])
+                    ->orWhereHas('checkoutSessions.transaction', fn (Builder $transaction) => $transaction->whereRaw('LOWER(CAST(public_id AS TEXT)) LIKE ?', ['%'.mb_strtolower($term).'%'])));
             })
             ->when($data->status, function (Builder $query, string $status): void {
                 if ($status === 'payment_failed') {
