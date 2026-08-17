@@ -21,7 +21,7 @@ describe('authentication error presentation', () => {
   it('identifies request timeouts', () => {
     expect(
       getAuthenticationErrorMessage(new ApiClientError('Timed out', 'timeout')),
-    ).toBe('A conexão demorou demais. Tente novamente.');
+    ).toBe('A API não respondeu. Confirme se o aparelho e o servidor estão na mesma rede.');
   });
 
   it('uses a safe message for unexpected errors', () => {

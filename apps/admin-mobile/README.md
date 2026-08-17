@@ -91,7 +91,11 @@ senhas, tokens ou chaves privadas. Credenciais de publicação e assinatura deve
 ficar nos mecanismos seguros do EAS/lojas, fora do Git.
 
 No Android Emulator, `10.0.2.2` acessa o computador host. Em aparelho físico,
-use o IP LAN do computador, por exemplo `http://192.168.0.10:8000/api`. Os
+o app troca automaticamente `10.0.2.2` pelo IP LAN anunciado pelo Metro. Essa
+descoberta exige que o aparelho e o computador estejam na mesma rede. Também é
+possível informar o IP explicitamente, por exemplo
+`http://192.168.0.10:8000/api`. O túnel do Expo publica apenas o Metro e não
+publica automaticamente a API local. Os
 domínios presentes nos exemplos de homologação e produção são referências de
 configuração e devem ser substituídos pelos endpoints oficiais de cada ambiente.
 

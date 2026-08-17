@@ -25,6 +25,11 @@ class RegisterEndpointTest extends TestCase
             '11144477735',
             null,
         ];
+        yield 'seller with CPF' => [
+            ['user_type' => 'seller', 'cpf' => '529.982.247-25'],
+            '52998224725',
+            null,
+        ];
         yield 'company with CPF' => [
             ['user_type' => 'company', 'cpf' => '529.982.247-25'],
             '52998224725',
