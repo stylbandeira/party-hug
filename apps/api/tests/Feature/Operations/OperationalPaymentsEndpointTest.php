@@ -37,7 +37,7 @@ final class OperationalPaymentsEndpointTest extends TestCase
             ->assertJsonPath('summary.orders_count', 2)->assertJsonPath('summary.refused_payments', 1);
         $this->getJson("/api/operations/orders?event_id={$firstEvent->id}&seller_id={$firstSeller->id}&status=paid")
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $paidOrder->public_id)
-            ->assertJsonPath('summary.total_sold', '120');
+            ->assertJsonPath('summary.total_sold', '120.00');
         $this->getJson('/api/operations/orders?status=payment_failed')
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $failedOrder->public_id)
             ->assertJsonPath('data.0.failure.reason', 'Saldo insuficiente.');
@@ -60,7 +60,7 @@ final class OperationalPaymentsEndpointTest extends TestCase
         $this->withToken($token)->getJson('/api/operations/orders')->assertForbidden();
         $this->withToken($token)->postJson('/api/impersonation', ['company_id' => $company->id])->assertOk();
         $this->withToken($token)->getJson('/api/operations/orders')
-            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('summary.total_sold', '25');
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('summary.total_sold', '25.00');
     }
 
     private function paidOrder(User $company, User $seller, Event $event, string $total, $createdAt): array

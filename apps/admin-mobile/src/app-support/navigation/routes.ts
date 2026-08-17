@@ -12,5 +12,5 @@ export const ROUTES = {
   historyDetails: ({ eventId }: HistoryDetailsParams): Href => ({
     pathname: '/history/[eventId]',
     params: { eventId },
-  }),
+  } as unknown as Href),
 } as const;

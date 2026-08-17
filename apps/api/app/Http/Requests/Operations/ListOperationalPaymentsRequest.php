@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Operations;
 
+use App\DTOs\Operations\ListOperationalPaymentsData;
 use App\Enums\SellerOrderStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,5 +26,31 @@ final class ListOperationalPaymentsRequest extends FormRequest
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ];
+    }
+
+    public function toDto(): ListOperationalPaymentsData
+    {
+        return new ListOperationalPaymentsData(
+            dateFrom: $this->stringOrNull('date_from'),
+            dateTo: $this->stringOrNull('date_to'),
+            eventId: $this->integerOrNull('event_id'),
+            sellerId: $this->integerOrNull('seller_id'),
+            status: $this->stringOrNull('status'),
+            search: $this->stringOrNull('search'),
+            page: $this->integer('page', 1),
+            perPage: $this->integer('per_page', 20),
+        );
+    }
+
+    private function integerOrNull(string $key): ?int
+    {
+        return $this->filled($key) ? $this->integer($key) : null;
+    }
+
+    private function stringOrNull(string $key): ?string
+    {
+        $value = $this->input($key);
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 }
