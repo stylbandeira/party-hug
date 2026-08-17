@@ -56,4 +56,44 @@ describe('runtime data source configuration', () => {
       dataSource: 'api',
     });
   });
+
+  it('uses the Metro LAN host for the local API on a physical Android device', () => {
+    expect(
+      resolveRuntimeConfig(
+        {
+          EXPO_PUBLIC_API_URL: 'http://10.0.2.2:8000/api',
+          EXPO_PUBLIC_DATA_SOURCE: 'api',
+        },
+        true,
+        {
+          isPhysicalDevice: true,
+          metroHostUri: '192.168.0.42:8082',
+          platform: 'android',
+        },
+      ),
+    ).toEqual({
+      apiBaseUrl: 'http://192.168.0.42:8000/api',
+      dataSource: 'api',
+    });
+  });
+
+  it('keeps the Android emulator host unchanged outside a physical Android device', () => {
+    expect(
+      resolveRuntimeConfig(
+        {
+          EXPO_PUBLIC_API_URL: 'http://10.0.2.2:8000/api',
+          EXPO_PUBLIC_DATA_SOURCE: 'api',
+        },
+        true,
+        {
+          isPhysicalDevice: false,
+          metroHostUri: '192.168.0.42:8082',
+          platform: 'android',
+        },
+      ),
+    ).toEqual({
+      apiBaseUrl: 'http://10.0.2.2:8000/api',
+      dataSource: 'api',
+    });
+  });
 });

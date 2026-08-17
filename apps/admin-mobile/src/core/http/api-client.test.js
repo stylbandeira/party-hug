@@ -97,6 +97,30 @@ describe('API client', () => {
     expect(onError).toHaveBeenCalledWith(expect.any(ApiClientError));
   });
 
+  it('preserves validation details returned by the API', async () => {
+    const client = createApiClient({
+      baseUrl: 'https://api.partyhug.test',
+      fetchImplementation: jest.fn(async () => response({
+        body: {
+          message: 'The given data was invalid.',
+          errors: { email: ['The email has already been taken.'] },
+        },
+        ok: false,
+        status: 422,
+      })),
+      sessionService: createSessionService(),
+    });
+
+    await expect(client.request('/register')).rejects.toEqual(
+      expect.objectContaining({
+        code: 'http',
+        errors: { email: ['The email has already been taken.'] },
+        message: 'The given data was invalid.',
+        status: 422,
+      }),
+    );
+  });
+
   it('aborts and intercepts requests that exceed the timeout', async () => {
     jest.useFakeTimers();
     const onError = jest.fn();

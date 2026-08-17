@@ -27,7 +27,7 @@ export default function LandingPage() {
     <section className="landing-hero" id="inicio" aria-labelledby="hero-title">
       <div className="landing-hero__copy">
         <p className="landing-kicker">Seu evento. Seu público. Seu momento.</p>
-        <h1 id="hero-title">Sua festa merece uma operação <em>inesquecível.</em></h1>
+        <h1 id="hero-title">Sua festa merece uma operação <em>inesquecível. </em></h1>
         <p>Do primeiro ingresso ao último pedido, o Party Hug reúne a gestão da sua casa em uma experiência rápida, clara e feita para vender mais.</p>
         <div className="landing-actions"><Link className="landing-button" href={APP_ROUTES.register}>Cadastre sua balada <span aria-hidden="true">↗</span></Link><a href="#como-funciona">Descubra como funciona</a></div>
         <div className="landing-proof" aria-label="Diferenciais"><span>Operação centralizada</span><span>Dados em tempo real</span><span>Feito para eventos</span></div>
@@ -38,7 +38,7 @@ export default function LandingPage() {
       </div>
     </section>
 
-    <section className="landing-section" id="beneficios"><p className="landing-kicker">Por que Party Hug?</p><h2>Menos complicação.<br/>Mais festa.</h2><div className="landing-benefits">{benefits.map(([number,title,copy]) => <article key={number}><span>{number}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
+    <section className="landing-section" id="beneficios"><p className="landing-kicker">Por que Party Hug?</p><h2>Menos complicação.<br />Mais festa.</h2><div className="landing-benefits">{benefits.map(([number, title, copy]) => <article key={number}><span>{number}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
     <section className="landing-how" id="como-funciona"><div><p className="landing-kicker">Simples desde o começo</p><h2>Da sua casa para a plataforma em três passos.</h2></div><ol><li><strong>Cadastre seu estabelecimento</strong><span>Conte o básico sobre sua operação e crie seu acesso.</span></li><li><strong>Configure seu evento</strong><span>Adicione produtos, equipe e a experiência que deseja oferecer.</span></li><li><strong>Abra as portas</strong><span>Venda e acompanhe tudo pelo painel Party Hug.</span></li></ol></section>
     <section className="landing-final"><p className="landing-kicker">A próxima grande noite começa aqui</p><h2>Pronto para abraçar uma nova forma de fazer eventos?</h2><Link className="landing-button landing-button--dark" href={APP_ROUTES.register}>Quero cadastrar meu estabelecimento <span aria-hidden="true">→</span></Link></section>
     <footer className="landing-footer"><BrandLogo compact /><p>© 2026 Party Hug. Eventos melhores aproximam pessoas.</p><div><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a></div></footer>

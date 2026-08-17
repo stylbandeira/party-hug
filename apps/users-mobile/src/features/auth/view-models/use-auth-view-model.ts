@@ -30,7 +30,9 @@ export function getAuthenticationErrorMessage(error: unknown) {
   }
 
   if (error.status === 401) return 'E-mail ou senha inválidos.';
-  if (error.code === 'timeout') return 'A conexão demorou demais. Tente novamente.';
+  if (error.code === 'timeout') {
+    return 'A API não respondeu. Confirme se o aparelho e o servidor estão na mesma rede.';
+  }
   if (error.code === 'network') {
     return 'Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.';
   }

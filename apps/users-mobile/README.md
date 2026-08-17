@@ -28,7 +28,10 @@ EXPO_PUBLIC_API_URL=http://10.0.2.2:8000/api
 ```
 
 No Android Emulator, `10.0.2.2` aponta para o computador. Em um aparelho físico,
-troque-o pelo IP LAN do computador, como `http://192.168.0.10:8000/api`.
+o app troca automaticamente esse endereço pelo IP LAN anunciado pelo Metro. O
+aparelho e o computador precisam estar na mesma rede. Também é possível definir
+o IP explicitamente, como `http://192.168.0.10:8000/api`; o túnel do Expo não
+publica automaticamente a API local.
 
 ## Rodar com Docker e Expo Go
 
