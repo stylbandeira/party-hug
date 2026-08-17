@@ -3,6 +3,7 @@
 namespace Tests\Feature\Checkout;
 
 use App\Enums\CheckoutSessionStatus;
+use App\Enums\EventPaymentMode;
 use App\Models\CompanySeller;
 use App\Models\ConsumptionCard;
 use App\Models\Event;
@@ -81,6 +82,7 @@ final class CheckoutSessionEndpointTest extends TestCase
         $token = $this->tokenFromPayload($session['qr_code_payload']);
 
         Sanctum::actingAs($client);
+        $this->getJson('/api/me/cards')->assertOk()->assertJsonPath('data.0.id', $card->id);
         $this->postJson("/api/checkout-sessions/{$token}x/authorize", ['card_id' => $card->id])->assertNotFound();
         $this->assertDatabaseCount('consumption_transactions', 0);
 
@@ -95,20 +97,104 @@ final class CheckoutSessionEndpointTest extends TestCase
         Sanctum::actingAs($client);
         $this->postJson("/api/checkout-sessions/{$token}/authorize", ['card_id' => $card->id])
             ->assertCreated()->assertJsonPath('data.transaction.total_amount', '12.50');
+        $this->getJson('/api/me/payments')
+            ->assertOk()->assertJsonPath('data.0.status', 'approved')->assertJsonPath('data.0.total', '12.50');
+        Sanctum::actingAs(User::factory()->client()->create());
+        $this->getJson('/api/me/payments')->assertOk()->assertJsonCount(0, 'data');
+
+        Sanctum::actingAs($seller);
+        $this->getJson("/api/seller/checkout-sessions/{$replacement['id']}")
+            ->assertOk()->assertJsonPath('data.status', 'completed')->assertJsonPath('data.operation.status', 'approved');
+        $this->getJson('/api/seller/orders')->assertOk()->assertJsonPath('data.0.id', $orderId);
+        Sanctum::actingAs(User::factory()->seller()->create());
+        $this->getJson("/api/seller/checkout-sessions/{$replacement['id']}")->assertNotFound();
+        $this->getJson('/api/seller/orders')->assertOk()->assertJsonCount(0, 'data');
+
+        Sanctum::actingAs($client);
         $this->postJson("/api/checkout-sessions/{$token}/authorize", ['card_id' => $card->id])
             ->assertUnprocessable()->assertJsonValidationErrors('checkout');
 
         $this->assertDatabaseCount('consumption_transactions', 1);
         $this->assertDatabaseCount('consumption_transaction_items', 1);
         $this->assertDatabaseHas('seller_orders', ['public_id' => $orderId, 'status' => 'paid']);
+        $this->assertDatabaseHas('consumption_transactions', [
+            'seller_order_id' => $this->app['db']->table('seller_orders')->where('public_id', $orderId)->value('id'),
+            'client_id' => $client->id,
+            'seller_id' => $seller->id,
+            'total_amount' => '12.50',
+            'balance_used' => '12.50',
+            'excess_amount' => '0.00',
+            'initial_status' => 'pending',
+            'final_status' => 'approved',
+        ]);
+    }
+
+    public function test_postpaid_checkout_records_balance_and_excess_separately(): void
+    {
+        [$seller, $orderId, $client, $card] = $this->pendingOrder(true, EventPaymentMode::Postpaid, '5.00');
+        Sanctum::actingAs($seller);
+        $session = $this->postJson("/api/seller/orders/{$orderId}/checkout-sessions")->json('data');
+        $token = $this->tokenFromPayload($session['qr_code_payload']);
+
+        Sanctum::actingAs($client);
+        $response = $this->postJson("/api/checkout-sessions/{$token}/authorize", ['card_id' => $card->id])
+            ->assertCreated()
+            ->assertJsonPath('data.transaction.balance_used', '5.00')
+            ->assertJsonPath('data.transaction.excess_amount', '7.50')
+            ->assertJsonPath('data.transaction.status', 'approved');
+
+        $this->assertNotEmpty($response->json('data.transaction.id'));
+        $this->assertDatabaseHas('consumption_cards', ['id' => $card->id, 'credit_balance' => '0.00', 'amount_due' => '7.50']);
+    }
+
+    public function test_prepaid_insufficient_balance_rolls_back_without_partial_movement(): void
+    {
+        [$seller, $orderId, $client, $card] = $this->pendingOrder(true, EventPaymentMode::Prepaid, '5.00');
+        Sanctum::actingAs($seller);
+        $session = $this->postJson("/api/seller/orders/{$orderId}/checkout-sessions")->json('data');
+        $token = $this->tokenFromPayload($session['qr_code_payload']);
+
+        Sanctum::actingAs($client);
+        $this->postJson("/api/checkout-sessions/{$token}/authorize", ['card_id' => $card->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('card_id');
+
+        $this->assertDatabaseCount('consumption_transactions', 0);
+        $this->assertDatabaseHas('consumption_cards', ['id' => $card->id, 'credit_balance' => '5.00', 'amount_consumed' => $card->amount_consumed]);
+        $this->assertDatabaseHas('seller_orders', ['public_id' => $orderId, 'status' => 'pending_payment']);
+        $this->assertDatabaseHas('checkout_sessions', ['public_id' => $session['id'], 'status' => 'pending', 'used_at' => null]);
+    }
+
+    public function test_client_can_review_checkout_without_authorizing_it(): void
+    {
+        [$seller, $orderId, $client] = $this->pendingOrder(true);
+        Sanctum::actingAs($seller);
+        $session = $this->postJson("/api/seller/orders/{$orderId}/checkout-sessions")->json('data');
+        $token = $this->tokenFromPayload($session['qr_code_payload']);
+
+        Sanctum::actingAs($client);
+        $this->getJson("/api/checkout-sessions/{$token}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $session['id'])
+            ->assertJsonPath('data.total', '12.50')
+            ->assertJsonPath('data.items.0.quantity', 1)
+            ->assertJsonStructure(['data' => ['establishment', 'event' => ['id', 'name'], 'items']]);
+
+        $this->assertDatabaseCount('consumption_transactions', 0);
+        $this->assertDatabaseHas('seller_orders', ['public_id' => $orderId, 'status' => 'pending_payment']);
+
+        $this->app['db']->table('checkout_sessions')->where('public_id', $session['id'])->update(['expires_at' => now()->subSecond()]);
+        $this->getJson("/api/checkout-sessions/{$token}")
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.checkout.0', 'Este QR Code expirou ou foi cancelado.');
+        $this->getJson("/api/checkout-sessions/{$token}x")->assertNotFound();
     }
 
     /** @return array{User, string, User|null, ConsumptionCard|null} */
-    private function pendingOrder(bool $withClient = false): array
+    private function pendingOrder(bool $withClient = false, EventPaymentMode $paymentMode = EventPaymentMode::Prepaid, string $balance = '100.00'): array
     {
         $company = User::factory()->company()->create();
         $seller = User::factory()->seller()->create();
-        $event = Event::factory()->for($company, 'creator')->create();
+        $event = Event::factory()->for($company, 'creator')->create(['payment_mode' => $paymentMode]);
         CompanySeller::query()->create(['company_id' => $company->id, 'seller_id' => $seller->id, 'added_by' => $company->id, 'is_active' => true]);
         EventSellerAssignment::query()->create(['event_id' => $event->id, 'seller_id' => $seller->id, 'assigned_by' => $company->id, 'is_active' => true]);
         $product = Product::factory()->for($company, 'company')->create(['price' => '12.50']);
@@ -125,7 +211,7 @@ final class CheckoutSessionEndpointTest extends TestCase
         }
 
         $client = User::factory()->client()->create();
-        $card = ConsumptionCard::factory()->for($event)->for($client, 'user')->create(['credit_balance' => '100.00']);
+        $card = ConsumptionCard::factory()->for($event)->for($client, 'user')->create(['credit_balance' => $balance]);
 
         return [$seller, $orderId, $client, $card];
     }

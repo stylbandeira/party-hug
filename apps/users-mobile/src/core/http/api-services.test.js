@@ -120,6 +120,7 @@ describe('API services', () => {
       venueName: 'Local',
       eventName: 'Evento',
       creditLimit: 90,
+      availableBalance: 0,
       consumedAmount: 190,
       amountToPay: 100,
       qrCodeValue: 'qr-card-1',
@@ -143,7 +144,7 @@ describe('API services', () => {
         profile: { cpf: '52998224725', phone: '81999991234' },
       },
     });
-    const historyClient = createClient([]);
+    const historyClient = createClient({ data: [] });
 
     await expect(new ProfileApiService(profileClient).getProfile()).resolves.toEqual({
       id: '10',
@@ -157,7 +158,7 @@ describe('API services', () => {
     await new HistoryApiService(historyClient).getEvents();
 
     expect(profileClient.request).toHaveBeenCalledWith(API_ENDPOINTS.profile);
-    expect(historyClient.request).toHaveBeenCalledWith(API_ENDPOINTS.consumptionEvents.list);
+    expect(historyClient.request).toHaveBeenCalledWith(API_ENDPOINTS.myPayments);
   });
 
   it('updates the client profile through the authenticated profile endpoint', async () => {

@@ -5,6 +5,7 @@ export type ConsumptionCard = {
   venueName: string;
   eventName?: string;
   creditLimit: number;
+  availableBalance?: number;
   consumedAmount: number;
   amountToPay: number;
   qrCodeValue: string;

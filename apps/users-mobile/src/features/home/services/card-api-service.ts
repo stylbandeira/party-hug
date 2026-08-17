@@ -1,6 +1,5 @@
 import type { ApiClient } from '@/core/http/api-client';
 import type {
-  ActivateCardResponse,
   ApiConsumptionCard,
   CardsResponse,
   CardSummaryResponse,
@@ -19,9 +18,8 @@ export class CardApiService implements CardService {
   }
 
   selectCard(cardId: string) {
-    return this.client.request<ActivateCardResponse>(API_ENDPOINTS.cards.activate(cardId), {
-      method: 'PUT',
-    });
+    void cardId;
+    return Promise.resolve();
   }
 
   getSummary(cardId: string) {
@@ -34,13 +32,14 @@ function mapApiConsumptionCard(card: ApiConsumptionCard) {
     id: String(card.id),
     customerName: card.user.name,
     eventId: String(card.event_id),
-    venueName: card.event.venue_name,
+    venueName: card.event.venue_name ?? card.event.name,
     eventName: card.event.name,
     creditLimit:
       Number(card.credit_balance) +
       Number(card.amount_consumed) -
       Number(card.amount_due),
     consumedAmount: Number(card.amount_consumed),
+    availableBalance: Number(card.credit_balance),
     amountToPay: Number(card.amount_due),
     qrCodeValue: card.qr_code,
     status: card.status,

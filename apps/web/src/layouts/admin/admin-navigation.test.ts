@@ -10,6 +10,7 @@ describe("admin navigation", () => {
       { label: "Produtos", href: APP_ROUTES.adminProducts },
       { label: "Colaboradores", href: APP_ROUTES.adminSellers },
       { label: "Histórico", href: APP_ROUTES.adminHistory },
+      { label: "Operações", href: APP_ROUTES.adminOperations },
       { label: "Relatórios", href: APP_ROUTES.adminReports },
       { label: "Perfil", href: APP_ROUTES.adminProfile },
     ]);

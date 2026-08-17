@@ -4,6 +4,7 @@ export const APP_ROUTES = {
   adminNewEvent: "/admin/eventos/novo",
   adminHistory: "/admin/historico",
   adminReports: "/admin/relatorios",
+  adminOperations: "/admin/operacoes",
   adminProducts: "/admin/produtos",
   adminCompanies: "/admin/estabelecimentos",
   adminSellers: "/admin/vendedores",

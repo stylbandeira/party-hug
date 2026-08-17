@@ -11,7 +11,7 @@ export type HomeSummary = {
 
 export function createHomeSummary(card: ConsumptionCard): HomeSummary {
   return {
-    availableCredit: Math.max(card.creditLimit - card.consumedAmount, 0),
+    availableCredit: Math.max(card.availableBalance ?? card.creditLimit - card.consumedAmount, 0),
     consumedAmount: card.consumedAmount,
     amountToPay: calculateAmountToPay(card.consumedAmount, card.creditLimit),
   };
