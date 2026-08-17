@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\EventProduct;
 use App\Models\SellerOrder;
 use App\Models\User;
+use App\Support\SellerEventSalesEligibility;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -26,6 +27,9 @@ final class CreatePendingSellerOrderAction
             }
             if (! $event->assignedSellers()->where('users.id', $seller->getKey())->wherePivot('is_active', true)->exists()) {
                 abort(404);
+            }
+            if (! SellerEventSalesEligibility::allows($event)) {
+                throw ValidationException::withMessages(['event' => ['O evento não está disponível para novas vendas.']]);
             }
             $products = EventProduct::query()->with('product')->whereIn('id', array_map(fn ($item) => $item->eventProductId, $data->items))->lockForUpdate()->get()->keyBy('id');
             $total = BigDecimal::zero();

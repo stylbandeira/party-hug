@@ -20,8 +20,7 @@ type SideMenuProps = {
 
 const items = [
   { href: ROUTES.home, label: 'Início' },
-  { href: ROUTES.profile, label: 'Perfil' },
-  { href: ROUTES.history, label: 'Histórico' },
+  { href: ROUTES.sellerEvents, label: 'Vender produtos' },
 ];
 
 export function SideMenu({ onClose, visible }: SideMenuProps) {
@@ -68,7 +67,8 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
           <Divider />
           <View accessibilityRole="menu" style={styles.items}>
             {items.map((item) => {
-              const selected = isMenuItemSelected(pathname, item.href);
+              const selected = isMenuItemSelected(pathname, item.href)
+                || (item.href === ROUTES.sellerEvents && pathname.startsWith('/catalog/'));
 
               return (
                 <Pressable

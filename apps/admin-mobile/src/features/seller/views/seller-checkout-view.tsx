@@ -1,6 +1,6 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, BackHandler, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { dependencies } from '@/app-support/config/dependencies';
@@ -13,24 +13,36 @@ import { theme as tokens } from '@/core/theme/theme';
 import type { CheckoutSession } from '@/features/seller/models/sale';
 import { useSellerCartStore } from '@/features/seller/stores/use-seller-cart-store';
 
-type CheckoutParams = { orderId: string };
+type CheckoutParams = { eventId?: string; orderId: string };
 
 export function SellerCheckoutView() {
-  const { orderId } = useLocalSearchParams<CheckoutParams>();
+  const { eventId, orderId } = useLocalSearchParams<CheckoutParams>();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const service = dependencies.sellerService;
   const clearCart = useSellerCartStore((state) => state.clear);
   const [session, setSession] = useState<CheckoutSession>();
   const [busy, setBusy] = useState(true);
+  const [generationError, setGenerationError] = useState(false);
   const [now, setNow] = useState(0);
+  const cancel = useCallback(() => Alert.alert('Cancelar checkout?', 'A sessão atual será invalidada.', [
+    { text: 'Continuar aguardando', style: 'cancel' },
+    { text: 'Cancelar checkout', style: 'destructive', onPress: async () => {
+      if (service && session?.id) await service.cancelCheckoutSession(session.id).catch(() => undefined);
+      clearCart();
+      if (eventId) router.replace({ pathname: '/catalog/[eventId]', params: { eventId } } as unknown as Href);
+      else router.replace('/events' as Href);
+    } },
+  ]), [clearCart, eventId, router, service, session]);
 
   const generateSession = useCallback(async () => {
     if (!service || !orderId) return;
     setBusy(true);
+    setGenerationError(false);
     try {
       setSession(await service.createCheckoutSession(orderId));
     } catch {
+      setGenerationError(true);
       Alert.alert('Checkout indisponível', 'Não foi possível gerar uma sessão para este pedido.');
     } finally {
       setBusy(false);
@@ -52,22 +64,22 @@ export function SellerCheckoutView() {
     return () => clearInterval(timer);
   }, [service, session?.id, session?.status]);
   useEffect(() => { if (session?.status === 'completed') clearCart(); }, [clearCart, session?.status]);
+  useEffect(() => {
+    if (session?.status !== 'pending') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      cancel();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [cancel, session?.status]);
 
   const expired = session?.status === 'expired' || (session ? new Date(session.expires_at).getTime() <= now : false);
   const secondsLeft = useMemo(() => session ? Math.max(0, Math.ceil((new Date(session.expires_at).getTime() - now) / 1_000)) : 0, [now, session]);
   const qrSize = Math.min(300, Math.max(220, width - tokens.spacing.xl * 2));
 
-  const cancel = () => Alert.alert('Cancelar checkout?', 'A sessão atual será invalidada.', [
-    { text: 'Continuar aguardando', style: 'cancel' },
-    { text: 'Cancelar checkout', style: 'destructive', onPress: async () => {
-      if (service && session?.id) await service.cancelCheckoutSession(session.id).catch(() => undefined);
-      clearCart();
-      router.replace('/sale');
-    } },
-  ]);
-
   if (!service) return <View style={styles.center}><ThemedText>Integração com a API indisponível.</ThemedText></View>;
   if (busy && !session) return <View style={styles.center}><LoadingIndicator label="Gerando checkout seguro…" size="large" /></View>;
+  if (generationError && !session) return <View style={styles.center}><ThemedText accessibilityRole="alert" themeColor="danger">Não foi possível gerar a cobrança.</ThemedText><AppButton label="Tentar novamente" onPress={() => void generateSession()} /></View>;
 
   if (session?.status === 'completed') return <ScrollView contentContainerStyle={styles.container}>
     <AppCard accessibilityRole="summary" style={styles.checkoutCard}>
@@ -76,7 +88,12 @@ export function SellerCheckoutView() {
       <ThemedText>Pedido {session.order_id}</ThemedText>
       {session.operation && <ThemedText type="small">Transação {session.operation.id}</ThemedText>}
     </AppCard>
-    <AppButton label="Iniciar nova venda" onPress={() => router.replace('/sale')} />
+    <AppButton label="Iniciar nova venda" onPress={() => eventId ? router.replace({ pathname: '/catalog/[eventId]', params: { eventId } } as unknown as Href) : router.replace('/events' as Href)} />
+  </ScrollView>;
+
+  if (session?.status === 'cancelled') return <ScrollView contentContainerStyle={styles.container}>
+    <AppCard accessibilityRole="summary" style={styles.checkoutCard}><ThemedText type="subtitle">Cobrança cancelada</ThemedText><ThemedText themeColor="muted">Nenhum pagamento foi realizado.</ThemedText></AppCard>
+    <AppButton label="Voltar ao catálogo" onPress={() => eventId ? router.replace({ pathname: '/catalog/[eventId]', params: { eventId } } as unknown as Href) : router.replace('/events' as Href)} />
   </ScrollView>;
 
   return <ScrollView contentContainerStyle={styles.container}>

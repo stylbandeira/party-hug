@@ -12,6 +12,7 @@ type SellerCartState = {
   add: (product: SellerProduct) => void;
   decrease: (productId: string) => void;
   remove: (productId: string) => void;
+  setQuantity: (product: SellerProduct, quantity: number) => void;
   clear: () => void;
 };
 
@@ -42,5 +43,23 @@ export const useSellerCartStore = create<SellerCartState>((set) => ({
     delete items[productId];
     return { items };
   }),
+  setQuantity: (product, quantity) => set((state) => {
+    if (!Number.isInteger(quantity) || quantity < 0 || quantity > 9999 || !product.available) return state;
+    const items = { ...state.items };
+    if (quantity === 0) delete items[product.id];
+    else items[product.id] = { product, quantity };
+    return { items };
+  }),
   clear: () => set({ items: {}, idempotencyKey: newIdempotencyKey() }),
 }));
+
+export function priceToCents(price: string): number {
+  const normalized = price.trim().replace(',', '.');
+  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return 0;
+  const [whole, decimal = ''] = normalized.split('.');
+  return Number(whole) * 100 + Number(decimal.padEnd(2, '0'));
+}
+
+export function cartTotalInCents(items: Record<string, SellerCartItem>): number {
+  return Object.values(items).reduce((total, item) => total + priceToCents(item.product.price) * item.quantity, 0);
+}

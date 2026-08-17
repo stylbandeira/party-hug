@@ -194,26 +194,21 @@ describe('isolated component rendering', () => {
 
     expect(screen.getByText('Menu')).toBeTruthy();
     expect(screen.getByText('Início')).toBeTruthy();
-    expect(screen.getByText('Perfil')).toBeTruthy();
-    expect(screen.getByText('Histórico')).toBeTruthy();
+    expect(screen.getByText('Vender produtos')).toBeTruthy();
     expect(screen.getByText('Sair')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Início' }));
-    expect(mockDismissTo).toHaveBeenCalledWith('/home');
-    expect(mockNavigate).not.toHaveBeenCalledWith('/home');
+    expect(mockDismissTo).toHaveBeenCalledWith('/');
+    expect(mockNavigate).not.toHaveBeenCalledWith('/');
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(screen.getByRole('menuitem', { name: 'Perfil' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/profile');
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Vender produtos' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/events');
     expect(onClose).toHaveBeenCalledTimes(2);
-
-    await fireEvent.press(screen.getByRole('menuitem', { name: 'Histórico' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/history');
-    expect(onClose).toHaveBeenCalledTimes(3);
 
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Sair' }));
     expect(mockSignOut).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(4);
+    expect(onClose).toHaveBeenCalledTimes(3);
   });
 
   it('uses Expo Router history for the shared internal-screen back action', async () => {
@@ -231,7 +226,7 @@ describe('isolated component rendering', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
 
     expect(mockBack).not.toHaveBeenCalled();
-    expect(mockDismissTo).toHaveBeenCalledWith('/home');
+    expect(mockDismissTo).toHaveBeenCalledWith('/');
   });
 
   it('changes and quickly clears the search input', async () => {

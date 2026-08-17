@@ -8,6 +8,7 @@ import { ScreenContainer } from '@/components/layout/screen-container';
 import { SystemChrome } from '@/components/layout/system-chrome';
 import { LoadingIndicator } from '@/components/ui/loading-indicator';
 import { colorTokens } from '@/core/theme/color-tokens';
+import { canAccessSellerSales } from '@/features/seller/view-models/seller-access';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -42,7 +43,7 @@ function RootNavigator() {
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Protected guard={session?.user.profile === 'seller'}>
+      <Stack.Protected guard={canAccessSellerSales(session?.user.profile)}>
         <Stack.Screen name="(seller)" />
       </Stack.Protected>
     </Stack>

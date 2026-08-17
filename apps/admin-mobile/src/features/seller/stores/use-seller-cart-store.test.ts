@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 import type { SellerProduct } from '@/features/seller/models/sale';
 import { useSellerCartStore } from '@/features/seller/stores/use-seller-cart-store';
 
-const available: SellerProduct = { id: '1', name: 'Água', description: null, price: '8.50', available: true };
+const available: SellerProduct = { id: '1', name: 'Água', description: null, image_url: null, price: '8.50', available: true };
 const unavailable: SellerProduct = { ...available, id: '2', name: 'Esgotado', available: false };
 
 describe('seller cart store', () => {

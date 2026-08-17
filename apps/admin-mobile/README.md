@@ -183,6 +183,7 @@ apps/admin-mobile/
 
 O detalhamento das responsabilidades dos quatro sistemas, estados financeiros e
 regras de saldo está em [Fluxo de pagamento](../../docs/payment-flow.md).
+Os cenários manuais de qualidade estão no [checklist de homologação de vendas](docs/sales-homologation.md).
 
 ## Funcionalidades ainda não implementadas
 
