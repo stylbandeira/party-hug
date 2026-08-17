@@ -24,6 +24,7 @@ export const API_ENDPOINTS = {
     events: '/seller/events',
     products: (eventId: string) => `/seller/events/${encodeURIComponent(eventId)}/products`,
     orders: (eventId: string) => `/seller/events/${encodeURIComponent(eventId)}/orders`,
+    sales: '/seller/orders',
     checkoutSessions: (orderId: string) => `/seller/orders/${encodeURIComponent(orderId)}/checkout-sessions`,
     checkoutSession: (sessionId: string) => `/seller/checkout-sessions/${encodeURIComponent(sessionId)}`,
     findCard: (eventId: string, code: string) => `/seller/cards/find?event_id=${encodeURIComponent(eventId)}&code=${encodeURIComponent(code)}`,

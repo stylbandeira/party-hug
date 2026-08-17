@@ -26,9 +26,17 @@ final class CheckoutSessionResource extends JsonResource
             'status' => $status,
             'total' => $this->resource->order->total_amount,
             'expires_at' => $this->resource->expires_at,
+            'failure_reason' => $this->resource->last_failure_reason,
             'qr_code_payload' => $this->when(
                 $this->qrToken !== null,
                 fn (): string => 'partyhug://checkout?token='.rawurlencode($this->qrToken ?? ''),
+            ),
+            'operation' => $this->when(
+                $this->resource->relationLoaded('transaction') && $this->resource->transaction !== null,
+                fn (): array => [
+                    'id' => $this->resource->transaction->public_id ?? (string) $this->resource->transaction->getKey(),
+                    'status' => $this->resource->transaction->final_status,
+                ],
             ),
         ];
     }

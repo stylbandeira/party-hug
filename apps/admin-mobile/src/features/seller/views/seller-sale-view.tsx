@@ -9,7 +9,7 @@ import { AppCard } from '@/components/ui/app-card';
 import { ThemedText } from '@/components/ui/themed-text';
 import { formatBRL } from '@/core/formatting/currency';
 import { theme as tokens } from '@/core/theme/theme';
-import type { SellerEvent, SellerProduct } from '@/features/seller/models/sale';
+import type { SellerEvent, SellerOrder, SellerProduct } from '@/features/seller/models/sale';
 import { useSellerCartStore } from '@/features/seller/stores/use-seller-cart-store';
 
 export function SellerSaleView() {
@@ -18,6 +18,7 @@ export function SellerSaleView() {
   const router = useRouter();
   const [events, setEvents] = useState<SellerEvent[]>([]);
   const [products, setProducts] = useState<SellerProduct[]>([]);
+  const [sales, setSales] = useState<SellerOrder[]>([]);
   const [busy, setBusy] = useState(false);
   const { add, clear, decrease, eventId, idempotencyKey, items, remove, selectEvent } = useSellerCartStore();
 
@@ -33,6 +34,8 @@ export function SellerSaleView() {
     if (!service || !eventId) return;
     void service.getProducts(eventId).then(setProducts).catch(() => Alert.alert('Erro', 'Não foi possível carregar os produtos.'));
   }, [eventId, service]);
+
+  useEffect(() => { if (service) void service.getSales().then(setSales).catch(() => undefined); }, [service]);
 
   const cartItems = useMemo(() => Object.values(items), [items]);
   const total = useMemo(() => cartItems.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0), [cartItems]);
@@ -80,6 +83,7 @@ export function SellerSaleView() {
       return <View key={product.id} style={[styles.product, !product.available && styles.unavailable]}><View style={styles.productCopy}><ThemedText>{product.name}</ThemedText><ThemedText type="small" themeColor="muted">{formatBRL(Number(product.price))}{!product.available ? ' · Indisponível' : ''}</ThemedText>{quantity > 0 && <ThemedText type="small">Subtotal: {formatBRL(Number(product.price) * quantity)}</ThemedText>}</View><View style={styles.quantity}>{quantity > 0 && <AppButton label="−" variant="secondary" onPress={() => decrease(product.id)}/>}<ThemedText>{quantity}</ThemedText><AppButton label="+" variant="secondary" disabled={!product.available} onPress={() => add(product)}/>{quantity > 0 && <AppButton label="Remover" variant="ghost" onPress={() => remove(product.id)}/>}</View></View>;
     })}</AppCard>
     <AppCard style={styles.total}><ThemedText type="small" themeColor="muted">Total do pedido</ThemedText><ThemedText type="subtitle">{formatBRL(total)}</ThemedText><AppButton label="Iniciar checkout" loading={busy} disabled={cartItems.length === 0} onPress={() => void checkout()}/><AppButton label="Cancelar pedido" variant="danger" disabled={cartItems.length === 0 || busy} onPress={cancelCart}/></AppCard>
+    <AppCard style={styles.section}><ThemedText type="smallBold">Histórico de vendas</ThemedText>{sales.length === 0 ? <ThemedText type="small" themeColor="muted">Nenhuma venda concluída.</ThemedText> : sales.map((sale) => <View key={sale.id} style={styles.product}><View><ThemedText>Pedido {sale.id}</ThemedText><ThemedText type="small" themeColor="success">Pagamento aprovado</ThemedText></View><ThemedText type="smallBold">{formatBRL(Number(sale.total))}</ThemedText></View>)}</AppCard>
   </ScrollView>;
 }
 

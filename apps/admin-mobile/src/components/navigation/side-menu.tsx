@@ -1,4 +1,4 @@
-import { usePathname, useRouter } from 'expo-router';
+import { type Href, usePathname, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
@@ -38,7 +38,7 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
       return;
     }
 
-    router.navigate(href);
+    router.navigate(href as Href);
   }
 
   return (

@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use InvalidArgumentException;
 
 #[Fillable([
-    'consumption_card_id', 'total_amount', 'occurred_at',
+    'public_id', 'consumption_card_id', 'client_id', 'seller_order_id', 'seller_id',
+    'event_id', 'company_id', 'total_amount', 'balance_used', 'excess_amount',
+    'initial_status', 'final_status', 'occurred_at',
 ])]
 class ConsumptionTransaction extends Model
 {
@@ -44,6 +46,8 @@ class ConsumptionTransaction extends Model
     {
         return [
             'total_amount' => 'decimal:2',
+            'balance_used' => 'decimal:2',
+            'excess_amount' => 'decimal:2',
             'occurred_at' => 'immutable_datetime',
         ];
     }

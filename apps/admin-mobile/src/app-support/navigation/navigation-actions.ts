@@ -1,4 +1,4 @@
-import type { ImperativeRouter } from 'expo-router';
+import type { Href, ImperativeRouter } from 'expo-router';
 
 import { ROUTES } from '@/app-support/navigation/routes';
 
@@ -10,5 +10,5 @@ type HomeRouter = Pick<ImperativeRouter, 'dismissTo'>;
  * when Home is not present (for example, after opening a deep link).
  */
 export function navigateToHome(router: HomeRouter) {
-  router.dismissTo(ROUTES.home);
+  router.dismissTo(ROUTES.home as Href);
 }

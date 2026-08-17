@@ -8,6 +8,7 @@ export class ApiClientError extends Error {
     public readonly code: ApiClientErrorCode,
     public readonly status?: number,
     options?: ErrorOptions,
+    public readonly errors?: Record<string, string[]>,
   ) {
     super(message, options);
     this.name = 'ApiClientError';
@@ -76,10 +77,15 @@ export function createApiClient({
         });
 
         if (!response.ok) {
+          const payload = await response.json().catch(() => undefined) as
+            | { message?: string; errors?: Record<string, string[]> }
+            | undefined;
           throw new ApiClientError(
-            `HTTP request failed with status ${response.status}.`,
+            payload?.message ?? `HTTP request failed with status ${response.status}.`,
             'http',
             response.status,
+            undefined,
+            payload?.errors,
           );
         }
 

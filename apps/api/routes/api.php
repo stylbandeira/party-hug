@@ -10,12 +10,15 @@ use App\Http\Controllers\Auth\SellerLoginController;
 use App\Http\Controllers\Auth\StartImpersonationController;
 use App\Http\Controllers\Auth\StopImpersonationController;
 use App\Http\Controllers\Checkout\AuthorizeCheckoutSessionController;
+use App\Http\Controllers\Checkout\ListClientPaymentsController;
+use App\Http\Controllers\Checkout\ShowClientCheckoutSessionController;
 use App\Http\Controllers\Company\CreateCompanyController;
 use App\Http\Controllers\Company\ListCompaniesController;
 use App\Http\Controllers\Company\UpdateCompanyController;
 use App\Http\Controllers\ConsumptionCard\AddCardCreditController;
 use App\Http\Controllers\ConsumptionCard\DebitCardConsumptionController;
 use App\Http\Controllers\ConsumptionCard\ListConsumptionCardsController;
+use App\Http\Controllers\ConsumptionCard\ListMyConsumptionCardsController;
 use App\Http\Controllers\ConsumptionCard\ShowConsumptionCardController;
 use App\Http\Controllers\ConsumptionTransaction\ListConsumptionTransactionsController;
 use App\Http\Controllers\Event\CreateEventController;
@@ -29,6 +32,7 @@ use App\Http\Controllers\Event\ShowEventController;
 use App\Http\Controllers\Event\ShowEventFinancialReportController;
 use App\Http\Controllers\Event\ShowEventSummaryController;
 use App\Http\Controllers\Event\UpdateEventController;
+use App\Http\Controllers\Operations\ListOperationalPaymentsController;
 use App\Http\Controllers\Product\CreateProductController;
 use App\Http\Controllers\Product\ImportProductsController;
 use App\Http\Controllers\Product\ListProductsController;
@@ -50,6 +54,7 @@ use App\Http\Controllers\Seller\ListMySellerInvitationsController;
 use App\Http\Controllers\Seller\ListSellerEstablishmentsController;
 use App\Http\Controllers\Seller\ListSellerEventProductsController;
 use App\Http\Controllers\Seller\ListSellerEventsController;
+use App\Http\Controllers\Seller\ListSellerSalesController;
 use App\Http\Controllers\Seller\ListSellersController;
 use App\Http\Controllers\Seller\RemoveCollaboratorController;
 use App\Http\Controllers\Seller\RemoveEventSellerController;
@@ -73,11 +78,17 @@ Route::post('/register', RegisterUserController::class);
 Route::post('/establishments/register', RegisterEstablishmentController::class)->middleware('throttle:10,1');
 Route::post('/logout', LogoutController::class)->middleware(['auth:sanctum', 'impersonation.context']);
 Route::get('/me', AuthenticatedUserController::class)->middleware(['auth:sanctum', 'impersonation.context']);
+Route::get('/me/payments', ListClientPaymentsController::class)->middleware(['auth:sanctum', 'profile:client']);
+Route::get('/me/cards', ListMyConsumptionCardsController::class)->middleware(['auth:sanctum', 'profile:client']);
 Route::post('/impersonation', StartImpersonationController::class)->middleware('auth:sanctum');
 Route::delete('/impersonation', StopImpersonationController::class)->middleware(['auth:sanctum', 'impersonation.context']);
 Route::get('/profile', ShowProfileController::class)->middleware(['auth:sanctum', 'impersonation.context']);
+Route::get('/operations/orders', ListOperationalPaymentsController::class)
+    ->middleware(['auth:sanctum', 'profile:company']);
 Route::patch('/profile', UpdateProfileController::class)->middleware(['auth:sanctum', 'impersonation.context']);
 Route::post('/checkout-sessions/{token}/authorize', AuthorizeCheckoutSessionController::class)
+    ->middleware(['auth:sanctum', 'profile:client']);
+Route::get('/checkout-sessions/{token}', ShowClientCheckoutSessionController::class)
     ->middleware(['auth:sanctum', 'profile:client']);
 Route::post('/events', CreateEventController::class)->middleware(['auth:sanctum', 'profile:admin,company']);
 Route::get('/events', ListEventsController::class)->middleware(['auth:sanctum', 'profile:admin,company']);
@@ -123,6 +134,7 @@ Route::prefix('/sellers')->middleware(['auth:sanctum', 'profile:admin'])->group(
 });
 
 Route::prefix('/seller')->middleware(['auth:sanctum', 'profile:seller'])->group(function (): void {
+    Route::get('/orders', ListSellerSalesController::class);
     Route::get('/invitations', ListMySellerInvitationsController::class);
     Route::patch('/invitations/{invitation}', RespondSellerInvitationController::class);
     Route::get('/establishments', ListSellerEstablishmentsController::class);
