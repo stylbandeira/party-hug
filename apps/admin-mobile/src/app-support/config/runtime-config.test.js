@@ -3,11 +3,29 @@ const { describe, expect, it } = require('@jest/globals');
 const { resolveRuntimeConfig, RuntimeConfigError } = require('./runtime-config');
 
 describe('runtime data source configuration', () => {
-  it('starts development in mock mode by default', () => {
-    expect(resolveRuntimeConfig({})).toEqual({ dataSource: 'mock' });
-    expect(resolveRuntimeConfig({ EXPO_PUBLIC_DATA_SOURCE: 'mock' })).toEqual({
+  it('only enables mock data through explicit configuration', () => {
+    expect(() => resolveRuntimeConfig({})).toThrow(
+      'EXPO_PUBLIC_API_URL is required when EXPO_PUBLIC_DATA_SOURCE=api.',
+    );
+    expect(resolveRuntimeConfig({ EXPO_PUBLIC_ENABLE_MOCK_DATA: 'true' })).toEqual({
       dataSource: 'mock',
     });
+  });
+
+  it('rejects mock data in production and conflicting configuration', () => {
+    expect(() => resolveRuntimeConfig({
+      APP_ENV: 'production',
+      EXPO_PUBLIC_ENABLE_MOCK_DATA: 'true',
+    })).toThrow('Mock data is disabled in production.');
+    expect(() => resolveRuntimeConfig({
+      EXPO_PUBLIC_DATA_SOURCE: 'mock',
+      EXPO_PUBLIC_ENABLE_MOCK_DATA: 'false',
+    })).toThrow('EXPO_PUBLIC_DATA_SOURCE conflicts with EXPO_PUBLIC_ENABLE_MOCK_DATA.');
+  });
+
+  it('rejects malformed mock flags', () => {
+    expect(() => resolveRuntimeConfig({ EXPO_PUBLIC_ENABLE_MOCK_DATA: 'yes' }))
+      .toThrow('Invalid EXPO_PUBLIC_ENABLE_MOCK_DATA');
   });
 
   it('rejects unsupported data sources instead of falling back to mocks', () => {

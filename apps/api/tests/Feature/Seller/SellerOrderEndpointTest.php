@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Seller;
 
+use App\Enums\EventStatus;
 use App\Enums\ProductStatus;
 use App\Models\CompanySeller;
 use App\Models\Event;
@@ -39,7 +40,7 @@ final class SellerOrderEndpointTest extends TestCase
     public function test_only_an_assigned_seller_can_access_catalog_or_create_an_order(): void
     {
         $company = User::factory()->company()->create();
-        $event = Event::factory()->for($company, 'creator')->create();
+        $event = Event::factory()->for($company, 'creator')->create(['starts_at' => now()->subHour(), 'status' => EventStatus::Active]);
         $product = $this->eventProduct($event, $company, '12.00');
         $seller = User::factory()->seller()->create();
         Sanctum::actingAs($seller);
@@ -114,7 +115,7 @@ final class SellerOrderEndpointTest extends TestCase
     {
         $company = User::factory()->company()->create();
         $seller = User::factory()->seller()->create();
-        $event = Event::factory()->for($company, 'creator')->create();
+        $event = Event::factory()->for($company, 'creator')->create(['starts_at' => now()->subHour(), 'status' => EventStatus::Active]);
         CompanySeller::query()->create(['company_id' => $company->id, 'seller_id' => $seller->id, 'added_by' => $company->id, 'is_active' => true]);
         EventSellerAssignment::query()->create(['event_id' => $event->id, 'seller_id' => $seller->id, 'assigned_by' => $company->id, 'is_active' => true]);
 

@@ -55,6 +55,16 @@ jest.mock('@/features/auth/view-models/use-auth-view-model', () => ({
     submit: mockAuthSubmit,
   }),
 }));
+jest.mock('@/features/seller/view-models/use-seller-home-view-model', () => ({
+  useSellerHomeViewModel: () => ({
+    establishments: [],
+    events: [],
+    invitations: [],
+    isLoading: false,
+    reload: jest.fn(),
+    respond: jest.fn(),
+  }),
+}));
 
 const { EmptyState } = require('@/components/feedback/empty-state');
 const { SideMenu } = require('@/components/navigation/side-menu');
@@ -66,6 +76,7 @@ const { AuthForm } = require('@/features/auth/views/auth-form');
 const { CardSelector } = require('@/features/home/components/card-selector');
 const { ConsumptionCardView } = require('@/features/home/components/consumption-card-view');
 const { HomeFinancialSummary } = require('@/features/home/components/home-financial-summary');
+const { SellerHomeView } = require('@/features/seller/views/seller-home-view');
 
 const card = {
   id: 'card-component',
@@ -98,6 +109,14 @@ beforeEach(() => {
 });
 
 describe('isolated component rendering', () => {
+  it('shows the authenticated menu on the seller home screen', async () => {
+    const screen = await render(<SellerHomeView />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir menu' }));
+    expect(screen.getAllByText('Vender produtos')).toHaveLength(2);
+    expect(screen.getAllByText('Sair')).toHaveLength(2);
+  });
+
   it('handles reusable button variants and disabled state consistently', async () => {
     const onPrimaryPress = jest.fn();
     const onDisabledPress = jest.fn();
@@ -194,26 +213,21 @@ describe('isolated component rendering', () => {
 
     expect(screen.getByText('Menu')).toBeTruthy();
     expect(screen.getByText('Início')).toBeTruthy();
-    expect(screen.getByText('Perfil')).toBeTruthy();
-    expect(screen.getByText('Histórico')).toBeTruthy();
+    expect(screen.getByText('Vender produtos')).toBeTruthy();
     expect(screen.getByText('Sair')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Início' }));
-    expect(mockDismissTo).toHaveBeenCalledWith('/home');
-    expect(mockNavigate).not.toHaveBeenCalledWith('/home');
+    expect(mockDismissTo).toHaveBeenCalledWith('/');
+    expect(mockNavigate).not.toHaveBeenCalledWith('/');
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(screen.getByRole('menuitem', { name: 'Perfil' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/profile');
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Vender produtos' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/events');
     expect(onClose).toHaveBeenCalledTimes(2);
-
-    await fireEvent.press(screen.getByRole('menuitem', { name: 'Histórico' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/history');
-    expect(onClose).toHaveBeenCalledTimes(3);
 
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Sair' }));
     expect(mockSignOut).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(4);
+    expect(onClose).toHaveBeenCalledTimes(3);
   });
 
   it('uses Expo Router history for the shared internal-screen back action', async () => {
@@ -231,7 +245,7 @@ describe('isolated component rendering', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Voltar' }));
 
     expect(mockBack).not.toHaveBeenCalled();
-    expect(mockDismissTo).toHaveBeenCalledWith('/home');
+    expect(mockDismissTo).toHaveBeenCalledWith('/');
   });
 
   it('changes and quickly clears the search input', async () => {

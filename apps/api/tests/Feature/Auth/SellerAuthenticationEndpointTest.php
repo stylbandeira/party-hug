@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Enums\UserStatus;
 use App\Models\Event;
+use App\Models\EventSellerAssignment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -21,6 +22,12 @@ final class SellerAuthenticationEndpointTest extends TestCase
             'password' => 'Password1!',
         ]);
         $event = Event::factory()->create(['created_by' => $company->id]);
+        EventSellerAssignment::query()->create([
+            'event_id' => $event->id,
+            'seller_id' => $seller->id,
+            'assigned_by' => $company->id,
+            'is_active' => true,
+        ]);
 
         $response = $this->postJson('/api/seller/login', [
             'email' => ' SELLER@PARTYHUG.TEST ',

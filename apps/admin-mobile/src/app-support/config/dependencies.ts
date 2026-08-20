@@ -8,8 +8,10 @@ import type { AuthService } from '@/features/auth/services/auth-service';
 import { createPersistentAuthService } from '@/features/auth/services/persistent-auth-service';
 import { mockAuthService } from '@/features/auth/mocks/mock-auth-service';
 import { mockHistoryService } from '@/features/history/mocks/mock-history-service';
+import { HistoryApiService } from '@/features/history/services/history-api-service';
 import type { HistoryService } from '@/features/history/services/history-service';
 import { mockCardService } from '@/features/home/mocks/mock-card-service';
+import { CardApiService } from '@/features/home/services/card-api-service';
 import type { CardSelectionService } from '@/features/home/services/card-selection-service';
 import type { CardService } from '@/features/home/services/card-service';
 import { createPersistentCardSelectionService } from '@/features/home/services/persistent-card-selection-service';
@@ -43,6 +45,8 @@ function createApiDependencies() {
 
   return {
     authService: new AuthApiService(client),
+    cardService: new CardApiService(client),
+    historyService: new HistoryApiService(client),
     profileService: new ProfileApiService(client),
     sellerService: new SellerApiService(client),
   };
@@ -53,11 +57,9 @@ const authGateway = apiDependencies?.authService ?? mockAuthService;
 
 export const dependencies: Dependencies = {
   authService: createPersistentAuthService(authGateway, sessionService),
-  // CardApiService is prepared for GET /me/cards but intentionally remains inactive
-  // until the backend publishes that client endpoint. No API/mock fallback is mixed.
   cardSelectionService: createPersistentCardSelectionService(secureKeyValueStorage),
-  cardService: mockCardService,
-  historyService: mockHistoryService,
+  cardService: apiDependencies?.cardService ?? mockCardService,
+  historyService: apiDependencies?.historyService ?? mockHistoryService,
   profileService: apiDependencies?.profileService ?? mockProfileService,
   sessionService,
   sellerService: apiDependencies?.sellerService ?? mockSellerService,
