@@ -39,17 +39,6 @@ setenv MAIL_ENCRYPTION null
 setenv MAIL_FROM_ADDRESS '"no-reply@partyhug.local"'
 setenv MAIL_FROM_NAME '"Party Hug"'
 if [[ ! -f routes/api.php ]]; then php artisan install:api --no-interaction; fi
-if ! grep -q "party-hug-api" routes/api.php; then cat >> routes/api.php <<'PHP'
-
-Route::get('/health', function () {
-    return response()->json([
-        'service' => 'party-hug-api',
-        'status' => 'ok',
-        'timestamp' => now()->toIso8601String(),
-    ]);
-});
-PHP
-fi
 if ! grep -q '^APP_KEY=base64:' .env; then php artisan key:generate --force; fi
 mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
