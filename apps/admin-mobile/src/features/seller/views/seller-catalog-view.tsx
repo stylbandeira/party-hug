@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, BackHandler, FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { dependencies } from '@/app-support/config/dependencies';
 import { EmptyState } from '@/components/feedback/empty-state';
@@ -29,20 +29,51 @@ export function SellerCatalogView() {
   const [expanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState<SellerProduct>();
   const [busy, setBusy] = useState(false);
-  const { add, decrease, idempotencyKey, items, selectEvent, setQuantity } = useSellerCartStore();
+  const { add, decrease, discardAndSelectEvent, idempotencyKey, items, selectEvent, setQuantity } = useSellerCartStore();
   const columns = catalogColumnCount(width);
   const cardWidth = (width - tokens.spacing.lg * 2 - tokens.spacing.sm * (columns - 1)) / columns;
   const cartItems = useMemo(() => Object.values(items), [items]);
   const total = useMemo(() => cartTotalInCents(items), [items]);
 
-  const load = useCallback(async () => {
+  const fetchProducts = useCallback(async () => {
     if (!eventId) return;
     setLoading(true); setError(undefined);
-    try { selectEvent(eventId); setProducts((await dependencies.sellerService!.getProducts(eventId)).filter((product) => product.available)); }
+    try { setProducts((await dependencies.sellerService!.getProducts(eventId)).filter((product) => product.available)); }
     catch { setError('O evento foi encerrado, está indisponível ou não foi possível carregar o catálogo.'); }
     finally { setLoading(false); }
-  }, [eventId, selectEvent]);
+  }, [eventId]);
+
+  const load = useCallback(async () => {
+    if (!eventId) return;
+    if (!selectEvent(eventId)) {
+      setLoading(false);
+      Alert.alert('Trocar de evento?', 'Seu carrinho atual pertence a outro evento.', [
+        { text: 'Manter carrinho', style: 'cancel', onPress: () => router.back() },
+        { text: 'Descartar e continuar', style: 'destructive', onPress: () => { discardAndSelectEvent(eventId); void fetchProducts(); } },
+      ]);
+      return;
+    }
+    await fetchProducts();
+  }, [discardAndSelectEvent, eventId, fetchProducts, router, selectEvent]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useFocusEffect(useCallback(() => {
+    if (!eventId) return;
+    const timer = setInterval(() => {
+      void dependencies.sellerService!.getProducts(eventId).then((nextProducts) => {
+        setProducts(nextProducts.filter((product) => product.available));
+        setError(undefined);
+      }).catch(() => setError('O evento foi encerrado, está indisponível ou a conexão foi perdida. Tente atualizar antes de continuar.'));
+    }, 15_000);
+    return () => clearInterval(timer);
+  }, [eventId]));
+  useFocusEffect(useCallback(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!expanded) return false;
+      setExpanded(false);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [expanded]));
 
   const checkout = async () => {
     if (!eventId || cartItems.length === 0 || busy) return;
@@ -57,9 +88,9 @@ export function SellerCatalogView() {
   return <SafeAreaContainer>
     <AppHeader navigationLevel="detail" onMenuPress={() => setMenu(true)} subtitle="Catálogo do evento" title="Party Hug" />
     <SideMenu onClose={() => setMenu(false)} visible={menu} />
-    {loading ? <View style={styles.state}><LoadingIndicator label="Carregando produtos…" size="large" /></View> : error ? <ErrorState description={error} onAction={() => void load()} style={styles.state} /> : products.length === 0 ? <EmptyState description="Não há produtos disponíveis para venda neste evento." onAction={() => void load()} style={styles.state} title="Catálogo vazio" /> : <FlatList contentContainerStyle={styles.list} data={products} extraData={items} key={columns} keyExtractor={(item) => item.id} numColumns={columns} columnWrapperStyle={columns > 1 ? styles.row : undefined} ListHeaderComponent={<View style={styles.heading}><AppText variant="subtitle">Produtos</AppText><AppText color="muted">Toque para adicionar ou segure para informar a quantidade.</AppText></View>} renderItem={({ item }) => <ProductCard onAdd={() => add(item)} onDecrease={() => decrease(item.id)} onLongPress={() => setEditing(item)} product={item} quantity={items[item.id]?.quantity ?? 0} width={cardWidth} />} removeClippedSubviews windowSize={7} />}
-    <SellerCartBar busy={busy} expanded={expanded} items={cartItems} onCheckout={() => void checkout()} onToggle={() => setExpanded((value) => !value)} total={total} />
-    <QuantityModal key={editing?.id ?? 'closed'} onApply={(quantity) => editing && setQuantity(editing, quantity)} onClose={() => setEditing(undefined)} product={editing} quantity={editing ? items[editing.id]?.quantity ?? 0 : 0} />
+    {loading ? <View style={styles.state}><LoadingIndicator label="Carregando produtos…" size="large" /></View> : error ? <ErrorState description={error} onAction={() => void load()} style={styles.state} /> : products.length === 0 ? <EmptyState description="Não há produtos disponíveis para venda neste evento." onAction={() => void load()} style={styles.state} title="Catálogo vazio" /> : <FlatList contentContainerStyle={styles.list} data={products} extraData={items} key={columns} keyExtractor={(item) => item.id} numColumns={columns} columnWrapperStyle={columns > 1 ? styles.row : undefined} ListHeaderComponent={<View style={styles.heading}><AppText variant="subtitle">Produtos</AppText><AppText color="muted">Toque para adicionar ou segure para informar a quantidade.</AppText></View>} renderItem={({ item }) => <ProductCard disabled={Boolean(error)} onAdd={() => add(item)} onDecrease={() => decrease(item.id)} onLongPress={() => setEditing(item)} product={item} quantity={items[item.id]?.quantity ?? 0} width={cardWidth} />} removeClippedSubviews windowSize={7} />}
+    <SellerCartBar busy={busy} disabled={Boolean(error)} expanded={expanded} items={cartItems} onCheckout={() => void checkout()} onToggle={() => setExpanded((value) => !value)} total={total} />
+    <QuantityModal key={editing?.id ?? 'closed'} onApply={(quantity) => editing && !error && setQuantity(editing, quantity)} onClose={() => setEditing(undefined)} product={editing} quantity={editing ? items[editing.id]?.quantity ?? 0 : 0} />
   </SafeAreaContainer>;
 }
 

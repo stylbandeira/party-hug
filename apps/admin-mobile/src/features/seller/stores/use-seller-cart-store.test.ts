@@ -30,7 +30,11 @@ describe('seller cart store', () => {
     useSellerCartStore.getState().selectEvent('event-1');
     useSellerCartStore.getState().add(available);
     expect(useSellerCartStore.getState().items['1']).toBeDefined();
-    useSellerCartStore.getState().selectEvent('event-2');
+    expect(useSellerCartStore.getState().selectEvent('event-2')).toBe(false);
+    expect(useSellerCartStore.getState().eventId).toBe('event-1');
+    expect(useSellerCartStore.getState().items['1']).toBeDefined();
+
+    useSellerCartStore.getState().discardAndSelectEvent('event-2');
     expect(useSellerCartStore.getState().eventId).toBe('event-2');
     expect(useSellerCartStore.getState().items).toEqual({});
   });

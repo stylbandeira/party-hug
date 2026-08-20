@@ -10,7 +10,7 @@ import { useTheme } from '@/core/theme/use-theme';
 import type { SellerCartItem } from '@/features/seller/stores/use-seller-cart-store';
 import { priceToCents } from '@/features/seller/stores/use-seller-cart-store';
 
-export function SellerCartBar({ expanded, items, total, busy, onCheckout, onToggle }: { expanded: boolean; items: SellerCartItem[]; total: number; busy: boolean; onCheckout(): void; onToggle(): void }) {
+export function SellerCartBar({ expanded, items, total, busy, disabled = false, onCheckout, onToggle }: { expanded: boolean; items: SellerCartItem[]; total: number; busy: boolean; disabled?: boolean; onCheckout(): void; onToggle(): void }) {
   const colors = useTheme();
   const panResponder = useMemo(() => PanResponder.create({ onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 12, onPanResponderRelease: (_, gesture) => { if ((!expanded && gesture.dy < -24) || (expanded && gesture.dy > 24)) onToggle(); } }), [expanded, onToggle]);
   return <View accessibilityLabel="Resumo do carrinho" style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -21,7 +21,7 @@ export function SellerCartBar({ expanded, items, total, busy, onCheckout, onTogg
       <View style={styles.copy}><AppText numberOfLines={2} variant="captionStrong">{product.name}</AppText><AppText color="muted" variant="caption">{quantity} × {formatBRLFromCents(priceToCents(product.price))}</AppText></View>
       <AppText variant="captionStrong">{formatBRLFromCents(priceToCents(product.price) * quantity)}</AppText>
     </View>)}</ScrollView>}
-    <View style={styles.total}><View><AppText color="muted" variant="caption">Total</AppText><AppText variant="subtitle">{formatBRLFromCents(total)}</AppText></View><AppButton accessibilityLabel="Pagamento" disabled={items.length === 0} label="Pagamento →" loading={busy} onPress={onCheckout} /></View>
+    <View style={styles.total}><View><AppText color="muted" variant="caption">Total</AppText><AppText variant="subtitle">{formatBRLFromCents(total)}</AppText></View><AppButton accessibilityLabel="Pagamento" disabled={disabled || items.length === 0} label="Pagamento →" loading={busy} onPress={onCheckout} /></View>
   </View>;
 }
 

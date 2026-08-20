@@ -4,6 +4,15 @@ Execute com perfil vendedor e API de homologação. Registre dispositivo, sistem
 orientação, evento, pedido e resultado de cada cenário, sem copiar tokens ou
 dados pessoais para evidências.
 
+## Evidências automatizadas
+
+- `npm run lint`, `npm run typecheck` e `npm test` validam o Mobile Vendedor.
+- `seller-sales-flow.test.ts` cobre perfil, disponibilidade temporal, grade responsiva e valores monetários.
+- `use-seller-cart-store.test.ts` cobre incremento, decremento, remoção e troca segura de evento.
+- `seller-components.test.js` cobre controles acessíveis, quantidade direta, detalhamento e bloqueio do pagamento.
+- `checkout-presentation.test.ts` cobre espera, reconexão, recusa, aprovação, cancelamento e expiração.
+- Os itens abaixo permanecem manuais e só devem ser marcados após execução em dispositivo real.
+
 ## Navegação e autorização
 
 - [ ] O menu destaca **Vender produtos** e abre a seleção de eventos.
@@ -52,4 +61,3 @@ dados pessoais para evidências.
   verificados.
 - [ ] Nomes longos, catálogo extenso e teclado numérico não ocultam ações.
 - [ ] Nenhum token, credencial ou dado sensível aparece em logs ou capturas.
-

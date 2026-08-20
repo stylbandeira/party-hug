@@ -10,7 +10,7 @@ import { ThemedText } from '@/components/ui/themed-text';
 import { formatBRL } from '@/core/formatting/currency';
 import { theme as tokens } from '@/core/theme/theme';
 import type { SellerEvent, SellerOrder, SellerProduct } from '@/features/seller/models/sale';
-import { useSellerCartStore } from '@/features/seller/stores/use-seller-cart-store';
+import { cartTotalInCents, useSellerCartStore } from '@/features/seller/stores/use-seller-cart-store';
 
 export function SellerSaleView() {
   const { signOut } = useAuthSession();
@@ -20,7 +20,7 @@ export function SellerSaleView() {
   const [products, setProducts] = useState<SellerProduct[]>([]);
   const [sales, setSales] = useState<SellerOrder[]>([]);
   const [busy, setBusy] = useState(false);
-  const { add, clear, decrease, eventId, idempotencyKey, items, remove, selectEvent } = useSellerCartStore();
+  const { add, clear, decrease, discardAndSelectEvent, eventId, idempotencyKey, items, remove, selectEvent } = useSellerCartStore();
 
   useEffect(() => {
     if (!service) return;
@@ -38,7 +38,7 @@ export function SellerSaleView() {
   useEffect(() => { if (service) void service.getSales().then(setSales).catch(() => undefined); }, [service]);
 
   const cartItems = useMemo(() => Object.values(items), [items]);
-  const total = useMemo(() => cartItems.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0), [cartItems]);
+  const total = useMemo(() => cartTotalInCents(items) / 100, [items]);
 
   const checkout = async () => {
     if (!service || !eventId || cartItems.length === 0) return;
@@ -68,7 +68,7 @@ export function SellerSaleView() {
     if (cartItems.length === 0) return selectEvent(nextEventId);
     Alert.alert('Trocar evento?', 'O pedido atual será limpo.', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Trocar e limpar', style: 'destructive', onPress: () => selectEvent(nextEventId) },
+      { text: 'Trocar e limpar', style: 'destructive', onPress: () => discardAndSelectEvent(nextEventId) },
     ]);
   };
 

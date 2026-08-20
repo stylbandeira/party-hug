@@ -8,7 +8,8 @@ type SellerCartState = {
   eventId: string;
   idempotencyKey: string;
   items: Record<string, SellerCartItem>;
-  selectEvent: (eventId: string) => void;
+  selectEvent: (eventId: string) => boolean;
+  discardAndSelectEvent: (eventId: string) => void;
   add: (product: SellerProduct) => void;
   decrease: (productId: string) => void;
   remove: (productId: string) => void;
@@ -18,11 +19,18 @@ type SellerCartState = {
 
 const newIdempotencyKey = () => `mobile-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-export const useSellerCartStore = create<SellerCartState>((set) => ({
+export const useSellerCartStore = create<SellerCartState>((set, get) => ({
   eventId: '',
   idempotencyKey: newIdempotencyKey(),
   items: {},
-  selectEvent: (eventId) => set((state) => state.eventId === eventId ? state : ({ eventId, items: {}, idempotencyKey: newIdempotencyKey() })),
+  selectEvent: (eventId) => {
+    const state = get();
+    if (state.eventId === eventId) return true;
+    if (Object.keys(state.items).length > 0) return false;
+    set({ eventId, items: {}, idempotencyKey: newIdempotencyKey() });
+    return true;
+  },
+  discardAndSelectEvent: (eventId) => set({ eventId, items: {}, idempotencyKey: newIdempotencyKey() }),
   add: (product) => set((state) => {
     if (!product.available || state.eventId === '') return state;
     const current = state.items[product.id];
