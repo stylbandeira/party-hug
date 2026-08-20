@@ -22,6 +22,7 @@ export const eventClient = {
   salesSummary: (eventId: number | string) => request<ProductSalesSummaryResponse[]>(eventSalesSummaryApiRoute(eventId), { method: "GET" }),
   ticketSummary: (eventId: number | string) => request<TicketSalesSummaryResponse[]>(eventTicketSummaryApiRoute(eventId), { method: "GET" }),
   delete: (eventId: number | string) => request<void>(eventDetailsApiRoute(eventId), { method: "DELETE" }),
+  publish: (eventId: number | string) => request<EventResponse>(`/api/events/${eventId}/publish`, { method: "POST" }),
   create: (data: CreateEventRequest) => {
     const formData = new FormData();
     Object.entries(data).forEach(([key, value]) => {

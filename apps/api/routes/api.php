@@ -32,10 +32,14 @@ use App\Http\Controllers\Event\ShowEventController;
 use App\Http\Controllers\Event\ShowEventFinancialReportController;
 use App\Http\Controllers\Event\ShowEventSummaryController;
 use App\Http\Controllers\Event\UpdateEventController;
+use App\Http\Controllers\Event\PublishEventController;
+use App\Http\Controllers\Event\RemoveEventProductController;
 use App\Http\Controllers\Operations\ListOperationalPaymentsController;
 use App\Http\Controllers\Product\CreateProductController;
 use App\Http\Controllers\Product\ImportProductsController;
 use App\Http\Controllers\Product\ListProductsController;
+use App\Http\Controllers\Product\UpdateProductController;
+use App\Http\Controllers\Product\DeleteProductController;
 use App\Http\Controllers\Product\SyncProductsController;
 use App\Http\Controllers\Profile\ShowProfileController;
 use App\Http\Controllers\Profile\UpdateProfileController;
@@ -99,7 +103,11 @@ Route::get('/events/{event}/ticket-summary', ListEventTicketSummaryController::c
 Route::get('/events/{event}/financial-report', ShowEventFinancialReportController::class)->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
 Route::get('/events/{event}/card-report', ListEventCardReportController::class)->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
 Route::get('/events/{event}', ShowEventController::class)->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
+Route::delete('/events/{event}/products/{product}', RemoveEventProductController::class)
+    ->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
 Route::match(['put', 'patch'], '/events/{event}', UpdateEventController::class)
+    ->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
+Route::post('/events/{event}/publish', PublishEventController::class)
     ->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
 Route::delete('/events/{event}', DeleteEventController::class)
     ->middleware(['auth:sanctum', 'profile:admin,company', 'owns.event']);
@@ -117,6 +125,8 @@ Route::post('/cards/{card}/transactions', DebitCardConsumptionController::class)
 Route::prefix('/products')->middleware(['auth:sanctum', 'profile:company'])->group(function (): void {
     Route::get('/', ListProductsController::class);
     Route::post('/', CreateProductController::class);
+    Route::match(['put', 'patch'], '/{product}', UpdateProductController::class);
+    Route::delete('/{product}', DeleteProductController::class);
     Route::post('/import', ImportProductsController::class);
     Route::post('/sync', SyncProductsController::class)->middleware('throttle:10,1');
 });

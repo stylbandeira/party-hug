@@ -30,6 +30,10 @@ export function EventsPage() {
     return () => { mounted = false; };
   }, []);
 
+  const now = Date.now();
+  const happeningNow = events.filter((event) => event.status === "active" && new Date(event.starts_at).getTime() <= now && new Date(event.ends_at).getTime() >= now);
+  const activeEvents = events.filter((event) => !happeningNow.some((current) => current.id === event.id) && event.status === "active");
+
   return <section className="admin-page events-list-page">
     <div className="admin-page__heading admin-page__heading--action">
       <div><p className="eyebrow">Gestão</p><h1>Eventos</h1><p>Crie, organize e acompanhe seus eventos.</p></div>
@@ -38,6 +42,10 @@ export function EventsPage() {
     {loading && <Loading label="Carregando eventos…" size="lg" />}
     {!loading && error && <ErrorState title="Não foi possível carregar os eventos" actionLabel="Tentar novamente" onAction={loadEvents} />}
     {!loading && !error && events.length === 0 && <EmptyState title="Nenhum evento cadastrado" description="Crie um evento para começar." />}
-    {!loading && !error && events.length > 0 && <div className="admin-event-grid">{events.map((event) => <AdminEventCard key={event.id} event={event} />)}</div>}
+    {!loading && !error && events.length > 0 && <>
+      {happeningNow.length > 0 && <section className="events-list-page__section"><div className="admin-page__heading"><div><p className="eyebrow">Ao vivo</p><h2>Acontecendo agora</h2></div></div><div className="admin-event-grid">{happeningNow.map((event) => <AdminEventCard key={event.id} event={event} />)}</div></section>}
+      <section className="events-list-page__section"><div className="admin-page__heading"><div><p className="eyebrow">Programação</p><h2>Eventos ativos</h2></div></div><div className="admin-event-grid">{activeEvents.map((event) => <AdminEventCard key={event.id} event={event} />)}</div></section>
+      {events.filter((event) => event.status !== "active").length > 0 && <section className="events-list-page__section"><div className="admin-page__heading"><div><p className="eyebrow">Outros</p><h2>Rascunhos e encerrados</h2></div></div><div className="admin-event-grid">{events.filter((event) => event.status !== "active").map((event) => <AdminEventCard key={event.id} event={event} />)}</div></section>}
+    </>}
   </section>;
 }

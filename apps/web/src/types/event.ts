@@ -10,6 +10,7 @@ export type CreateEventRequest = {
   payment_mode: EventPaymentMode;
   image?: File;
   cover_image?: File;
+  ticket_types?: string;
 };
 
 export type EventResponse = {

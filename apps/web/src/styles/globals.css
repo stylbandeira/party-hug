@@ -16,7 +16,7 @@
 .products-page__catalog { margin-top: 2rem; }
 .product-description { display: block; margin-top: .2rem; color: var(--color-text-muted); font-weight: 400; }
 @media (max-width: 1050px) { .products-page__forms { grid-template-columns: 1fr; } }
-.companies-page__form { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 1.5rem 0; }
+.companies-page__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: end; margin: 1.5rem 0; }
 .event-seller-manager { display: grid; gap: 1rem; }
 .event-seller-manager__choices { display: grid; gap: .75rem; }
 .event-seller-manager__choices label, .event-seller-manager__assigned { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); }

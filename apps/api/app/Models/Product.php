@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use InvalidArgumentException;
 
-#[Fillable(['name', 'description', 'price', 'status', 'source', 'external_id', 'company_id'])]
+#[Fillable(['name', 'description', 'category', 'category_order', 'price', 'status', 'source', 'external_id', 'company_id'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */

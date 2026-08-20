@@ -15,6 +15,10 @@ const statusLabels: Record<EventStatus, string> = { active: "Ativo", draft: "Ras
 const statusVariants: Record<EventStatus, "primary" | "success" | "warning" | "error"> = { active: "success", draft: "warning", finished: "primary", cancelled: "error" };
 const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short" });
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const formatEventDate = (value: string | null | undefined) => {
+  const date = value ? new Date(value) : undefined;
+  return date && !Number.isNaN(date.getTime()) ? dateTimeFormatter.format(date) : "Não informado";
+};
 
 export function EventDetailsPage({ eventId, backHref = APP_ROUTES.admin, backLabel = "Voltar para Home" }: { eventId: string; backHref?: string; backLabel?: string }) {
   const router = useRouter();
@@ -25,6 +29,16 @@ export function EventDetailsPage({ eventId, backHref = APP_ROUTES.admin, backLab
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string>();
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string>();
+
+  const publishEvent = async () => {
+    setPublishing(true);
+    setPublishError(undefined);
+    try { setEvent(await eventClient.publish(eventId)); }
+    catch (caught) { setPublishError(caught instanceof Error ? caught.message : "Não foi possível publicar o evento."); }
+    finally { setPublishing(false); }
+  };
 
   const deleteEvent = async () => {
     setDeleting(true);
@@ -71,14 +85,14 @@ export function EventDetailsPage({ eventId, backHref = APP_ROUTES.admin, backLab
         <EventDashboardNav eventId={event.id} />
         <div className="admin-page__heading event-details-page__heading">
           <div><p className="eyebrow">Detalhes do evento</p><h1>{event.name}</h1></div>
-          <div className="event-details-page__actions"><Badge variant={statusVariants[event.status]}>{statusLabels[event.status]}</Badge><Link className="ui-button" data-variant="secondary" data-size="md" href={adminEventCardsRoute(event.id)}>Cartões</Link><Button variant="danger" onClick={() => setConfirmDelete(true)}>Excluir evento</Button></div>
+          <div className="event-details-page__actions"><Badge variant={statusVariants[event.status]}>{statusLabels[event.status]}</Badge><Link className="ui-button" data-variant="secondary" data-size="md" href={adminEventCardsRoute(event.id)}>Cartões</Link>{String(event.status).toLowerCase() === "draft" && <Button loading={publishing} onClick={() => void publishEvent()}>Publicar Evento</Button>}<Button variant="danger" onClick={() => setConfirmDelete(true)}>Excluir Evento</Button></div>
         </div>
-        {deleteError && <p className="ui-field__error" role="alert">{deleteError}</p>}
+        {(deleteError || publishError) && <p className="ui-field__error" role="alert">{deleteError || publishError}</p>}
         <Card className="event-details-card">
           {(event.cover_image_url ?? event.image_url) && <div className="event-details-card__image" role="img" aria-label={`Capa do evento ${event.name}`} style={{ backgroundImage: `url(${JSON.stringify(event.cover_image_url ?? event.image_url)})` }} />}
           <dl>
-            <div><dt>Início</dt><dd>{dateTimeFormatter.format(new Date(event.starts_at))}</dd></div>
-            <div><dt>Término</dt><dd>{dateTimeFormatter.format(new Date(event.ends_at))}</dd></div>
+            <div><dt>Início</dt><dd>{formatEventDate(event.starts_at)}</dd></div>
+            <div><dt>Término</dt><dd>{formatEventDate(event.ends_at)}</dd></div>
             <div><dt>Modalidade</dt><dd>{event.payment_mode === "prepaid" ? "Pagamento antecipado" : "Pagamento posterior"}</dd></div>
             <div><dt>Status</dt><dd>{statusLabels[event.status]}</dd></div>
           </dl>

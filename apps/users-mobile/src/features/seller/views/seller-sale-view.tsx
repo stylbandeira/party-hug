@@ -19,6 +19,7 @@ export function SellerSaleView() {
   const [events, setEvents] = useState<SellerEvent[]>([]);
   const [products, setProducts] = useState<SellerProduct[]>([]);
   const [busy, setBusy] = useState(false);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const { add, clear, decrease, eventId, idempotencyKey, items, remove, selectEvent } = useSellerCartStore();
 
   useEffect(() => {
@@ -36,6 +37,11 @@ export function SellerSaleView() {
 
   const cartItems = useMemo(() => Object.values(items), [items]);
   const total = useMemo(() => cartItems.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0), [cartItems]);
+  const groups = useMemo(() => {
+    const grouped = new Map<string, SellerProduct[]>();
+    products.forEach((product) => { const key = product.category?.trim() || 'Sem categoria'; grouped.set(key, [...(grouped.get(key) ?? []), product]); });
+    return [...grouped.entries()];
+  }, [products]);
 
   const checkout = async () => {
     if (!service || !eventId || cartItems.length === 0) return;
@@ -75,12 +81,12 @@ export function SellerSaleView() {
     <View style={styles.header}><View><ThemedText type="subtitle">Novo pedido</ThemedText><ThemedText type="small" themeColor="muted">Monte a lista antes de iniciar o pagamento</ThemedText></View><AppButton label="Sair" variant="ghost" onPress={() => void signOut()}/></View>
     <ThemedText type="smallBold">Evento</ThemedText>
     <ScrollView horizontal contentContainerStyle={styles.events}>{events.map((event) => <Pressable key={event.id} onPress={() => chooseEvent(event.id)} style={[styles.event, eventId === event.id && styles.selected]}><ThemedText type="smallBold">{event.name}</ThemedText></Pressable>)}</ScrollView>
-    <AppCard style={styles.section}><ThemedText type="smallBold">Produtos</ThemedText>{products.map((product) => {
+    <AppCard style={styles.section}><ThemedText type="smallBold">Produtos</ThemedText>{groups.map(([category, categoryProducts]) => <View key={category} style={styles.category}><Pressable onPress={() => setCollapsed((current) => ({ ...current, [category]: !current[category] }))} style={styles.categoryHeader}><ThemedText type="smallBold">{category}</ThemedText><ThemedText>{collapsed[category] ? '＋' : '−'}</ThemedText></Pressable>{!collapsed[category] && categoryProducts.map((product) => {
       const quantity = items[product.id]?.quantity ?? 0;
       return <View key={product.id} style={[styles.product, !product.available && styles.unavailable]}><View style={styles.productCopy}><ThemedText>{product.name}</ThemedText><ThemedText type="small" themeColor="muted">{formatBRL(Number(product.price))}{!product.available ? ' · Indisponível' : ''}</ThemedText>{quantity > 0 && <ThemedText type="small">Subtotal: {formatBRL(Number(product.price) * quantity)}</ThemedText>}</View><View style={styles.quantity}>{quantity > 0 && <AppButton label="−" variant="secondary" onPress={() => decrease(product.id)}/>}<ThemedText>{quantity}</ThemedText><AppButton label="+" variant="secondary" disabled={!product.available} onPress={() => add(product)}/>{quantity > 0 && <AppButton label="Remover" variant="ghost" onPress={() => remove(product.id)}/>}</View></View>;
-    })}</AppCard>
+    })}</View>)}</AppCard>
     <AppCard style={styles.total}><ThemedText type="small" themeColor="muted">Total do pedido</ThemedText><ThemedText type="subtitle">{formatBRL(total)}</ThemedText><AppButton label="Iniciar checkout" loading={busy} disabled={cartItems.length === 0} onPress={() => void checkout()}/><AppButton label="Cancelar pedido" variant="danger" disabled={cartItems.length === 0 || busy} onPress={cancelCart}/></AppCard>
   </ScrollView>;
 }
 
-const styles = StyleSheet.create({ container: { padding: tokens.spacing.lg, gap: tokens.spacing.lg, paddingBottom: tokens.spacing.xxl }, center: { flex: 1, justifyContent: 'center', padding: tokens.spacing.lg }, header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, events: { gap: tokens.spacing.sm }, event: { borderWidth: 1, borderColor: '#444', borderRadius: tokens.borderRadius.md, padding: tokens.spacing.md }, selected: { borderColor: '#a855f7', backgroundColor: '#2e1065' }, section: { gap: tokens.spacing.md }, product: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.md }, unavailable: { opacity: 0.55 }, productCopy: { flex: 1 }, quantity: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, flexWrap: 'wrap', justifyContent: 'flex-end' }, total: { gap: tokens.spacing.md, alignItems: 'stretch' } });
+const styles = StyleSheet.create({ container: { padding: tokens.spacing.lg, gap: tokens.spacing.lg, paddingBottom: tokens.spacing.xxl }, center: { flex: 1, justifyContent: 'center', padding: tokens.spacing.lg }, header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, events: { gap: tokens.spacing.sm }, event: { borderWidth: 1, borderColor: '#444', borderRadius: tokens.borderRadius.md, padding: tokens.spacing.md }, section: { gap: tokens.spacing.md }, category: { gap: tokens.spacing.md }, categoryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: tokens.spacing.sm, borderBottomWidth: 1, borderBottomColor: '#444' }, product: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.md }, unavailable: { opacity: 0.55 }, productCopy: { flex: 1 }, quantity: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, flexWrap: 'wrap', justifyContent: 'flex-end' }, total: { gap: tokens.spacing.md, alignItems: 'stretch' } });

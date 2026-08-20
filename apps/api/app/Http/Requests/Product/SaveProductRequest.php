@@ -18,6 +18,8 @@ final class SaveProductRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'category' => ['nullable', 'string', 'max:120'],
+            'category_order' => ['sometimes', 'integer', 'min:0'],
             'price' => ['required', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'status' => ['sometimes', Rule::enum(ProductStatus::class)],
         ];
