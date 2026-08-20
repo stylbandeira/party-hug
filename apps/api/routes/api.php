@@ -183,4 +183,6 @@ Route::prefix('/events/{event}/ticket-types/{ticketType}/batches')
 
 Route::get('/user', LegacyAuthenticatedUserController::class)->middleware('auth:sanctum');
 
+// party-hug-api health endpoint is owned by the controller; keep this marker
+// so legacy bootstrap scripts do not append a second route.
 Route::get('/health', HealthController::class);
