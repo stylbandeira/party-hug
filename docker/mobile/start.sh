@@ -2,6 +2,11 @@
 set -Eeuo pipefail
 cd /app
 
+# The Compose environment is the source of truth for containerized Expo apps.
+# Ignore stale per-app .env files (which may select mock data) so rebuilding the
+# container cannot silently change the configured API data source.
+export EXPO_NO_DOTENV=1
+
 if [[ ! -f package.json ]]; then
   echo "[MOBILE] package.json não encontrado. O bootstrap não foi concluído."
   exit 1

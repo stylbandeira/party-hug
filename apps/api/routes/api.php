@@ -184,3 +184,11 @@ Route::prefix('/events/{event}/ticket-types/{ticketType}/batches')
 Route::get('/user', LegacyAuthenticatedUserController::class)->middleware('auth:sanctum');
 
 Route::get('/health', HealthController::class);
+
+Route::get('/health', function () {
+    return response()->json([
+        'service' => 'party-hug-api',
+        'status' => 'ok',
+        'timestamp' => now()->toIso8601String(),
+    ]);
+});

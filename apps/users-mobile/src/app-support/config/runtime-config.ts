@@ -42,7 +42,7 @@ function parseApiUrl(value: string | undefined, network: RuntimeNetworkContext) 
     const url = new URL(value);
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid protocol.');
 
-    if (network.platform === 'android' && network.isPhysicalDevice && url.hostname === '10.0.2.2') {
+    if (url.hostname === '10.0.2.2' && (network.isPhysicalDevice || network.platform === 'web')) {
       const metroHost = getLanHostname(network.metroHostUri);
       if (metroHost) url.hostname = metroHost;
     }
