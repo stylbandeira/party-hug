@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import type { CheckoutSession } from '@/features/seller/models/sale';
-import { type CheckoutDisplayStatus, getCheckoutDisplayStatus } from '@/features/seller/view-models/checkout-presentation';
+import { type CheckoutDisplayStatus, firstSearchParam, getCheckoutDisplayStatus } from '@/features/seller/view-models/checkout-presentation';
 
 const now = new Date('2026-08-20T12:00:00.000Z').getTime();
 const session = (values: Partial<CheckoutSession> = {}): CheckoutSession => ({
@@ -14,6 +14,12 @@ const session = (values: Partial<CheckoutSession> = {}): CheckoutSession => ({
 });
 
 describe('checkout presentation status', () => {
+  it('rejects a restored checkout route without a valid order identifier', () => {
+    expect(firstSearchParam(undefined)).toBeUndefined();
+    expect(firstSearchParam('   ')).toBeUndefined();
+    expect(firstSearchParam(['order-1', 'order-2'])).toBe('order-1');
+  });
+
   const cases: [CheckoutSession, boolean, CheckoutDisplayStatus][] = [
     [session(), false, 'pending'],
     [session(), true, 'reconnecting'],

@@ -55,6 +55,16 @@ jest.mock('@/features/auth/view-models/use-auth-view-model', () => ({
     submit: mockAuthSubmit,
   }),
 }));
+jest.mock('@/features/seller/view-models/use-seller-home-view-model', () => ({
+  useSellerHomeViewModel: () => ({
+    establishments: [],
+    events: [],
+    invitations: [],
+    isLoading: false,
+    reload: jest.fn(),
+    respond: jest.fn(),
+  }),
+}));
 
 const { EmptyState } = require('@/components/feedback/empty-state');
 const { SideMenu } = require('@/components/navigation/side-menu');
@@ -66,6 +76,7 @@ const { AuthForm } = require('@/features/auth/views/auth-form');
 const { CardSelector } = require('@/features/home/components/card-selector');
 const { ConsumptionCardView } = require('@/features/home/components/consumption-card-view');
 const { HomeFinancialSummary } = require('@/features/home/components/home-financial-summary');
+const { SellerHomeView } = require('@/features/seller/views/seller-home-view');
 
 const card = {
   id: 'card-component',
@@ -98,6 +109,14 @@ beforeEach(() => {
 });
 
 describe('isolated component rendering', () => {
+  it('shows the authenticated menu on the seller home screen', async () => {
+    const screen = await render(<SellerHomeView />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir menu' }));
+    expect(screen.getAllByText('Vender produtos')).toHaveLength(2);
+    expect(screen.getAllByText('Sair')).toHaveLength(2);
+  });
+
   it('handles reusable button variants and disabled state consistently', async () => {
     const onPrimaryPress = jest.fn();
     const onDisabledPress = jest.fn();

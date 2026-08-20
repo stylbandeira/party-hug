@@ -1,23 +1,26 @@
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, BackHandler, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { dependencies } from '@/app-support/config/dependencies';
 import { AppButton } from '@/components/ui/app-button';
 import { AppCard } from '@/components/ui/app-card';
+import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { LoadingIndicator } from '@/components/ui/loading-indicator';
 import { ThemedText } from '@/components/ui/themed-text';
 import { formatBRL } from '@/core/formatting/currency';
 import { theme as tokens } from '@/core/theme/theme';
 import type { CheckoutSession } from '@/features/seller/models/sale';
 import { useSellerCartStore } from '@/features/seller/stores/use-seller-cart-store';
-import { getCheckoutDisplayStatus } from '@/features/seller/view-models/checkout-presentation';
+import { firstSearchParam, getCheckoutDisplayStatus } from '@/features/seller/view-models/checkout-presentation';
 
-type CheckoutParams = { eventId?: string; orderId: string };
+type CheckoutParams = { eventId?: string | string[]; orderId?: string | string[] };
 
 export function SellerCheckoutView() {
-  const { eventId, orderId } = useLocalSearchParams<CheckoutParams>();
+  const params = useLocalSearchParams<CheckoutParams>();
+  const eventId = firstSearchParam(params.eventId);
+  const orderId = firstSearchParam(params.orderId);
   const router = useRouter();
   const { width } = useWindowDimensions();
   const service = dependencies.sellerService;
@@ -38,7 +41,10 @@ export function SellerCheckoutView() {
   ]), [clearCart, eventId, router, service, session]);
 
   const generateSession = useCallback(async () => {
-    if (!service || !orderId) return;
+    if (!service || !orderId) {
+      setBusy(false);
+      return;
+    }
     setBusy(true);
     setGenerationError(false);
     try {
@@ -82,11 +88,12 @@ export function SellerCheckoutView() {
   const secondsLeft = useMemo(() => session ? Math.max(0, Math.ceil((new Date(session.expires_at).getTime() - now) / 1_000)) : 0, [now, session]);
   const qrSize = Math.min(300, Math.max(220, width - tokens.spacing.xl * 2));
 
-  if (!service) return <View style={styles.center}><ThemedText>Integração com a API indisponível.</ThemedText></View>;
-  if (busy && !session) return <View style={styles.center}><LoadingIndicator label="Gerando checkout seguro…" size="large" /></View>;
-  if (generationError && !session) return <View style={styles.center}><ThemedText accessibilityRole="alert" themeColor="danger">Não foi possível gerar a cobrança.</ThemedText><AppButton label="Tentar novamente" onPress={() => void generateSession()} /></View>;
+  if (!orderId) return <AuthenticatedScreen contentContainerStyle={styles.center} navigationLevel="detail" subtitle="Pagamento"><ThemedText accessibilityRole="alert" type="subtitle">Nenhum pedido foi selecionado para pagamento.</ThemedText><ThemedText themeColor="muted">Escolha um evento e monte o carrinho antes de abrir o checkout.</ThemedText><AppButton label="Selecionar evento" onPress={() => router.replace('/events' as Href)} /></AuthenticatedScreen>;
+  if (!service) return <AuthenticatedScreen contentContainerStyle={styles.center} navigationLevel="detail" subtitle="Pagamento"><ThemedText>Integração com a API indisponível.</ThemedText></AuthenticatedScreen>;
+  if (busy && !session) return <AuthenticatedScreen contentContainerStyle={styles.center} navigationLevel="detail" subtitle="Pagamento"><LoadingIndicator label="Gerando checkout seguro…" size="large" /></AuthenticatedScreen>;
+  if (generationError && !session) return <AuthenticatedScreen contentContainerStyle={styles.center} navigationLevel="detail" subtitle="Pagamento"><ThemedText accessibilityRole="alert" themeColor="danger">Não foi possível gerar a cobrança.</ThemedText><AppButton label="Tentar novamente" onPress={() => void generateSession()} /></AuthenticatedScreen>;
 
-  if (displayStatus === 'completed' && session) return <ScrollView contentContainerStyle={styles.container}>
+  if (displayStatus === 'completed' && session) return <AuthenticatedScreen contentContainerStyle={styles.container} navigationLevel="detail" subtitle="Pagamento">
     <AppCard accessibilityRole="summary" style={styles.checkoutCard}>
       <ThemedText type="subtitle" themeColor="success">Pagamento aprovado</ThemedText>
       <ThemedText type="title">{formatBRL(Number(session.total))}</ThemedText>
@@ -94,14 +101,14 @@ export function SellerCheckoutView() {
       {session.operation && <ThemedText type="small">Transação {session.operation.id}</ThemedText>}
     </AppCard>
     <AppButton label="Iniciar nova venda" onPress={() => eventId ? router.replace({ pathname: '/catalog/[eventId]', params: { eventId } } as unknown as Href) : router.replace('/events' as Href)} />
-  </ScrollView>;
+  </AuthenticatedScreen>;
 
-  if (displayStatus === 'cancelled' && session) return <ScrollView contentContainerStyle={styles.container}>
+  if (displayStatus === 'cancelled' && session) return <AuthenticatedScreen contentContainerStyle={styles.container} navigationLevel="detail" subtitle="Pagamento">
     <AppCard accessibilityRole="summary" style={styles.checkoutCard}><ThemedText type="subtitle">Cobrança cancelada</ThemedText><ThemedText themeColor="muted">Nenhum pagamento foi realizado.</ThemedText></AppCard>
     <AppButton label="Voltar ao catálogo" onPress={() => eventId ? router.replace({ pathname: '/catalog/[eventId]', params: { eventId } } as unknown as Href) : router.replace('/events' as Href)} />
-  </ScrollView>;
+  </AuthenticatedScreen>;
 
-  return <ScrollView contentContainerStyle={styles.container}>
+  return <AuthenticatedScreen contentContainerStyle={styles.container} navigationLevel="detail" subtitle="Pagamento">
     <View style={styles.header}><ThemedText type="subtitle">Checkout</ThemedText><ThemedText type="small" themeColor="muted">Pedido {orderId}</ThemedText></View>
     <AppCard style={styles.checkoutCard}>
       <ThemedText type="title" style={styles.centerText}>Leia o QR Code ou aproxime o cartão</ThemedText>
@@ -115,7 +122,7 @@ export function SellerCheckoutView() {
     {expired && <AppButton label="Gerar nova sessão" loading={busy} onPress={() => void generateSession()} />}
     <AppButton label="Cancelar checkout" variant="danger" disabled={busy} onPress={cancel} />
     <ThemedText type="small" themeColor="muted" style={styles.centerText}>A aproximação por NFC estará disponível futuramente.</ThemedText>
-  </ScrollView>;
+  </AuthenticatedScreen>;
 }
 
 const styles = StyleSheet.create({
