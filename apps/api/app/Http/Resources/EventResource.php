@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Enums\EventPaymentMode;
 use App\Enums\EventStatus;
 use App\Models\Event;
+use App\Support\SellerEventSalesEligibility;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -37,6 +38,7 @@ class EventResource extends JsonResource
             'ends_at' => $endsAt instanceof CarbonInterface ? $endsAt->toISOString() : null,
             'payment_mode' => $paymentMode instanceof EventPaymentMode ? $paymentMode->value : null,
             'status' => $status instanceof EventStatus ? $status->value : null,
+            'sales_available' => SellerEventSalesEligibility::allows($event),
             'created_by' => $event->created_by,
             'created_at' => $createdAt instanceof CarbonInterface ? $createdAt->toISOString() : null,
             'updated_at' => $updatedAt instanceof CarbonInterface ? $updatedAt->toISOString() : null,

@@ -12,8 +12,10 @@ export type RuntimeConfig = {
 };
 
 type RuntimeEnvironment = {
+  APP_ENV?: string;
   EXPO_PUBLIC_API_URL?: string;
   EXPO_PUBLIC_DATA_SOURCE?: string;
+  EXPO_PUBLIC_ENABLE_MOCK_DATA?: string;
 };
 
 type RuntimeNetworkContext = {
@@ -73,8 +75,11 @@ function getLanHostname(hostUri: string | undefined) {
 
 export function resolveRuntimeConfig(
   environment: RuntimeEnvironment = {
+    APP_ENV: Constants.expoConfig?.extra?.environment,
     EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
     EXPO_PUBLIC_DATA_SOURCE: process.env.EXPO_PUBLIC_DATA_SOURCE,
+    EXPO_PUBLIC_ENABLE_MOCK_DATA: process.env.EXPO_PUBLIC_ENABLE_MOCK_DATA
+      ?? (process.env.NODE_ENV === 'test' ? 'true' : undefined),
   },
   apiIntegrationEnabled: boolean = API_INTEGRATION_ENABLED,
   network: RuntimeNetworkContext = {
@@ -83,15 +88,32 @@ export function resolveRuntimeConfig(
     platform: Platform.OS,
   },
 ): RuntimeConfig {
-  const dataSource = environment.EXPO_PUBLIC_DATA_SOURCE ?? 'mock';
-
-  if (dataSource === 'mock') return { dataSource };
-
-  if (dataSource !== 'api') {
+  const legacyDataSource = environment.EXPO_PUBLIC_DATA_SOURCE;
+  if (legacyDataSource && legacyDataSource !== 'api' && legacyDataSource !== 'mock') {
     throw new RuntimeConfigError(
-      `Invalid EXPO_PUBLIC_DATA_SOURCE: "${dataSource}". Expected "mock" or "api".`,
+      `Invalid EXPO_PUBLIC_DATA_SOURCE: "${legacyDataSource}". Expected "mock" or "api".`,
     );
   }
+
+  const rawMockFlag = environment.EXPO_PUBLIC_ENABLE_MOCK_DATA;
+  if (rawMockFlag && rawMockFlag !== 'true' && rawMockFlag !== 'false') {
+    throw new RuntimeConfigError(
+      `Invalid EXPO_PUBLIC_ENABLE_MOCK_DATA: "${rawMockFlag}". Expected "true" or "false".`,
+    );
+  }
+
+  const mockEnabled = rawMockFlag ? rawMockFlag === 'true' : legacyDataSource === 'mock';
+  if (legacyDataSource && (legacyDataSource === 'mock') !== mockEnabled) {
+    throw new RuntimeConfigError(
+      'EXPO_PUBLIC_DATA_SOURCE conflicts with EXPO_PUBLIC_ENABLE_MOCK_DATA.',
+    );
+  }
+  if (environment.APP_ENV === 'production' && mockEnabled) {
+    throw new RuntimeConfigError('Mock data is disabled in production.');
+  }
+
+  const dataSource: DataSource = mockEnabled ? 'mock' : 'api';
+  if (dataSource === 'mock') return { dataSource };
 
   const apiBaseUrl = parseApiUrl(environment.EXPO_PUBLIC_API_URL, network);
 

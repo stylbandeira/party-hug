@@ -7,6 +7,7 @@ use App\Enums\SellerOrderStatus;
 use App\Models\CheckoutSession;
 use App\Models\SellerOrder;
 use App\Models\User;
+use App\Support\SellerEventSalesEligibility;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -27,6 +28,9 @@ final class CreateCheckoutSessionAction
                     ->exists(),
                 404,
             );
+            if (! SellerEventSalesEligibility::allows($lockedOrder->event)) {
+                throw ValidationException::withMessages(['event' => ['O evento foi encerrado e não aceita novas cobranças.']]);
+            }
 
             $orderExpiresAt = $lockedOrder->getAttribute('expires_at');
             if (! $orderExpiresAt instanceof CarbonInterface) {

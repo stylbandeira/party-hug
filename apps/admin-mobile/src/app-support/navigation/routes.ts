@@ -5,12 +5,12 @@ export type HistoryDetailsParams = {
 };
 
 export const ROUTES = {
-  history: '/history',
-  home: '/home',
+  home: '/',
   login: '/login',
-  profile: '/profile',
-  historyDetails: ({ eventId }: HistoryDetailsParams): Href => ({
-    pathname: '/history/[eventId]',
+  sellerEvents: '/events',
+  historyDetails: ({ eventId }: HistoryDetailsParams): Href => ({ pathname: '/history/[eventId]', params: { eventId } } as unknown as Href),
+  sellerCatalog: ({ eventId }: HistoryDetailsParams): Href => ({
+    pathname: '/catalog/[eventId]',
     params: { eventId },
   } as unknown as Href),
 } as const;

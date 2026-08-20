@@ -83,8 +83,31 @@ cp .env.development.example .env
 | Variável | Finalidade | Valores esperados |
 | --- | --- | --- |
 | `APP_ENV` | Nome e perfil público do aplicativo | `development`, `staging` ou `production` |
-| `EXPO_PUBLIC_DATA_SOURCE` | Origem dos dados | `mock` para interface isolada ou `api` para integração |
+| `EXPO_PUBLIC_ENABLE_MOCK_DATA` | Autoriza ou bloqueia dados simulados | `true` somente para desenvolvimento isolado; `false` para API real |
+| `EXPO_PUBLIC_DATA_SOURCE` | Origem dos dados, mantida por compatibilidade | Deve acompanhar a chave anterior: `mock` com `true` ou `api` com `false` |
 | `EXPO_PUBLIC_API_URL` | URL-base da API, incluindo `/api` | URL alcançável pelo dispositivo |
+
+Para cadastrar e autenticar um vendedor real, use:
+
+```dotenv
+APP_ENV=development
+EXPO_PUBLIC_ENABLE_MOCK_DATA=false
+EXPO_PUBLIC_DATA_SOURCE=api
+EXPO_PUBLIC_API_URL=http://10.0.2.2:8000/api
+```
+
+Para trabalhar deliberadamente sem API em desenvolvimento:
+
+```dotenv
+APP_ENV=development
+EXPO_PUBLIC_ENABLE_MOCK_DATA=true
+EXPO_PUBLIC_DATA_SOURCE=mock
+```
+
+Depois de alterar o `.env`, faça uma recarga completa ou reinicie com
+`npx expo start --clear`. Valores conflitantes são rejeitados. Em
+`APP_ENV=production`, `EXPO_PUBLIC_ENABLE_MOCK_DATA=true` é sempre rejeitado e
+nenhum serviço mock é registrado, mesmo que outra variável solicite `mock`.
 
 Variáveis `EXPO_PUBLIC_*` são incorporadas ao aplicativo e nunca devem conter
 senhas, tokens ou chaves privadas. Credenciais de publicação e assinatura devem
@@ -103,7 +126,7 @@ configuração e devem ser substituídos pelos endpoints oficiais de cada ambien
 
 | Ambiente | Uso | Fonte de dados | Distribuição |
 | --- | --- | --- | --- |
-| Desenvolvimento | trabalho local e testes manuais | `mock` ou API local | Expo Go ou development client |
+| Desenvolvimento | trabalho local e testes manuais | API local por padrão; mock somente quando habilitado explicitamente | Expo Go ou development client |
 | Homologação | validação integrada antes da publicação | API de staging | build interno `preview` |
 | Produção | operação real do evento | API de produção | build `production` assinado |
 
@@ -183,6 +206,7 @@ apps/admin-mobile/
 
 O detalhamento das responsabilidades dos quatro sistemas, estados financeiros e
 regras de saldo está em [Fluxo de pagamento](../../docs/payment-flow.md).
+Os cenários manuais de qualidade estão no [checklist de homologação de vendas](docs/sales-homologation.md).
 
 ## Funcionalidades ainda não implementadas
 

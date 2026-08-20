@@ -1,1 +1,5 @@
-export { SellerSaleView as default } from '@/features/seller/views/seller-sale-view';
+import { Redirect, type Href } from 'expo-router';
+
+export default function LegacySaleRoute() {
+  return <Redirect href={'/events' as Href} />;
+}

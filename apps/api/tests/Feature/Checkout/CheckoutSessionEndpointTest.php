@@ -4,6 +4,7 @@ namespace Tests\Feature\Checkout;
 
 use App\Enums\CheckoutSessionStatus;
 use App\Enums\EventPaymentMode;
+use App\Enums\EventStatus;
 use App\Models\CompanySeller;
 use App\Models\ConsumptionCard;
 use App\Models\Event;
@@ -194,7 +195,7 @@ final class CheckoutSessionEndpointTest extends TestCase
     {
         $company = User::factory()->company()->create();
         $seller = User::factory()->seller()->create();
-        $event = Event::factory()->for($company, 'creator')->create(['payment_mode' => $paymentMode]);
+        $event = Event::factory()->for($company, 'creator')->create(['payment_mode' => $paymentMode, 'starts_at' => now()->subHour(), 'status' => EventStatus::Active]);
         CompanySeller::query()->create(['company_id' => $company->id, 'seller_id' => $seller->id, 'added_by' => $company->id, 'is_active' => true]);
         EventSellerAssignment::query()->create(['event_id' => $event->id, 'seller_id' => $seller->id, 'assigned_by' => $company->id, 'is_active' => true]);
         $product = Product::factory()->for($company, 'company')->create(['price' => '12.50']);

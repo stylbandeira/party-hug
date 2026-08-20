@@ -1,5 +1,6 @@
 import { DarkTheme, ThemeProvider } from 'expo-router';
 import { type PropsWithChildren } from 'react';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthSessionProvider } from '@/app-support/auth/auth-session-context';
 import { QueryProvider } from '@/app-support/providers/query-provider';
@@ -20,10 +21,12 @@ const partyHugDarkNavigationTheme = {
 
 export function AppProviders({ children }: PropsWithChildren) {
   return (
-    <QueryProvider>
-      <ThemeProvider value={partyHugDarkNavigationTheme}>
-        <AuthSessionProvider>{children}</AuthSessionProvider>
-      </ThemeProvider>
-    </QueryProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <QueryProvider>
+        <ThemeProvider value={partyHugDarkNavigationTheme}>
+          <AuthSessionProvider>{children}</AuthSessionProvider>
+        </ThemeProvider>
+      </QueryProvider>
+    </SafeAreaProvider>
   );
 }

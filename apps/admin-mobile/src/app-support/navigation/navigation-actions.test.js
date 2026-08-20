@@ -9,7 +9,7 @@ describe('navigateToHome', () => {
     navigateToHome({ dismissTo });
     navigateToHome({ dismissTo });
 
-    expect(dismissTo).toHaveBeenNthCalledWith(1, '/home');
-    expect(dismissTo).toHaveBeenNthCalledWith(2, '/home');
+    expect(dismissTo).toHaveBeenNthCalledWith(1, '/');
+    expect(dismissTo).toHaveBeenNthCalledWith(2, '/');
   });
 });

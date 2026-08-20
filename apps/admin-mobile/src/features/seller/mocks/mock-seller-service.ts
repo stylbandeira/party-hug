@@ -2,7 +2,7 @@ import type { SellerService } from '@/features/seller/services/seller-service';
 
 export const mockSellerService: SellerService = {
   getEstablishments: async () => [{ id: '1', name: 'Club Party Hug' }],
-  getEvents: async () => [{ id: '1', name: 'Noite Neon', starts_at: new Date().toISOString() }],
+  getEvents: async () => [{ id: '1', name: 'Noite Neon', starts_at: new Date().toISOString(), ends_at: null, status: 'active', sales_available: true }],
   getInvitations: async () => [],
   respondToInvitation: async () => undefined,
   getProducts: async () => [],
