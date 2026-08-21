@@ -18,8 +18,7 @@ final class CreateEventController extends Controller
     {
         $event = $action->execute($request->toDto());
 
-        $ticketTypes = json_decode((string) $request->input('ticket_types', '[]'), true);
-        foreach (is_array($ticketTypes) ? $ticketTypes : [] as $ticketTypeData) {
+        foreach ($request->ticketTypes() as $ticketTypeData) {
             $ticketType = TicketType::query()->create(['event_id' => $event->getKey(), 'name' => trim((string) ($ticketTypeData['name'] ?? ''))]);
             foreach (is_array($ticketTypeData['batches'] ?? null) ? $ticketTypeData['batches'] : [] as $batch) {
                 TicketBatch::query()->create([

@@ -64,6 +64,14 @@ class CreateEventRequest extends FormRequest
         );
     }
 
+    /** @return list<array<string, mixed>> */
+    public function ticketTypes(): array
+    {
+        $decoded = json_decode($this->string('ticket_types')->toString(), true);
+
+        return is_array($decoded) ? array_values(array_filter($decoded, 'is_array')) : [];
+    }
+
     private function dateTime(string $date, string $time): CarbonImmutable
     {
         return CarbonImmutable::createFromFormat(
