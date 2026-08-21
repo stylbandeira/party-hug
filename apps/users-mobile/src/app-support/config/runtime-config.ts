@@ -43,7 +43,8 @@ function parseApiUrl(value: string | undefined, network: RuntimeNetworkContext) 
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid protocol.');
 
     if (url.hostname === '10.0.2.2' && (network.isPhysicalDevice || network.platform === 'web')) {
-      const metroHost = getLanHostname(network.metroHostUri);
+      const metroHost = getLanHostname(network.metroHostUri)
+        ?? (network.platform === 'web' ? getBrowserHostname() : undefined);
       if (metroHost) url.hostname = metroHost;
     }
 
@@ -53,6 +54,12 @@ function parseApiUrl(value: string | undefined, network: RuntimeNetworkContext) 
       `Invalid EXPO_PUBLIC_API_URL: "${value}". Use an absolute HTTP(S) URL.`,
     );
   }
+}
+
+function getBrowserHostname() {
+  return typeof window !== 'undefined' && window.location.hostname
+    ? window.location.hostname
+    : undefined;
 }
 
 function getLanHostname(hostUri: string | undefined) {

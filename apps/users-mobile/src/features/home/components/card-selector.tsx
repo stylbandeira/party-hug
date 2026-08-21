@@ -145,6 +145,9 @@ const styles = StyleSheet.create({
     marginRight: -tokens.spacing.sm,
   },
   content: {
+    alignItems: 'center',
+    flexGrow: 1,
+    justifyContent: 'center',
     paddingRight: tokens.spacing.xl,
     paddingVertical: tokens.spacing.md,
   },

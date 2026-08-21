@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Event;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Event\BuyEventTicketsRequest;
 use App\Http\Resources\EventTicketResource;
+use App\Models\ConsumptionCard;
 use App\Models\Event;
 use App\Models\EventTicket;
 use App\Models\TicketBatch;
@@ -45,6 +46,14 @@ final class BuyEventTicketsController extends Controller
                     'user_id' => $request->user()->getKey(), 'document_type' => $data['document_type'],
                     'document' => $document, 'code' => (string) Str::ulid(),
                 ]);
+                $card = ConsumptionCard::query()->create([
+                    'event_id' => $event->getKey(),
+                    'user_id' => $request->user()->getKey(),
+                    'code' => 'CARD-'.Str::upper(Str::random(10)),
+                    'qr_code' => (string) Str::ulid(),
+                    'credit_balance' => $batch->consumption_credit,
+                ]);
+                $created[array_key_last($created)]->update(['consumption_card_id' => $card->getKey()]);
             }
             return $created;
         });

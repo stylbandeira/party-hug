@@ -55,7 +55,9 @@ export function PaymentConfirmationView() {
     setProcessing(true);
     setError(undefined);
     try {
-      setResult(await dependencies.checkoutService.authorize(token, selectedCard.id));
+      const paymentResult = await dependencies.checkoutService.authorize(token, selectedCard.id);
+      await cardsViewModel.load();
+      setResult(paymentResult);
     } catch (reason) {
       setError(checkoutErrorMessage(reason));
       processingRef.current = false;
