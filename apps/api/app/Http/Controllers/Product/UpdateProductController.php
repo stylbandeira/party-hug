@@ -13,6 +13,7 @@ final class UpdateProductController extends Controller
     {
         abort_unless((int) $product->company_id === (int) $request->user()->getAuthIdentifier(), 404);
         $product->update($request->payload());
+
         return new ProductResource($product->refresh());
     }
 }

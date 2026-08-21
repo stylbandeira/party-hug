@@ -6,11 +6,11 @@ use App\Actions\Event\CreateEventAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Event\CreateEventRequest;
 use App\Http\Resources\EventResource;
+use App\Models\TicketBatch;
+use App\Models\TicketType;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
-use App\Models\TicketType;
-use App\Models\TicketBatch;
-use Carbon\CarbonImmutable;
 
 final class CreateEventController extends Controller
 {
