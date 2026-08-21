@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 
 import { ROUTES } from '@/app-support/navigation/routes';
 import { ViewStateContent } from '@/components/feedback/view-state-content';
@@ -13,10 +14,18 @@ import { CardSelector } from '@/features/home/components/card-selector';
 import { CardActions } from '@/features/home/components/card-actions';
 import { HomeFinancialSummary } from '@/features/home/components/home-financial-summary';
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
+import { AppInput } from '@/components/ui/app-input';
+import { AppText } from '@/components/ui/app-text';
+import { dependencies } from '@/app-support/config/dependencies';
 
 export function ExploreView() {
   const router = useRouter();
   const viewModel = useCardsViewModel();
+  const [search, setSearch] = useState('');
+  const [events, setEvents] = useState<Array<{ id: string; name: string; starts_at: string }>>([]);
+  async function findEvents() {
+    if (search.trim()) setEvents(await dependencies.ticketService?.searchEvents(search.trim()) ?? []);
+  }
 
   return (
     <AuthenticatedScreen
@@ -27,6 +36,14 @@ export function ExploreView() {
           description="Escolha o cartão que será usado nas próximas compras."
           title="Seus cartões"
         />
+        <AppInput label="Encontrar uma balada" placeholder="Digite o nome da balada" value={search}
+          onChangeText={setSearch} onSubmitEditing={() => void findEvents()} returnKeyType="search" />
+        {events.map((event) => (
+          <Pressable key={event.id} onPress={() => router.push({ pathname: '/tickets/purchase', params: { eventId: event.id, name: event.name } } as never)} style={styles.event}>
+            <AppText variant="captionStrong">{event.name}</AppText>
+            <AppText color="textSecondary">Comprar ingressos</AppText>
+          </Pressable>
+        ))}
 
         <ViewStateContent
           emptyDescription="Seus cartões aparecerão aqui quando estiverem disponíveis."
@@ -75,4 +92,5 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.md,
     width: '100%',
   },
+  event: { borderRadius: tokens.borderRadius.md, padding: tokens.spacing.md, backgroundColor: tokens.colors.dark.surface, gap: tokens.spacing.xs },
 });

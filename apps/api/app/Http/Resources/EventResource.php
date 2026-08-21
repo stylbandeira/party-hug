@@ -42,6 +42,7 @@ class EventResource extends JsonResource
             'created_by' => $event->created_by,
             'created_at' => $createdAt instanceof CarbonInterface ? $createdAt->toISOString() : null,
             'updated_at' => $updatedAt instanceof CarbonInterface ? $updatedAt->toISOString() : null,
+            'ticket_types' => $event->relationLoaded('ticketTypes') ? TicketTypeResource::collection($event->ticketTypes) : [],
         ];
     }
 }
