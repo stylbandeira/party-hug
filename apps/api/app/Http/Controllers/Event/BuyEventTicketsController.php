@@ -19,7 +19,12 @@ final class BuyEventTicketsController extends Controller
 {
     public function __invoke(BuyEventTicketsRequest $request, Event $event): AnonymousResourceCollection
     {
-        if ($event->status->value !== 'active' || $event->ends_at?->isPast()) {
+        $status = $event->getAttribute('status');
+        $endsAt = $event->getAttribute('ends_at');
+        if (! $status instanceof \App\Enums\EventStatus || $status !== \App\Enums\EventStatus::Active) {
+            throw ValidationException::withMessages(['event' => 'Este evento não está disponível para compra.']);
+        }
+        if (! $endsAt instanceof \Carbon\CarbonInterface || $endsAt->isPast()) {
             throw ValidationException::withMessages(['event' => 'Este evento não está disponível para compra.']);
         }
         $tickets = DB::transaction(function () use ($request, $event): array {
