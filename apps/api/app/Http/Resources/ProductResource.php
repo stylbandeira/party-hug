@@ -19,6 +19,8 @@ final class ProductResource extends JsonResource
             'id' => $this->resource->getKey(),
             'name' => $this->resource->getAttribute('name'),
             'description' => $this->resource->getAttribute('description'),
+            'category' => $this->resource->getAttribute('category'),
+            'category_order' => $this->resource->getAttribute('category_order'),
             'price' => $this->resource->getAttribute('price'),
             'status' => $status instanceof ProductStatus ? $status->value : (string) $status,
             'source' => $this->resource->getAttribute('source'),

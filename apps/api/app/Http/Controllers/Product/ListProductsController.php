@@ -14,6 +14,8 @@ final class ListProductsController extends Controller
     {
         return ProductResource::collection(Product::query()
             ->where('company_id', $request->user()->getAuthIdentifier())
+            ->orderBy('category_order')
+            ->orderBy('category')
             ->orderBy('name')
             ->paginate($request->perPage()));
     }

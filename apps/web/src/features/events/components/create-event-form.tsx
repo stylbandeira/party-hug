@@ -45,6 +45,10 @@ export function CreateEventForm() {
   const paymentMode = useWatch({ control, name: "paymentMode" });
 
   const submit = async (fields: Fields) => {
+    if (ticketTypes.length === 0 || ticketTypes.every((ticketType) => ticketType.batches.length === 0)) {
+      setError("root", { message: "Adicione pelo menos um tipo de ingresso e um lote antes de criar o evento." });
+      return;
+    }
     try {
       await eventClient.create({
         name: fields.name.trim(),
@@ -55,6 +59,7 @@ export function CreateEventForm() {
         payment_mode: fields.paymentMode,
         image,
         cover_image: coverImage,
+        ticket_types: JSON.stringify(ticketTypes),
       });
       router.replace(APP_ROUTES.admin);
     } catch (error) {

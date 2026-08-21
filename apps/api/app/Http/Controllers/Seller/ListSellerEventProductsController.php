@@ -27,10 +27,12 @@ final class ListSellerEventProductsController extends Controller
                 'id' => $item->getKey(),
                 'name' => $item->product->getAttribute('name'),
                 'description' => $item->product->getAttribute('description'),
+                'category' => $item->product->getAttribute('category'),
+                'category_order' => $item->product->getAttribute('category_order'),
                 'image_url' => null,
                 'price' => $item->effectivePrice(),
                 'available' => (bool) $item->getAttribute('is_available'),
-            ])->values();
+            ])->sortBy([['category_order', 'asc'], ['category', 'asc'], ['name', 'asc']])->values();
 
         return response()->json(['data' => $products]);
     }
