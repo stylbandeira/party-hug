@@ -18,11 +18,13 @@ export function ProductCard({ product, quantity, width, disabled = false, onAdd,
     <AppText numberOfLines={2} style={styles.name} variant="captionStrong">{product.name}</AppText>
     <AppText color="primary" variant="captionStrong">{formatBRLFromCents(priceToCents(product.price))}</AppText>
     <View style={styles.quantity}>
-      <AppButton accessibilityLabel={`Remover uma unidade de ${product.name}`} disabled={disabled || quantity === 0} label="−" onPress={onDecrease} style={styles.control} variant="secondary" />
       <AppText accessibilityLabel={`${quantity} unidades`} variant="captionStrong">{quantity}</AppText>
-      <AppButton accessibilityLabel={`Adicionar uma unidade de ${product.name}`} disabled={disabled} label="+" onPress={onAdd} style={styles.control} variant="secondary" />
+      <View style={styles.controls}>
+        <AppButton accessibilityLabel={`Remover uma unidade de ${product.name}`} disabled={disabled || quantity === 0} label="−" onPress={onDecrease} style={styles.control} variant="secondary" />
+        <AppButton accessibilityLabel={`Adicionar uma unidade de ${product.name}`} disabled={disabled} label="+" onPress={onAdd} style={styles.control} variant="secondary" />
+      </View>
     </View>
   </Pressable>;
 }
 
-const styles = StyleSheet.create({ card: { borderRadius: tokens.borderRadius.md, borderWidth: 1, gap: tokens.spacing.xs, minHeight: 240, padding: tokens.spacing.sm }, control: { minHeight: 44, minWidth: 44, paddingHorizontal: tokens.spacing.xs }, disabled: { opacity: tokens.opacity.disabled }, image: { aspectRatio: 1.2, borderRadius: tokens.borderRadius.sm, width: '100%' }, name: { minHeight: 40 }, placeholder: { alignItems: 'center', justifyContent: 'center' }, quantity: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' } });
+const styles = StyleSheet.create({ card: { borderRadius: tokens.borderRadius.md, borderWidth: 1, gap: tokens.spacing.xs, minHeight: 240, padding: tokens.spacing.sm }, control: { minHeight: 44, minWidth: 44, paddingHorizontal: tokens.spacing.xs }, controls: { flexDirection: 'row', gap: tokens.spacing.xs }, disabled: { opacity: tokens.opacity.disabled }, image: { aspectRatio: 1.2, borderRadius: tokens.borderRadius.sm, width: '100%' }, name: { minHeight: 40 }, placeholder: { alignItems: 'center', justifyContent: 'center' }, quantity: { alignItems: 'center', gap: tokens.spacing.xs, justifyContent: 'center' } });
