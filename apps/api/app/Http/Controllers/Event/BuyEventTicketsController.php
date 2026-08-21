@@ -31,7 +31,7 @@ final class BuyEventTicketsController extends Controller
         }
         $tickets = DB::transaction(function () use ($request, $event): array {
             $created = [];
-            foreach ($request->validated('tickets') as $data) {
+            foreach ($request->tickets() as $data) {
                 $batch = TicketBatch::query()->with('ticketType')->findOrFail($data['ticket_batch_id']);
                 if ((int) $batch->event_id !== (int) $event->getKey()) {
                     throw ValidationException::withMessages(['tickets' => 'O lote selecionado não pertence a este evento.']);

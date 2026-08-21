@@ -6,6 +6,15 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class BuyEventTicketsRequest extends FormRequest
 {
+    /** @return list<array{ticket_batch_id: int, document_type: string, document: string}> */
+    public function tickets(): array
+    {
+        /** @var list<array{ticket_batch_id: int, document_type: string, document: string}> $tickets */
+        $tickets = $this->validated('tickets');
+
+        return $tickets;
+    }
+
     public function rules(): array
     {
         return [
