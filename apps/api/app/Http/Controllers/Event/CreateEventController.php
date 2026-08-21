@@ -27,8 +27,8 @@ final class CreateEventController extends Controller
                     'name' => trim((string) ($batch['name'] ?? '')), 'ticket_price' => $batch['ticketPrice'] ?? 0,
                     'ticket_price_with_credit' => $batch['ticketPriceWithCredit'] ?? 0, 'consumption_credit' => $batch['consumptionCredit'] ?? 0,
                     'quantity' => (int) ($batch['quantity'] ?? 1),
-                    'starts_at' => CarbonImmutable::parse(($batch['startsAtDate'] ?? $event->starts_at->format('Y-m-d')).' '.($batch['startsAtTime'] ?? '00:00')),
-                    'ends_at' => CarbonImmutable::parse(($batch['endsAtDate'] ?? $event->ends_at->format('Y-m-d')).' '.($batch['endsAtTime'] ?? '23:59')),
+                    'starts_at' => CarbonImmutable::parse(($batch['startsAtDate'] ?? CarbonImmutable::parse((string) $event->starts_at)->format('Y-m-d')).' '.($batch['startsAtTime'] ?? '00:00')),
+                    'ends_at' => CarbonImmutable::parse(($batch['endsAtDate'] ?? CarbonImmutable::parse((string) $event->ends_at)->format('Y-m-d')).' '.($batch['endsAtTime'] ?? '23:59')),
                 ]);
             }
         }

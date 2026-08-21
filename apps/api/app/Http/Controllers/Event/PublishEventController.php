@@ -12,7 +12,7 @@ final class PublishEventController extends Controller
 {
     public function __invoke(Event $event): EventResource
     {
-        if ($event->status !== EventStatus::Draft) {
+        if (EventStatus::tryFrom((string) $event->getRawOriginal('status')) !== EventStatus::Draft) {
             throw ValidationException::withMessages(['event' => 'Somente eventos em rascunho podem ser publicados.']);
         }
 
