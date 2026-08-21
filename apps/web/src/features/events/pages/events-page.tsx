@@ -12,6 +12,7 @@ export function EventsPage() {
   const [events, setEvents] = useState<EventResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [now, setNow] = useState(0);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -30,7 +31,12 @@ export function EventsPage() {
     return () => { mounted = false; };
   }, []);
 
-  const now = Date.now();
+  useEffect(() => {
+    const initialTimer = window.setTimeout(() => setNow(Date.now()), 0);
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => { window.clearTimeout(initialTimer); window.clearInterval(timer); };
+  }, []);
+
   const happeningNow = events.filter((event) => event.status === "active" && new Date(event.starts_at).getTime() <= now && new Date(event.ends_at).getTime() >= now);
   const activeEvents = events.filter((event) => !happeningNow.some((current) => current.id === event.id) && event.status === "active");
 
