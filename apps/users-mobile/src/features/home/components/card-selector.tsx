@@ -9,6 +9,7 @@ type CardSelectorProps = {
   cards: ConsumptionCard[];
   disabled?: boolean;
   onSelect(cardId: string): void;
+  onOpen?(card: ConsumptionCard): void;
   selectedCardId?: string;
 };
 
@@ -18,7 +19,7 @@ export const CARD_DEPTH = {
   inactiveTranslateY: tokens.spacing.sm,
 } as const;
 
-export function CardSelector({ cards, disabled = false, onSelect, selectedCardId }: CardSelectorProps) {
+export function CardSelector({ cards, disabled = false, onOpen, onSelect, selectedCardId }: CardSelectorProps) {
   const listRef = useRef<FlatList<ConsumptionCard>>(null);
   const [scrollX] = useState(() => new Animated.Value(0));
   const { width } = useWindowDimensions();
@@ -98,6 +99,7 @@ export function CardSelector({ cards, disabled = false, onSelect, selectedCardId
               onPress={() => {
                 listRef.current?.scrollToIndex({ animated: true, index });
                 if (!selected) onSelect(card.id);
+                onOpen?.(card);
               }}
               style={({ pressed }) => [
                 styles.cardButton,

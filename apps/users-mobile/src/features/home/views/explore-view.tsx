@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ROUTES } from '@/app-support/navigation/routes';
 import { ViewStateContent } from '@/components/feedback/view-state-content';
@@ -12,9 +12,11 @@ import { theme as tokens } from '@/core/theme/theme';
 import { featureScreenStyles } from '@/core/theme/feature-screen-styles';
 import { CardSelector } from '@/features/home/components/card-selector';
 import { CardActions } from '@/features/home/components/card-actions';
+import { ConsumptionCardView } from '@/features/home/components/consumption-card-view';
 import { HomeFinancialSummary } from '@/features/home/components/home-financial-summary';
 import { useCardsViewModel } from '@/features/home/view-models/use-cards-view-model';
 import { AppInput } from '@/components/ui/app-input';
+import { AppButton } from '@/components/ui/app-button';
 import { AppText } from '@/components/ui/app-text';
 import { dependencies } from '@/app-support/config/dependencies';
 
@@ -23,6 +25,7 @@ export function ExploreView() {
   const viewModel = useCardsViewModel();
   const [search, setSearch] = useState('');
   const [events, setEvents] = useState<Array<{ id: string; name: string; starts_at: string }>>([]);
+  const [focusedCard, setFocusedCard] = useState<typeof viewModel.selectedCard>();
   async function findEvents() {
     if (search.trim()) setEvents(await dependencies.ticketService?.searchEvents(search.trim()) ?? []);
   }
@@ -56,6 +59,7 @@ export function ExploreView() {
               cards={viewModel.cards}
               disabled={viewModel.isSelecting}
               onSelect={viewModel.selectCard}
+              onOpen={setFocusedCard}
               selectedCardId={viewModel.selectedCardId}
             />
 
@@ -81,6 +85,16 @@ export function ExploreView() {
           </ThemedView>
         </ViewStateContent>
 
+        <Modal animationType="fade" onRequestClose={() => setFocusedCard(undefined)} transparent visible={Boolean(focusedCard)}>
+          <Pressable accessibilityLabel="Fechar cartão" onPress={() => setFocusedCard(undefined)} style={styles.modalBackdrop}>
+            <Pressable onPress={(event) => event.stopPropagation()} style={styles.modalCard}>
+              {focusedCard && <ConsumptionCardView card={focusedCard} layoutWidth={320} selected />}
+              <AppText variant="captionStrong">Ações do cartão</AppText>
+              <AppButton disabled={focusedCard?.status !== 'active'} label="Ler QR Code para pagar" onPress={() => { setFocusedCard(undefined); router.navigate(ROUTES.paymentScanner); }} />
+            </Pressable>
+          </Pressable>
+        </Modal>
+
         {Platform.OS === 'web' && <WebBadge />}
       </ThemedView>
     </AuthenticatedScreen>
@@ -93,4 +107,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   event: { borderRadius: tokens.borderRadius.md, padding: tokens.spacing.md, backgroundColor: tokens.colors.dark.surface, gap: tokens.spacing.xs },
+  modalBackdrop: { alignItems: 'center', backgroundColor: tokens.colors.static.overlay, flex: 1, justifyContent: 'center', padding: tokens.spacing.md },
+  modalCard: { backgroundColor: tokens.colors.dark.surface, borderRadius: tokens.borderRadius.lg, gap: tokens.spacing.md, maxWidth: 420, padding: tokens.spacing.md, width: '100%' },
 });
