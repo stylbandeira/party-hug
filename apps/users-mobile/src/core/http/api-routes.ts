@@ -21,6 +21,11 @@ export const API_ENDPOINTS = {
   },
   me: '/me',
   myPayments: '/me/payments',
+  tickets: {
+    mine: '/me/tickets',
+    events: (search: string) => `/public/events?search=${encodeURIComponent(search)}`,
+    buy: (eventId: string) => `/public/events/${encodeURIComponent(eventId)}/tickets`,
+  },
   profile: '/profile',
   seller: {
     invitations: '/seller/invitations',

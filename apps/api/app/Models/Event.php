@@ -53,6 +53,12 @@ class Event extends Model
         return $this->hasMany(TicketBatch::class);
     }
 
+    /** @return HasMany<EventTicket, $this> */
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(EventTicket::class);
+    }
+
     /** @return HasMany<ConsumptionCard, $this> */
     public function consumptionCards(): HasMany
     {

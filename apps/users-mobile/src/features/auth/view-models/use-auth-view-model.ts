@@ -30,6 +30,17 @@ export function getAuthenticationErrorMessage(error: unknown) {
   }
 
   if (error.status === 401) return 'E-mail ou senha inválidos.';
+  if (error.status === 422) {
+    const validationMessages = Object.values(error.errors ?? {}).flat();
+    const emailMessage = validationMessages.find((message) => /email|e-mail/i.test(message));
+
+    if (emailMessage && /taken|already|cadastrad|unique|exists/i.test(emailMessage)) {
+      return 'E-mail já cadastrado.';
+    }
+
+    if (validationMessages.length > 0) return validationMessages.join('\n');
+    return error.message;
+  }
   if (error.code === 'timeout') {
     return 'A API não respondeu. Confirme se o aparelho e o servidor estão na mesma rede.';
   }
@@ -37,7 +48,7 @@ export function getAuthenticationErrorMessage(error: unknown) {
     return 'Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.';
   }
 
-  return 'Não foi possível entrar agora. Tente novamente em instantes.';
+  return error.message || 'Não foi possível entrar agora. Tente novamente em instantes.';
 }
 
 export function useAuthViewModel(service: AuthService = dependencies.authService) {

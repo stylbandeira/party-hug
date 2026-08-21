@@ -13,13 +13,13 @@ export function groupAdminEvents(events: EventResponse[], now = new Date()): Adm
 
   return {
     active: events
-      .filter((event) => event.status === "active" && Date.parse(event.starts_at) <= timestamp && Date.parse(event.ends_at) >= timestamp)
+      .filter((event) => !["cancelled", "finished"].includes(event.status) && Date.parse(event.starts_at) <= timestamp && Date.parse(event.ends_at) >= timestamp)
       .sort(byStartAscending),
     upcoming: events
       .filter((event) => !["cancelled", "finished"].includes(event.status) && Date.parse(event.starts_at) > timestamp)
       .sort(byStartAscending),
     latest: events
-      .filter((event) => event.status === "finished" || Date.parse(event.ends_at) < timestamp)
+      .filter((event) => !["cancelled"].includes(event.status) && (event.status === "finished" || Date.parse(event.ends_at) < timestamp))
       .sort(byEndDescending),
   };
 }

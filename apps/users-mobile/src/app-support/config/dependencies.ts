@@ -24,6 +24,7 @@ import { mockSellerService } from '@/features/seller/mocks/mock-seller-service';
 import { CheckoutApiService } from '@/features/payment/services/checkout-api-service';
 import type { CheckoutService } from '@/features/payment/services/checkout-service';
 import { mockCheckoutService } from '@/features/payment/mocks/mock-checkout-service';
+import { TicketService } from '@/features/tickets/services/ticket-service';
 
 type Dependencies = {
   authService: AuthService;
@@ -34,6 +35,7 @@ type Dependencies = {
   profileService: ProfileService;
   sessionService: SessionService;
   sellerService?: SellerService;
+  ticketService?: TicketService;
 };
 
 const sessionService = createPersistentSessionService(secureKeyValueStorage);
@@ -54,6 +56,7 @@ function createApiDependencies() {
     historyService: new HistoryApiService(client),
     profileService: new ProfileApiService(client),
     sellerService: new SellerApiService(client),
+    ticketService: new TicketService(client),
   };
 }
 
@@ -69,4 +72,5 @@ export const dependencies: Dependencies = {
   profileService: apiDependencies?.profileService ?? mockProfileService,
   sessionService,
   sellerService: apiDependencies?.sellerService ?? mockSellerService,
+  ticketService: apiDependencies?.ticketService,
 };

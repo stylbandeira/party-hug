@@ -21,6 +21,7 @@ use App\Http\Controllers\ConsumptionCard\ListConsumptionCardsController;
 use App\Http\Controllers\ConsumptionCard\ListMyConsumptionCardsController;
 use App\Http\Controllers\ConsumptionCard\ShowConsumptionCardController;
 use App\Http\Controllers\ConsumptionTransaction\ListConsumptionTransactionsController;
+use App\Http\Controllers\Event\BuyEventTicketsController;
 use App\Http\Controllers\Event\CreateEventController;
 use App\Http\Controllers\Event\DeleteEventController;
 use App\Http\Controllers\Event\ListEventCardReportController;
@@ -28,6 +29,8 @@ use App\Http\Controllers\Event\ListEventHistoryController;
 use App\Http\Controllers\Event\ListEventSalesSummaryController;
 use App\Http\Controllers\Event\ListEventsController;
 use App\Http\Controllers\Event\ListEventTicketSummaryController;
+use App\Http\Controllers\Event\ListMyEventTicketsController;
+use App\Http\Controllers\Event\ListPublicEventsController;
 use App\Http\Controllers\Event\PublishEventController;
 use App\Http\Controllers\Event\RemoveEventProductController;
 use App\Http\Controllers\Event\ShowEventController;
@@ -84,6 +87,10 @@ Route::post('/logout', LogoutController::class)->middleware(['auth:sanctum', 'im
 Route::get('/me', AuthenticatedUserController::class)->middleware(['auth:sanctum', 'impersonation.context']);
 Route::get('/me/payments', ListClientPaymentsController::class)->middleware(['auth:sanctum', 'profile:client']);
 Route::get('/me/cards', ListMyConsumptionCardsController::class)->middleware(['auth:sanctum', 'profile:client']);
+Route::get('/me/tickets', ListMyEventTicketsController::class)->middleware(['auth:sanctum', 'profile:client']);
+Route::get('/public/events', ListPublicEventsController::class);
+Route::post('/public/events/{event}/tickets', BuyEventTicketsController::class)
+    ->middleware(['auth:sanctum', 'profile:client']);
 Route::post('/impersonation', StartImpersonationController::class)->middleware('auth:sanctum');
 Route::delete('/impersonation', StopImpersonationController::class)->middleware(['auth:sanctum', 'impersonation.context']);
 Route::get('/profile', ShowProfileController::class)->middleware(['auth:sanctum', 'impersonation.context']);

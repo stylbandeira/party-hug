@@ -18,10 +18,11 @@ type SideMenuProps = {
   visible: boolean;
 };
 
-const items = [
-  { href: ROUTES.home, label: 'Início' },
-  { href: ROUTES.profile, label: 'Perfil' },
-  { href: ROUTES.history, label: 'Histórico' },
+const items: Array<{ href: string; label: string }> = [
+  { href: String(ROUTES.home), label: 'Início' },
+  { href: String(ROUTES.profile), label: 'Perfil' },
+  { href: String(ROUTES.history), label: 'Histórico' },
+  { href: String(ROUTES.tickets), label: 'Ingressos' },
 ];
 
 export function SideMenu({ onClose, visible }: SideMenuProps) {
@@ -30,7 +31,7 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
   const router = useRouter();
   const { signOut } = useAuthSession();
 
-  function navigateTo(href: (typeof items)[number]['href']) {
+  function navigateTo(href: string) {
     onClose();
 
     if (href === ROUTES.home) {
@@ -38,7 +39,7 @@ export function SideMenu({ onClose, visible }: SideMenuProps) {
       return;
     }
 
-    router.navigate(href);
+    router.navigate(href as never);
   }
 
   return (

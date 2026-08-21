@@ -30,15 +30,23 @@ export function SellerCheckoutView() {
   const [generationError, setGenerationError] = useState(false);
   const [connectionLost, setConnectionLost] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const cancel = useCallback(() => Alert.alert('Cancelar checkout?', 'A sessão atual será invalidada.', [
-    { text: 'Continuar aguardando', style: 'cancel' },
-    { text: 'Cancelar checkout', style: 'destructive', onPress: async () => {
-      if (service && session?.id) await service.cancelCheckoutSession(session.id).catch(() => undefined);
+  const cancel = useCallback(async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (service && session?.id) await service.cancelCheckoutSession(session.id);
+    } catch {
+      // Abandonar o checkout localmente mesmo se a rede estiver indisponível.
+    } finally {
       clearCart();
       if (eventId) router.replace({ pathname: '/catalog/[eventId]', params: { eventId } } as unknown as Href);
       else router.replace('/events' as Href);
-    } },
-  ]), [clearCart, eventId, router, service, session]);
+    }
+  }, [busy, clearCart, eventId, router, service, session]);
+
+  useEffect(() => () => {
+    clearCart();
+  }, [clearCart]);
 
   const generateSession = useCallback(async () => {
     if (!service || !orderId) {
@@ -120,7 +128,7 @@ export function SellerCheckoutView() {
       <View style={styles.total}><ThemedText themeColor="muted">Total do pedido</ThemedText><ThemedText type="title">{formatBRL(Number(session?.total ?? 0))}</ThemedText></View>
     </AppCard>
     {expired && <AppButton label="Gerar nova sessão" loading={busy} onPress={() => void generateSession()} />}
-    <AppButton label="Cancelar checkout" variant="danger" disabled={busy} onPress={cancel} />
+    <AppButton label="Cancelar checkout" variant="danger" disabled={busy} loading={busy} onPress={() => void cancel()} />
     <ThemedText type="small" themeColor="muted" style={styles.centerText}>A aproximação por NFC estará disponível futuramente.</ThemedText>
   </AuthenticatedScreen>;
 }

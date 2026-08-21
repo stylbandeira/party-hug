@@ -162,7 +162,7 @@ describe('isolated component rendering', () => {
     const screen = await render(<ConsumptionCardView card={card} selected />);
 
     expect(screen.getByText('Maria da Silva')).toBeTruthy();
-    expect(screen.getByText('Clube Party Hug')).toBeTruthy();
+    expect(screen.queryByText('Clube Party Hug')).toBeNull();
     expect(screen.getByText('Noite de Verão')).toBeTruthy();
     expect(screen.getByText('Ativo')).toBeTruthy();
     expect(screen.getByText('Selecionado')).toBeTruthy();

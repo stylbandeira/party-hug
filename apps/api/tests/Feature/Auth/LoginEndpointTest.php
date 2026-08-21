@@ -134,7 +134,7 @@ class LoginEndpointTest extends TestCase
         $this->postJson('/api/login', [
             'email' => $seller->email,
             'password' => 'Password1!',
-        ])->assertForbidden();
+        ])->assertUnauthorized();
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }

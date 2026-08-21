@@ -1,4 +1,5 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import QRCode from 'react-native-qrcode-svg';
 
 import { Badge } from '@/components/ui/badge';
@@ -33,32 +34,28 @@ export function ConsumptionCardView({
   const layout = getConsumptionCardLayout(availableWidth);
 
   return (
-    <View
+    <LinearGradient
+      colors={[tokens.colors.static.brandMagenta, tokens.colors.static.brandViolet, tokens.colors.static.deepBlue]}
+      end={{ x: 1, y: 1 }}
+      start={{ x: 0, y: 0 }}
       style={[
         styles.card,
-        { backgroundColor: colors.primary },
+        { backgroundColor: tokens.colors.static.cardPearl },
         layout.compact && styles.cardCompact,
         selected && { borderColor: colors.warning, borderWidth: tokens.sizes.borderWidth * 3 },
       ]}>
       <View style={styles.details}>
         <View style={styles.identity}>
-          <AppText color="onPrimary" variant="caption">Cliente</AppText>
-          <AppText color="onPrimary" numberOfLines={layout.compact ? 1 : 2} variant="body">
+          <AppText color="cardText" numberOfLines={layout.compact ? 1 : 2} variant="body">
             {card.customerName}
           </AppText>
         </View>
 
         <View style={styles.eventDetails}>
           <View style={styles.copyBlock}>
-            <AppText color="onPrimary" variant="caption">Balada</AppText>
-            <AppText color="onPrimary" numberOfLines={layout.compact ? 1 : 2} variant="captionStrong">
-              {card.venueName}
-            </AppText>
-          </View>
-          <View style={styles.copyBlock}>
-            <AppText color="onPrimary" variant="caption">Evento</AppText>
-            <AppText color="onPrimary" numberOfLines={layout.compact ? 1 : 2} variant="captionStrong">
-              {card.eventName ?? 'Evento não informado'}
+            <AppText color="cardText" variant="caption">Evento</AppText>
+            <AppText color="cardText" numberOfLines={layout.compact ? 1 : 2} variant="captionStrong">
+              {card.eventName ?? card.venueName ?? 'Evento não informado'}
             </AppText>
           </View>
         </View>
@@ -83,7 +80,7 @@ export function ConsumptionCardView({
           />
         </View>
       </View>
-    </View>
+    </LinearGradient>
   );
 }
 

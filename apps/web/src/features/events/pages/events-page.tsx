@@ -37,8 +37,8 @@ export function EventsPage() {
     return () => { window.clearTimeout(initialTimer); window.clearInterval(timer); };
   }, []);
 
-  const happeningNow = events.filter((event) => event.status === "active" && new Date(event.starts_at).getTime() <= now && new Date(event.ends_at).getTime() >= now);
-  const activeEvents = events.filter((event) => !happeningNow.some((current) => current.id === event.id) && event.status === "active");
+  const happeningNow = events.filter((event) => !["cancelled", "finished"].includes(event.status) && new Date(event.starts_at).getTime() <= now && new Date(event.ends_at).getTime() >= now);
+  const activeEvents = events.filter((event) => !happeningNow.some((current) => current.id === event.id) && !["cancelled", "finished"].includes(event.status));
 
   return <section className="admin-page events-list-page">
     <div className="admin-page__heading admin-page__heading--action">

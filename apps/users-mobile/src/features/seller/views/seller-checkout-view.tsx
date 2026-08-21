@@ -25,6 +25,10 @@ export function SellerCheckoutView() {
   const [busy, setBusy] = useState(true);
   const [now, setNow] = useState(0);
 
+  useEffect(() => () => {
+    clearCart();
+  }, [clearCart]);
+
   const generateSession = useCallback(async () => {
     if (!service || !orderId) return;
     setBusy(true);
@@ -63,14 +67,18 @@ export function SellerCheckoutView() {
   const secondsLeft = useMemo(() => session ? Math.max(0, Math.ceil((new Date(session.expires_at).getTime() - now) / 1_000)) : 0, [now, session]);
   const qrSize = Math.min(300, Math.max(220, width - tokens.spacing.xl * 2));
 
-  const cancel = () => Alert.alert('Cancelar checkout?', 'A sessão atual será invalidada.', [
-    { text: 'Continuar aguardando', style: 'cancel' },
-    { text: 'Cancelar checkout', style: 'destructive', onPress: async () => {
-      if (service && session?.id) await service.cancelCheckoutSession(session.id).catch(() => undefined);
+  const cancel = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (service && session?.id) await service.cancelCheckoutSession(session.id);
+    } catch {
+      // Abandonar o checkout localmente mesmo se a rede estiver indisponível.
+    } finally {
       clearCart();
       router.replace('/sale');
-    } },
-  ]);
+    }
+  };
 
   if (!service) return <View style={styles.center}><ThemedText>Integração com a API indisponível.</ThemedText></View>;
   if (busy && !session) return <View style={styles.center}><LoadingIndicator label="Gerando checkout seguro…" size="large" /></View>;
@@ -86,7 +94,7 @@ export function SellerCheckoutView() {
       <View style={styles.total}><ThemedText themeColor="muted">Total do pedido</ThemedText><ThemedText type="title">{formatBRL(Number(session?.total ?? 0))}</ThemedText></View>
     </AppCard>
     {expired && <AppButton label="Gerar nova sessão" loading={busy} onPress={() => void generateSession()} />}
-    <AppButton label="Cancelar checkout" variant="danger" disabled={busy || session?.status === 'completed'} onPress={cancel} />
+    <AppButton label="Cancelar checkout" variant="danger" disabled={busy || session?.status === 'completed'} loading={busy} onPress={() => void cancel()} />
     <ThemedText type="small" themeColor="muted" style={styles.centerText}>A aproximação por NFC estará disponível futuramente.</ThemedText>
   </ScrollView>;
 }

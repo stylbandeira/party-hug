@@ -9,6 +9,7 @@ export const ROUTES = {
   home: '/home',
   login: '/login',
   profile: '/profile',
+  tickets: '/tickets' as Href,
   paymentScanner: '/payment/scan' as Href,
   paymentConfirmation: ({ token }: { token: string }): Href => ({
     pathname: '/payment/confirm',

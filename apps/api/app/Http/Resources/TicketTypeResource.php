@@ -22,6 +22,7 @@ class TicketTypeResource extends JsonResource
             'id' => $ticketType->getKey(),
             'event_id' => $ticketType->event_id,
             'name' => $ticketType->name,
+            'batches' => $ticketType->relationLoaded('batches') ? TicketBatchResource::collection($ticketType->batches) : [],
             'created_at' => $createdAt instanceof CarbonInterface ? $createdAt->toISOString() : null,
             'updated_at' => $updatedAt instanceof CarbonInterface ? $updatedAt->toISOString() : null,
         ];

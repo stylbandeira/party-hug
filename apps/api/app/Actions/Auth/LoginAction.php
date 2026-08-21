@@ -30,7 +30,9 @@ final class LoginAction
             throw new AuthenticationException('Invalid credentials.');
         }
 
-        Gate::forUser($user)->authorize('access-web');
+        if (! Gate::forUser($user)->allows('access-web')) {
+            throw new AuthenticationException('Invalid credentials.');
+        }
 
         $userType = $user->getAttribute('user_type');
         $permissions = WebPermissions::for($userType);

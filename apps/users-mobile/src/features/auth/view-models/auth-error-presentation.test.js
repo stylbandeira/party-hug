@@ -29,4 +29,28 @@ describe('authentication error presentation', () => {
       'Não foi possível autenticar. Confira os dados e tente novamente.',
     );
   });
+
+  it('shows a specific message when registration email already exists', () => {
+    expect(
+      getAuthenticationErrorMessage(new ApiClientError(
+        'The given data was invalid.',
+        'http',
+        422,
+        undefined,
+        { email: ['The email has already been taken.'] },
+      )),
+    ).toBe('E-mail já cadastrado.');
+  });
+
+  it('does not hide validation errors returned by the API', () => {
+    expect(
+      getAuthenticationErrorMessage(new ApiClientError(
+        'The given data was invalid.',
+        'http',
+        422,
+        undefined,
+        { cpf: ['O CPF informado é inválido.'], password: ['A senha é obrigatória.'] },
+      )),
+    ).toBe('O CPF informado é inválido.\nA senha é obrigatória.');
+  });
 });
