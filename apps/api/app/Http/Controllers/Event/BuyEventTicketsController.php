@@ -55,8 +55,10 @@ final class BuyEventTicketsController extends Controller
                 ]);
                 $created[array_key_last($created)]->update(['consumption_card_id' => $card->getKey()]);
             }
+
             return $created;
         });
+
         return EventTicketResource::collection(collect($tickets)->map(fn (EventTicket $ticket) => $ticket->load(['event', 'batch.ticketType'])));
     }
 }

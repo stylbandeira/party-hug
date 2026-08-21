@@ -13,6 +13,7 @@ final class ListPublicEventsController extends Controller
     public function __invoke(Request $request): AnonymousResourceCollection
     {
         $term = trim((string) $request->query('search', ''));
+
         return EventResource::collection(Event::query()->with(['ticketTypes.batches'])
             ->where('status', 'active')->where('ends_at', '>=', now())
             ->when($term !== '', fn ($query) => $query->where('name', 'ilike', "%{$term}%"))
