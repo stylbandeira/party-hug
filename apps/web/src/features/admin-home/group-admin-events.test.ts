@@ -47,4 +47,13 @@ describe("groupAdminEvents", () => {
     const groups = groupAdminEvents([event(1, "2026-09-22T20:00:00.000Z", "2026-09-22T23:00:00.000Z", "cancelled")], now);
     expect(groups.upcoming).toEqual([]);
   });
+
+  it("keeps a published-time-window event in active even if its status is stale", () => {
+    const groups = groupAdminEvents([
+      event(8, "2026-09-20T18:00:00.000Z", "2026-09-20T23:00:00.000Z", "draft"),
+    ], now);
+
+    expect(groups.active.map(({ id }) => id)).toEqual([8]);
+    expect(groups.latest).toEqual([]);
+  });
 });
