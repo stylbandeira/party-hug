@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Event;
 
+use App\Enums\EventStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Event\BuyEventTicketsRequest;
 use App\Http\Resources\EventTicketResource;
@@ -10,6 +11,7 @@ use App\Models\Event;
 use App\Models\EventTicket;
 use App\Models\TicketBatch;
 use App\Services\Documents\DocumentNormalizer;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,10 +23,10 @@ final class BuyEventTicketsController extends Controller
     {
         $status = $event->getAttribute('status');
         $endsAt = $event->getAttribute('ends_at');
-        if (! $status instanceof \App\Enums\EventStatus || $status !== \App\Enums\EventStatus::Active) {
+        if (! $status instanceof EventStatus || $status !== EventStatus::Active) {
             throw ValidationException::withMessages(['event' => 'Este evento não está disponível para compra.']);
         }
-        if (! $endsAt instanceof \Carbon\CarbonInterface || $endsAt->isPast()) {
+        if (! $endsAt instanceof CarbonInterface || $endsAt->isPast()) {
             throw ValidationException::withMessages(['event' => 'Este evento não está disponível para compra.']);
         }
         $tickets = DB::transaction(function () use ($request, $event): array {
