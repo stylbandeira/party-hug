@@ -157,13 +157,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    padding: 32,
-    backgroundColor: '#fff',
+    padding: 28,
+    backgroundColor: '#090817',
   },
   eyebrow: {
     fontSize: 12,
     letterSpacing: 2,
-    color: '#737373',
+    color: '#A477FF',
   },
   title: {
     marginTop: 12,
@@ -173,14 +173,18 @@ const styles = StyleSheet.create({
   description: {
     marginTop: 16,
     fontSize: 17,
-    color: '#525252',
+    color: '#C4BDD6',
   },
   card: {
     marginTop: 40,
     padding: 24,
     borderWidth: 1,
-    borderColor: '#e5e5e5',
-    borderRadius: 16,
+    borderColor: '#6D42B5',
+    borderRadius: 28,
+    backgroundColor: '#17152E',
+    shadowColor: '#ED2BA6',
+    shadowOpacity: 0.25,
+    shadowRadius: 24,
     gap: 12,
   },
   cardTitle: {

@@ -13,7 +13,7 @@ export function RegisterPage() {
       <section className="establishment-register__layout" aria-labelledby="register-title">
         <div className="establishment-register__intro">
           <p className="landing-kicker">Comece agora</p>
-          <h1 id="register-title">Cadastre sua balada.</h1>
+          <h1 id="register-title">Cadastre seu evento.</h1>
           <p>Leva poucos minutos. Depois, seu painel estará pronto para você criar o primeiro evento.</p>
           <ul><li>Gestão completa em um só lugar</li><li>Dados de vendas em tempo real</li><li>Sem burocracia para começar</li></ul>
         </div>

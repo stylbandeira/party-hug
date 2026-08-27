@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
@@ -42,6 +43,7 @@ export function AppHeader({
           }
           onPress={onMenuPress}
         />
+        <Image contentFit="contain" source={require('@/assets/logos/party-hug-icon-transparent.png')} style={styles.logo} />
         <View style={styles.copy}>
           <AppText variant="captionStrong">{title}</AppText>
           {subtitle && (
@@ -68,8 +70,13 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.sm,
     minHeight: tokens.sizes.headerHeight,
     paddingHorizontal: tokens.spacing.sm,
+    paddingVertical: tokens.spacing.xs,
   },
+  logo: { height: 42, width: 42 },
   wrapper: {
+    backgroundColor: tokens.colors.static.headerBackground,
+    borderBottomColor: tokens.colors.static.borderAccent,
+    borderBottomWidth: 1,
     width: '100%',
   },
 });

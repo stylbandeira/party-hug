@@ -31,6 +31,7 @@ export class AuthApiService implements AuthGateway {
         id: String(response.data.user.id),
         name: response.data.user.name,
         email: response.data.user.email,
+        cpf: response.data.user.cpf,
         profile: response.data.profile,
       },
     };
@@ -61,8 +62,8 @@ export class AuthApiService implements AuthGateway {
   }
 
   async validateSession(session: AuthSession) {
-    const response = await this.client.request<{ data: { user_type: string; user: { id: number | string; name: string; email: string } } }>(API_ENDPOINTS.auth.session);
+    const response = await this.client.request<{ data: { user_type: string; user: { id: number | string; name: string; email: string; cpf?: string | null } } }>(API_ENDPOINTS.auth.session);
     if (response.data.user_type !== 'client') throw new Error('The stored session is not a client session.');
-    return { ...session, user: { id: String(response.data.user.id), name: response.data.user.name, email: response.data.user.email, profile: 'client' as const } };
+    return { ...session, user: { id: String(response.data.user.id), name: response.data.user.name, email: response.data.user.email, cpf: response.data.user.cpf, profile: 'client' as const } };
   }
 }

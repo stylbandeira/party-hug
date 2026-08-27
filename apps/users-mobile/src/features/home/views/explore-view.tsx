@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
 import { BlurView } from 'expo-blur';
+import { SymbolView } from 'expo-symbols';
+import { BrandGlobeIcon } from '@/components/ui/brand-globe-icon';
 import { useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -76,16 +78,20 @@ export function ExploreView() {
         </ViewStateContent>
 
         <View style={styles.searchSection}>
-          <AppInput label="Encontrar uma balada" placeholder="Digite o nome da balada" value={search}
+          <View style={styles.searchHeading}>
+            <BrandGlobeIcon size={30} />
+            <View><AppText variant="body">Encontrar um evento</AppText><AppText color="muted" variant="caption">Descubra eventos e use seu cartão</AppText></View>
+          </View>
+          <AppInput icon={<SymbolView name={{ android: 'search', ios: 'magnifyingglass', web: 'search' }} size={22} tintColor="#C4BDD6" />} placeholder="Digite o nome do evento" value={search}
             onChangeText={setSearch} onSubmitEditing={() => void findEvents()} returnKeyType="search" />
-          <AppButton label="Buscar baladas" onPress={() => void findEvents()} />
+          <View style={styles.searchButtonFrame}><AppButton icon={<SymbolView name={{ android: 'auto_awesome', ios: 'sparkles', web: 'auto_awesome' }} size={20} tintColor="#FFFFFF" />} label="Buscar eventos" onPress={() => void findEvents()} style={styles.searchButton} /></View>
           {events.map((event) => (
             <Pressable key={event.id} onPress={() => router.push({ pathname: '/tickets/purchase', params: { eventId: event.id, name: event.name } } as never)} style={styles.event}>
-              <AppText variant="captionStrong">{event.name}</AppText>
-              <AppText color="textSecondary">Comprar ingressos</AppText>
+              <View style={styles.eventCopy}><AppText variant="captionStrong">{event.name}</AppText><AppText color="textSecondary">Comprar ingressos</AppText></View>
+              <SymbolView name={{ android: 'chevron_right', ios: 'chevron.right', web: 'chevron_right' }} size={20} tintColor={tokens.colors.dark.secondary} />
             </Pressable>
           ))}
-          {search.trim() !== '' && events.length === 0 && <AppText color="textSecondary">Nenhuma balada publicada encontrada.</AppText>}
+          {search.trim() !== '' && events.length === 0 && <AppText color="textSecondary">Nenhum evento publicado encontrado.</AppText>}
         </View>
 
         <Modal animationType="fade" onRequestClose={() => setFocusedCard(undefined)} transparent visible={Boolean(focusedCard)}>
@@ -111,9 +117,13 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.md,
     width: '100%',
   },
-  event: { borderRadius: tokens.borderRadius.md, padding: tokens.spacing.md, backgroundColor: tokens.colors.dark.surface, gap: tokens.spacing.xs },
-  searchSection: { alignSelf: 'flex-end', gap: tokens.spacing.sm, maxWidth: 420, width: '100%' },
-  modalBackdrop: { alignItems: 'center', backgroundColor: '#160B3BCC', flex: 1, justifyContent: 'center', padding: tokens.spacing.md },
+  event: { alignItems: 'center', borderColor: tokens.colors.static.borderAccent, borderRadius: tokens.borderRadius.md, borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: tokens.spacing.md, backgroundColor: tokens.colors.static.surfaceElevated, gap: tokens.spacing.xs },
+  eventCopy: { flex: 1, gap: tokens.spacing.xs },
+  searchSection: { alignSelf: 'flex-end', gap: tokens.spacing.sm, maxWidth: 420, width: '100%', paddingTop: tokens.spacing.sm },
+  searchHeading: { alignItems: 'center', flexDirection: 'row', gap: tokens.spacing.sm },
+  searchButton: { alignSelf: 'stretch', minHeight: tokens.sizes.controlHeight, width: '100%' },
+  searchButtonFrame: { alignSelf: 'stretch', width: '100%' },
+  modalBackdrop: { alignItems: 'center', backgroundColor: tokens.colors.static.overlayStrong, flex: 1, justifyContent: 'center', padding: tokens.spacing.md },
   modalDismiss: { ...StyleSheet.absoluteFill },
   modalCard: { backgroundColor: tokens.colors.static.cardPearl, borderRadius: tokens.borderRadius.lg, gap: tokens.spacing.md, maxWidth: 420, padding: tokens.spacing.md, width: '100%' },
 });

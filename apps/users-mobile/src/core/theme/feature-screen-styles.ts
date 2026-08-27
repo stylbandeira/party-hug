@@ -4,6 +4,7 @@ import { theme as tokens } from '@/core/theme/theme';
 
 export const featureScreenStyles = StyleSheet.create({
   content: {
+    backgroundColor: '#090817',
     flex: 1,
     gap: tokens.spacing.lg,
     paddingHorizontal: tokens.spacing.md,

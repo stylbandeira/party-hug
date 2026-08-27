@@ -16,6 +16,7 @@ export type User = {
   id: string;
   name: string;
   email: string;
+  cpf?: string | null;
   profile: 'admin' | 'company' | 'seller' | 'client';
 };
 
