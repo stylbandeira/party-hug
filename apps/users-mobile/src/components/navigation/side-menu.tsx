@@ -18,7 +18,7 @@ type SideMenuProps = {
   visible: boolean;
 };
 
-const items: Array<{ href: string; label: string }> = [
+const items: { href: string; label: string }[] = [
   { href: String(ROUTES.home), label: 'Início' },
   { href: String(ROUTES.profile), label: 'Perfil' },
   { href: String(ROUTES.history), label: 'Histórico' },

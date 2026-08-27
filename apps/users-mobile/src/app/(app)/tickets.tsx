@@ -6,7 +6,7 @@ import { AppText } from '@/components/ui/app-text';
 import { theme as tokens } from '@/core/theme/theme';
 
 export default function TicketsScreen() {
-  const [tickets, setTickets] = useState<Array<{ code: string; event: { name: string }; ticket_type: string | null }>>([]);
+  const [tickets, setTickets] = useState<{ code: string; event: { name: string }; ticket_type: string | null }[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     void dependencies.ticketService?.listMine()

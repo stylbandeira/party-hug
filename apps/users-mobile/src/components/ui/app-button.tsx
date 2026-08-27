@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewSt
 import { AppText } from '@/components/ui/app-text';
 import { LoadingIndicator } from '@/components/ui/loading-indicator';
 import { theme as tokens } from '@/core/theme/theme';
-import { useTheme } from '@/core/theme/use-theme';
 
 export type AppButtonVariant = 'danger' | 'ghost' | 'primary' | 'secondary';
 
@@ -28,39 +27,7 @@ export function AppButton({
   variant = 'primary',
   ...props
 }: AppButtonProps) {
-  const colors = useTheme();
   const isDisabled = disabled || loading;
-  const backgroundColor = {
-    danger: colors.buttonDanger,
-    ghost: tokens.colors.static.transparent,
-    primary: colors.buttonPrimary,
-    secondary: colors.buttonSecondary,
-  }[variant];
-  const pressedBackgroundColor = {
-    danger: colors.buttonDangerPressed,
-    ghost: colors.buttonSecondary,
-    primary: colors.buttonPrimaryPressed,
-    secondary: colors.buttonSecondaryPressed,
-  }[variant];
-  const disabledBackgroundColor = {
-    danger: colors.buttonDangerDisabled,
-    ghost: tokens.colors.static.transparent,
-    primary: colors.buttonPrimaryDisabled,
-    secondary: colors.buttonSecondaryDisabled,
-  }[variant];
-  const variantForegroundColor = {
-    danger: 'onDanger',
-    ghost: 'primary',
-    primary: 'onPrimary',
-    secondary: 'onSecondary',
-  } as const;
-  const foregroundColor = isDisabled ? 'onDisabled' : variantForegroundColor[variant];
-  const borderColor = {
-    danger: tokens.colors.static.transparent,
-    ghost: tokens.colors.static.transparent,
-    primary: tokens.colors.static.transparent,
-    secondary: colors.border,
-  }[variant];
 
   return (
     <Pressable

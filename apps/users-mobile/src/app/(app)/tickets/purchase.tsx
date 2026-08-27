@@ -23,10 +23,7 @@ export default function TicketPurchaseScreen() {
   const [documentType, setDocumentType] = useState<'cpf' | 'passport'>('cpf');
   const [error, setError] = useState<string>();
   const [buying, setBuying] = useState(false);
-  useEffect(() => {
-    const cpf = session?.user.cpf?.trim();
-    if (cpf) setDocuments((current) => [cpf, ...current.slice(1)]);
-  }, [session?.user.cpf]);
+  const accountCpf = session?.user.cpf?.trim() ?? '';
   useEffect(() => {
     void dependencies.ticketService?.searchEvents(String(params.name ?? ''))
       .then((items) => setEvent(items.find((item) => item.id === params.eventId)))
@@ -48,7 +45,7 @@ export default function TicketPurchaseScreen() {
     setError(undefined);
     try {
       await dependencies.ticketService?.buy(String(params.eventId), documents.map((document, index) => ({
-        ticket_batch_id: selectedBatch.id, document_type: index === 0 ? 'cpf' : documentType, document: document.trim(),
+        ticket_batch_id: selectedBatch.id, document_type: index === 0 ? 'cpf' : documentType, document: (index === 0 ? accountCpf || document : document).trim(),
       })));
       setBuying(false);
       await queryClient.invalidateQueries({ queryKey: ['cards'] });
@@ -65,7 +62,7 @@ export default function TicketPurchaseScreen() {
     {selectedBatch && <View style={styles.batch}><AppText variant="captionStrong">Quantidade</AppText><View style={styles.quantity}><AppButton accessibilityLabel="Diminuir quantidade" icon={<SymbolView name={{ android: 'remove', ios: 'minus', web: 'remove' }} size={20} tintColor="#FFFFFF" />} label="" onPress={() => changeQuantity(quantity - 1)} variant="secondary" /><AppText variant="subtitle">{quantity}</AppText><AppButton accessibilityLabel="Aumentar quantidade" icon={<SymbolView name={{ android: 'add', ios: 'plus', web: 'add' }} size={20} tintColor="#FFFFFF" />} label="" onPress={() => changeQuantity(quantity + 1)} variant="secondary" /></View>
       <AppText color="textSecondary">Cada ingresso precisa de um CPF ou passaporte diferente.</AppText>
       <AppButton label={documentType === 'cpf' ? 'Documento: CPF' : 'Documento: passaporte'} onPress={() => setDocumentType(documentType === 'cpf' ? 'passport' : 'cpf')} variant="secondary" />
-      {documents.map((document, index) => <AppInput key={index} editable={index !== 0} label={`Documento do titular ${index + 1}${index === 0 ? ' (CPF da conta)' : ''}`} value={document} onChangeText={(value) => setDocuments((current) => current.map((item, itemIndex) => itemIndex === index ? value : item))} keyboardType={index === 0 || documentType === 'cpf' ? 'number-pad' : 'default'} />)}
+      {documents.map((document, index) => <AppInput key={index} editable={index !== 0} label={`Documento do titular ${index + 1}${index === 0 ? ' (CPF da conta)' : ''}`} value={index === 0 ? accountCpf || document : document} onChangeText={(value) => setDocuments((current) => current.map((item, itemIndex) => itemIndex === index ? value : item))} keyboardType={index === 0 || documentType === 'cpf' ? 'number-pad' : 'default'} />)}
       {error && <AppText color="danger">{error}</AppText>}<AppButton label="Confirmar compra gratuita" loading={buying} onPress={() => void buy()} />
     </View>}
   </View></AuthenticatedScreen>;

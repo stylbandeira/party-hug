@@ -12,7 +12,7 @@ export class TicketService {
     const response = await this.client.request<{ data: UserTicket[] }>(API_ENDPOINTS.tickets.mine);
     return response.data;
   }
-  async buy(eventId: string, tickets: Array<{ ticket_batch_id: string; document_type: 'cpf' | 'passport'; document: string }>) {
+  async buy(eventId: string, tickets: { ticket_batch_id: string; document_type: 'cpf' | 'passport'; document: string }[]) {
     return this.client.request<{ data: UserTicket[] }, { tickets: typeof tickets }>(
       API_ENDPOINTS.tickets.buy(eventId), { method: 'POST', body: { tickets } },
     );

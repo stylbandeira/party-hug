@@ -26,7 +26,7 @@ export function ExploreView() {
   const router = useRouter();
   const viewModel = useCardsViewModel();
   const [search, setSearch] = useState('');
-  const [events, setEvents] = useState<Array<{ id: string; name: string; starts_at: string }>>([]);
+  const [events, setEvents] = useState<{ id: string; name: string; starts_at: string }[]>([]);
   const [focusedCard, setFocusedCard] = useState<typeof viewModel.selectedCard>();
   async function findEvents() {
     if (!search.trim()) return;
