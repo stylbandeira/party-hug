@@ -1,4 +1,5 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 
 import { AppCard } from '@/components/ui/app-card';
 import { AppButton } from '@/components/ui/app-button';
@@ -27,26 +28,31 @@ export function HomeFinancialSummary({
       style={styles.summary}
       variant="outlined">
       <ThemedView type="surface" style={styles.item}>
+        <View style={styles.iconBadge}><SymbolView name={{ android: 'credit_card', ios: 'creditcard', web: 'credit_card' }} size={22} tintColor={tokens.colors.dark.secondary} /></View>
         <AppText color="muted" variant="caption">Saldo de créditos disponível</AppText>
         <AppText variant="captionStrong">{formatBRL(summary.availableCredit)}</AppText>
       </ThemedView>
-      <ThemedView type="surface" style={styles.item}>
+      <ThemedView type="surface" style={[styles.item, styles.itemWithDivider]}>
+        <View style={styles.iconBadge}><SymbolView name={{ android: 'shopping_cart', ios: 'cart', web: 'shopping_cart' }} size={22} tintColor={tokens.colors.dark.secondary} /></View>
         <AppText color="muted" variant="caption">Total consumido</AppText>
         <AppText variant="captionStrong">{formatBRL(summary.consumedAmount)}</AppText>
       </ThemedView>
-      <ThemedView type="surface" style={styles.item}>
+      <ThemedView type="surface" style={[styles.item, styles.itemWithDivider]}>
+        <View style={styles.iconBadge}><SymbolView name={{ android: 'description', ios: 'doc.text', web: 'description' }} size={22} tintColor={hasAmountToPay ? tokens.colors.dark.success : tokens.colors.dark.secondary} /></View>
         <AppText color="muted" variant="caption">Total a pagar</AppText>
-        <AppText color={hasAmountToPay ? 'danger' : 'text'} variant="captionStrong">
+        <AppText color={hasAmountToPay ? 'danger' : 'success'} variant="captionStrong">
           {formatBRL(summary.amountToPay)}
         </AppText>
         {hasAmountToPay && <Badge label="Excedente" variant="danger" />}
       </ThemedView>
       <AppButton
         accessibilityHint="Abre os detalhes do evento relacionado ao cartão"
+        icon={<SymbolView name={{ android: 'visibility', ios: 'eye', web: 'visibility' }} size={20} tintColor={tokens.colors.dark.secondary} />}
         label="Ver detalhes do evento"
         onPress={onPressDetails}
         style={styles.detailsButton}
-        variant="secondary"
+        trailingIcon={<SymbolView name={{ android: 'chevron_right', ios: 'chevron.right', web: 'chevron_right' }} size={20} tintColor={tokens.colors.dark.secondary} />}
+        variant="ghost"
       />
     </AppCard>
   );
@@ -54,6 +60,9 @@ export function HomeFinancialSummary({
 
 const styles = StyleSheet.create({
   detailsButton: {
+    borderColor: tokens.colors.static.borderAccent,
+    borderRadius: tokens.borderRadius.md,
+    borderWidth: 1,
     width: '100%',
   },
   item: {
@@ -62,6 +71,8 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.xs,
     minWidth: 0,
   },
+  itemWithDivider: { borderLeftColor: tokens.colors.static.borderAccent, borderLeftWidth: 1, paddingLeft: tokens.spacing.md },
+  iconBadge: { alignItems: 'center', backgroundColor: 'rgba(164,119,255,0.22)', borderColor: 'rgba(164,119,255,0.38)', borderRadius: tokens.borderRadius.sm, borderWidth: 1, height: 34, justifyContent: 'center', width: 34 },
   summary: {
     flexDirection: 'row',
     flexWrap: 'wrap',

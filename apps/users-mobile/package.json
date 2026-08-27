@@ -6,10 +6,10 @@
     "node": ">=24.3.0 <25"
   },
   "dependencies": {
-    "@expo/ui": "~57.0.12",
+    "@expo/ui": "~57.0.14",
     "@hookform/resolvers": "^5.9.1",
-    "@tanstack/react-query": "^5.101.4",
-    "expo": "~57.0.15",
+    "@tanstack/react-query": "^5.102.8",
+    "expo": "~57.0.17",
     "expo-blur": "~57.0.2",
     "expo-camera": "~57.0.4",
     "expo-constants": "~57.0.12",
@@ -18,19 +18,19 @@
     "expo-glass-effect": "~57.0.1",
     "expo-image": "~57.0.3",
     "expo-linear-gradient": "~57.0.1",
-    "expo-linking": "~57.0.7",
-    "expo-notifications": "~57.0.13",
-    "expo-router": "~57.0.15",
-    "expo-secure-store": "~57.0.1",
-    "expo-splash-screen": "~57.0.7",
+    "expo-linking": "~57.0.8",
+    "expo-notifications": "~57.0.15",
+    "expo-router": "~57.0.17",
+    "expo-secure-store": "~57.0.2",
+    "expo-splash-screen": "~57.0.8",
     "expo-status-bar": "~57.0.1",
     "expo-symbols": "~57.0.2",
-    "expo-system-ui": "~57.0.2",
+    "expo-system-ui": "~57.0.3",
     "expo-web-browser": "~57.0.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "react-hook-form": "^7.85.0",
-    "react-native": "0.86.2",
+    "react-hook-form": "^7.86.0",
+    "react-native": "0.86.3",
     "react-native-gesture-handler": "~2.32.0",
     "react-native-qrcode-svg": "^6.3.21",
     "react-native-reanimated": "4.5.1",
@@ -46,9 +46,9 @@
     "@testing-library/react-native": "^14.0.1",
     "@types/react": "~19.2.2",
     "eslint": "^9.0.0",
-    "eslint-config-expo": "~57.0.1",
+    "eslint-config-expo": "~57.0.2",
     "expo-doctor": "^1.20.1",
-    "jest-expo": "~57.0.4",
+    "jest-expo": "~57.0.5",
     "react-test-renderer": "^19.2.3",
     "typescript": "~6.0.3"
   },
@@ -63,7 +63,10 @@
     "test": "jest --ci --runInBand"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "moduleNameMapper": {
+      "^@/assets/(.*)$": "<rootDir>/assets/$1"
+    }
   },
   "private": true
 }

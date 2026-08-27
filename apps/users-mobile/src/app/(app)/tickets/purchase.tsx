@@ -2,7 +2,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 import { dependencies } from '@/app-support/config/dependencies';
+import { useAuthSession } from '@/app-support/auth/auth-session-context';
 import { AuthenticatedScreen } from '@/components/layout/authenticated-screen';
 import { AppButton } from '@/components/ui/app-button';
 import { AppInput } from '@/components/ui/app-input';
@@ -13,6 +15,7 @@ export default function TicketPurchaseScreen() {
   const params = useLocalSearchParams<{ eventId: string; name: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { session } = useAuthSession();
   const [event, setEvent] = useState<PublicEvent>();
   const [batchId, setBatchId] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -20,6 +23,7 @@ export default function TicketPurchaseScreen() {
   const [documentType, setDocumentType] = useState<'cpf' | 'passport'>('cpf');
   const [error, setError] = useState<string>();
   const [buying, setBuying] = useState(false);
+  const accountCpf = session?.user.cpf?.trim() ?? '';
   useEffect(() => {
     void dependencies.ticketService?.searchEvents(String(params.name ?? ''))
       .then((items) => setEvent(items.find((item) => item.id === params.eventId)))
@@ -30,7 +34,7 @@ export default function TicketPurchaseScreen() {
   function changeQuantity(next: number) {
     const safeQuantity = Math.max(1, Math.min(20, next));
     setQuantity(safeQuantity);
-    setDocuments((current) => Array.from({ length: safeQuantity }, (_, index) => current[index] ?? ''));
+    setDocuments((current) => Array.from({ length: safeQuantity }, (_, index) => index === 0 ? session?.user.cpf ?? current[0] ?? '' : current[index] ?? ''));
   }
   async function buy() {
     if (!selectedBatch || documents.some((document) => !document.trim())) {
@@ -40,8 +44,8 @@ export default function TicketPurchaseScreen() {
     setBuying(true);
     setError(undefined);
     try {
-      await dependencies.ticketService?.buy(String(params.eventId), documents.map((document) => ({
-        ticket_batch_id: selectedBatch.id, document_type: documentType, document: document.trim(),
+      await dependencies.ticketService?.buy(String(params.eventId), documents.map((document, index) => ({
+        ticket_batch_id: selectedBatch.id, document_type: index === 0 ? 'cpf' : documentType, document: (index === 0 ? accountCpf || document : document).trim(),
       })));
       setBuying(false);
       await queryClient.invalidateQueries({ queryKey: ['cards'] });
@@ -55,10 +59,10 @@ export default function TicketPurchaseScreen() {
     <AppText variant="title">{params.name}</AppText><AppText color="textSecondary">A compra é gratuita nesta versão.</AppText>
     <AppText variant="captionStrong">Escolha o ingresso</AppText>
     {batches.map((batch) => <AppButton key={batch.id} label={`${batch.name} · R$ ${batch.ticket_price}`} onPress={() => setBatchId(batch.id)} variant={selectedBatch?.id === batch.id ? 'primary' : 'secondary'} />)}
-    {selectedBatch && <View style={styles.batch}><AppText variant="captionStrong">Quantidade</AppText><View style={styles.quantity}><AppButton label="−" onPress={() => changeQuantity(quantity - 1)} variant="secondary" /><AppText variant="subtitle">{quantity}</AppText><AppButton label="+" onPress={() => changeQuantity(quantity + 1)} variant="secondary" /></View>
+    {selectedBatch && <View style={styles.batch}><AppText variant="captionStrong">Quantidade</AppText><View style={styles.quantity}><AppButton accessibilityLabel="Diminuir quantidade" icon={<SymbolView name={{ android: 'remove', ios: 'minus', web: 'remove' }} size={20} tintColor="#FFFFFF" />} label="" onPress={() => changeQuantity(quantity - 1)} variant="secondary" /><AppText variant="subtitle">{quantity}</AppText><AppButton accessibilityLabel="Aumentar quantidade" icon={<SymbolView name={{ android: 'add', ios: 'plus', web: 'add' }} size={20} tintColor="#FFFFFF" />} label="" onPress={() => changeQuantity(quantity + 1)} variant="secondary" /></View>
       <AppText color="textSecondary">Cada ingresso precisa de um CPF ou passaporte diferente.</AppText>
       <AppButton label={documentType === 'cpf' ? 'Documento: CPF' : 'Documento: passaporte'} onPress={() => setDocumentType(documentType === 'cpf' ? 'passport' : 'cpf')} variant="secondary" />
-      {documents.map((document, index) => <AppInput key={index} label={`Documento do titular ${index + 1}`} value={document} onChangeText={(value) => setDocuments((current) => current.map((item, itemIndex) => itemIndex === index ? value : item))} keyboardType={documentType === 'cpf' ? 'number-pad' : 'default'} />)}
+      {documents.map((document, index) => <AppInput key={index} editable={index !== 0} label={`Documento do titular ${index + 1}${index === 0 ? ' (CPF da conta)' : ''}`} value={index === 0 ? accountCpf || document : document} onChangeText={(value) => setDocuments((current) => current.map((item, itemIndex) => itemIndex === index ? value : item))} keyboardType={index === 0 || documentType === 'cpf' ? 'number-pad' : 'default'} />)}
       {error && <AppText color="danger">{error}</AppText>}<AppButton label="Confirmar compra gratuita" loading={buying} onPress={() => void buy()} />
     </View>}
   </View></AuthenticatedScreen>;

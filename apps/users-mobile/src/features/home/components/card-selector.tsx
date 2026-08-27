@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Animated, FlatList, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Animated, FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { theme as tokens } from '@/core/theme/theme';
 import { ConsumptionCardView } from '@/features/home/components/consumption-card-view';
@@ -27,6 +27,7 @@ export function CardSelector({ cards, disabled = false, onOpen, onSelect, select
   const initialIndex = Math.max(cards.findIndex((card) => card.id === selectedCardId), 0);
 
   return (
+    <View style={styles.selectorWrap}>
     <Animated.FlatList
       accessibilityLabel="Selecionar cartão"
       contentContainerStyle={styles.content}
@@ -116,6 +117,8 @@ export function CardSelector({ cards, disabled = false, onOpen, onSelect, select
       snapToInterval={layout.snapInterval}
       style={styles.selector}
     />
+    <View accessibilityLabel="Posição do cartão" style={styles.dots}>{cards.map((card) => <View key={card.id} style={[styles.dot, card.id === selectedCardId && styles.dotActive]} />)}</View>
+    </View>
   );
 }
 
@@ -158,4 +161,8 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     width: '100%',
   },
+  selectorWrap: { width: '100%' },
+  dots: { alignItems: 'center', flexDirection: 'row', gap: tokens.spacing.sm, justifyContent: 'center', paddingBottom: tokens.spacing.xs },
+  dot: { backgroundColor: '#5A536D', borderRadius: tokens.borderRadius.pill, height: 8, width: 8 },
+  dotActive: { backgroundColor: '#A477FF', width: 20 },
 });

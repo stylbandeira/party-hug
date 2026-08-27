@@ -1,10 +1,11 @@
+import { Image } from 'expo-image';
+import { SymbolView } from 'expo-symbols';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { Badge } from '@/components/ui/badge';
 import { AppText } from '@/components/ui/app-text';
 import { theme as tokens } from '@/core/theme/theme';
-import { useTheme } from '@/core/theme/use-theme';
 import type { ConsumptionCard } from '@/features/home/models/consumption-card';
 
 type ConsumptionCardViewProps = {
@@ -25,7 +26,6 @@ export function ConsumptionCardView({
   selected = false,
 }: ConsumptionCardViewProps) {
   const { width: viewportWidth } = useWindowDimensions();
-  const colors = useTheme();
   const status = statusPresentation[card.status];
   const availableWidth =
     layoutWidth ??
@@ -36,10 +36,11 @@ export function ConsumptionCardView({
     <View
       style={[
         styles.card,
-        { backgroundColor: colors.primary },
+        { backgroundColor: tokens.colors.static.cardGradientMiddle },
         layout.compact && styles.cardCompact,
-        selected && { borderColor: colors.warning, borderWidth: tokens.sizes.borderWidth * 3 },
+        selected && { borderColor: tokens.colors.static.cardSelectedBorder, borderWidth: 3 },
       ]}>
+      <Image contentFit="contain" source={require('@/assets/logos/party-hug-icon-transparent.png')} style={styles.cardMark} />
       <View style={styles.details}>
         <View style={styles.identity}>
           <AppText color="onPrimary" variant="caption">Cliente</AppText>
@@ -50,7 +51,7 @@ export function ConsumptionCardView({
 
         <View style={styles.eventDetails}>
           <View style={styles.copyBlock}>
-            <AppText color="onPrimary" variant="caption">Balada</AppText>
+            <AppText color="onPrimary" variant="caption">Evento</AppText>
             <AppText color="onPrimary" numberOfLines={layout.compact ? 1 : 2} variant="captionStrong">
               {card.venueName}
             </AppText>
@@ -66,8 +67,8 @@ export function ConsumptionCardView({
 
       <View style={styles.sideRail}>
         <View style={styles.badges}>
-          <Badge label={status.label} variant={status.variant} />
-          {selected && <Badge label="Selecionado" variant="warning" />}
+          <Badge icon={<View style={styles.activeDot} />} label={status.label} variant="active" />
+          {selected && <Badge icon={<SymbolView name={{ android: 'check', ios: 'checkmark', web: 'check' }} size={15} tintColor={tokens.colors.dark.secondary} />} label="Selecionado" variant="selected" />}
         </View>
         <View
           accessibilityLabel="QR Code do cartão"
@@ -103,11 +104,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     padding: tokens.spacing.lg,
     width: '100%',
+    borderColor: tokens.colors.static.cardBorder,
+    borderWidth: 1,
     ...tokens.shadows.card,
   },
   cardCompact: {
     padding: tokens.spacing.md,
   },
+  activeDot: { backgroundColor: tokens.colors.dark.success, borderRadius: tokens.borderRadius.pill, height: 8, width: 8 },
+  cardMark: { bottom: 12, height: 150, left: 18, opacity: 0.12, position: 'absolute', width: 150 },
   copyBlock: {
     flex: 1,
     gap: tokens.spacing.xxs,

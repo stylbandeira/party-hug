@@ -39,7 +39,10 @@ body, .admin-shell, .admin-sidebar, .admin-header, .admin-content, .ui-card, .ui
 
 body {
   margin: 0;
-  background: var(--app-background);
+  background:
+    radial-gradient(circle at 92% 8%, rgb(var(--rgb-secondary) / 12%), transparent 28rem),
+    radial-gradient(circle at 8% 90%, rgb(var(--rgb-primary) / 8%), transparent 25rem),
+    var(--app-background);
   color: var(--color-text);
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -716,6 +719,8 @@ a {
 .ui-button:active:not(:disabled) { transform: translateY(1px); }
 .ui-button:focus-visible, .ui-search__clear:focus-visible { outline: 0; box-shadow: var(--shadow-focus); }
 .ui-button:disabled { cursor: not-allowed; filter: grayscale(0.45); opacity: var(--opacity-disabled); }
+:root:not([data-theme="light"]) .ui-button[data-variant="primary"],
+:root:not([data-theme="light"]) .primary-button { color: var(--color-text); }
 
 .ui-field { display: grid; gap: 0.5rem; min-width: 0; }
 .ui-field__label { color: var(--color-text); font-size: 0.82rem; font-weight: 650; }
@@ -734,7 +739,7 @@ a {
 .ui-field__helper { color: var(--color-text-secondary); }
 .ui-field__error { color: var(--color-error); }
 .ui-search__clear { display: grid; width: 1.75rem; height: 1.75rem; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--color-text-secondary); cursor: pointer; background: var(--color-surface); }
-.ui-card { padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.ui-card { padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid rgb(var(--rgb-secondary) / 22%); border-radius: var(--radius-lg); background: linear-gradient(145deg, rgb(37 29 70 / 92%), rgb(20 18 45 / 96%)); box-shadow: var(--shadow-card), 0 1rem 3rem rgb(var(--rgb-shadow) / 18%); }
 .ui-badge { display: inline-flex; width: fit-content; align-items: center; min-height: 1.65rem; padding: 0 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); color: var(--color-text-secondary); background: var(--color-surface-raised); font-size: 0.68rem; font-weight: 750; }
 .ui-badge[data-variant="primary"] { border-color: rgb(var(--rgb-primary) / 35%); color: var(--color-primary); background: rgb(var(--rgb-primary) / 9%); }
 .ui-badge[data-variant="success"] { color: var(--color-success); }

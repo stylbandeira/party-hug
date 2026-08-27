@@ -6,7 +6,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Party Hug | Gestão simples para eventos inesquecíveis",
   description: "Venda, opere e acompanhe seus eventos em uma única plataforma. Cadastre seu estabelecimento no Party Hug.",
-  keywords: ["gestão de eventos", "venda em eventos", "balada", "festas", "Party Hug"],
+  keywords: ["gestão de eventos", "venda em eventos", "festas", "Party Hug"],
   openGraph: { title: "Party Hug para estabelecimentos", description: "Tecnologia para vender mais e operar melhor seus eventos.", type: "website", locale: "pt_BR" },
 };
 
@@ -21,7 +21,7 @@ export default function LandingPage() {
     <header className="landing-header">
       <Link href="#inicio" aria-label="Party Hug — início"><BrandLogo compact /></Link>
       <nav aria-label="Navegação principal"><a href="#como-funciona">Como funciona</a><a href="#beneficios">Benefícios</a><Link href={APP_ROUTES.login}>Entrar</Link></nav>
-      <Link className="landing-button landing-button--small" href={APP_ROUTES.register}>Cadastre sua balada</Link>
+          <Link className="landing-button landing-button--small" href={APP_ROUTES.register}>Cadastre seu evento</Link>
     </header>
 
     <section className="landing-hero" id="inicio" aria-labelledby="hero-title">
@@ -29,7 +29,7 @@ export default function LandingPage() {
         <p className="landing-kicker">Seu evento. Seu público. Seu momento.</p>
         <h1 id="hero-title">Sua festa merece uma operação <em>inesquecível. </em></h1>
         <p>Do primeiro ingresso ao último pedido, o Party Hug reúne a gestão da sua casa em uma experiência rápida, clara e feita para vender mais.</p>
-        <div className="landing-actions"><Link className="landing-button" href={APP_ROUTES.register}>Cadastre sua balada <span aria-hidden="true">↗</span></Link><a href="#como-funciona">Descubra como funciona</a></div>
+        <div className="landing-actions"><Link className="landing-button" href={APP_ROUTES.register}>Cadastre seu evento <span aria-hidden="true">↗</span></Link><a href="#como-funciona">Descubra como funciona</a></div>
         <div className="landing-proof" aria-label="Diferenciais"><span>Operação centralizada</span><span>Dados em tempo real</span><span>Feito para eventos</span></div>
       </div>
       <div className="landing-visual" aria-label="Visão geral da plataforma Party Hug">

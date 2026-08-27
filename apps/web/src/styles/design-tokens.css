@@ -2,11 +2,11 @@
   /* Brand primitives — synchronized with Mobile color-tokens.ts. */
   --brand-blue: #147ff3;
   --brand-cyan: #22b8de;
-  --brand-magenta: #ff4fa3;
+  --brand-magenta: #e62aa7;
   --brand-magenta-pressed: #e6388e;
   --brand-navy: #160b3b;
-  --brand-violet: #7027d8;
-  --brand-violet-light: #9c72ff;
+  --brand-violet: #7137ed;
+  --brand-violet-light: #a477ff;
 
   /* Semantic colors. */
   --color-primary: var(--brand-magenta);
@@ -15,14 +15,14 @@
   --color-secondary: var(--brand-violet-light);
   --color-secondary-container: #352a52;
   --color-secondary-pressed: #49396c;
-  --app-background: #0d0820;
-  --app-background-secondary: #17102e;
-  --color-surface: #20173a;
-  --color-surface-raised: #29203f;
+  --app-background: #090817;
+  --app-background-secondary: #111027;
+  --color-surface: #17152e;
+  --color-surface-raised: #211d3c;
   --color-event-card: #34294d;
   --color-surface-selected: #352a52;
-  --color-border: #514568;
-  --color-border-strong: #62547c;
+  --color-border: #39345d;
+  --color-border-strong: #6552a3;
   --color-text: #f8f6ff;
   --color-text-secondary: #c4bdd6;
   --color-text-placeholder: #8f86a3;
@@ -33,7 +33,7 @@
   --color-on-disabled: #afa7be;
   --color-on-primary: var(--brand-navy);
   --color-on-secondary: var(--color-text);
-  --color-success: #4ade80;
+  --color-success: #48e0b7;
   --color-warning: #fbbf24;
   --color-error: #ff6b7a;
   --color-on-state: var(--brand-navy);
@@ -74,10 +74,10 @@
   --opacity-pressed: 0.8;
 
   /* Brand treatments. */
-  --gradient-brand: linear-gradient(135deg, var(--brand-magenta), var(--brand-violet), var(--brand-blue));
-  --gradient-primary: linear-gradient(110deg, var(--color-primary), var(--color-primary-pressed));
+  --gradient-brand: linear-gradient(135deg, #f11eaa 0%, #8b25ed 54%, #315fe8 100%);
+  --gradient-primary: linear-gradient(110deg, #ed2ba6, #7832e7);
   --gradient-auth: linear-gradient(145deg, rgb(var(--rgb-secondary) / 18%), transparent 46%);
-  --gradient-glow: radial-gradient(circle at 78% 75%, rgb(var(--rgb-primary) / 28%), transparent 34%);
+  --gradient-glow: radial-gradient(circle at 78% 75%, rgb(var(--rgb-primary) / 28%), transparent 38%);
   --gradient-register-top: radial-gradient(circle at 12% 12%, rgb(var(--rgb-secondary) / 14%), transparent 28rem);
   --gradient-register-bottom: radial-gradient(circle at 90% 90%, rgb(var(--rgb-primary) / 12%), transparent 30rem);
 }
