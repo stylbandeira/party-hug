@@ -36,6 +36,7 @@
     "scripts": {
         "analyse": "phpstan analyse --memory-limit=512M",
         "format:test": "pint --test",
+        "lint": "php -l artisan && find app bootstrap config database public routes tests -type f -name '*.php' -not -path 'bootstrap/cache/*' -print0 | xargs -0 -n 1 php -l",
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
@@ -53,6 +54,7 @@
             "@php artisan test"
         ],
         "ci": [
+            "@lint",
             "@format:test",
             "@analyse",
             "@test"
