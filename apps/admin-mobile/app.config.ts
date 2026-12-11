@@ -5,7 +5,7 @@ import { colorTokens } from './src/core/theme/color-tokens.ts';
 const config: ExpoConfig = {
   name: process.env.APP_ENV === 'production' ? 'Party Hug Vendedor' : `Party Hug Vendedor (${process.env.APP_ENV ?? 'development'})`,
   slug: 'party-hug-seller',
-  version: '1.0.0', // x-release-please-version
+  version: '1.0.1', // x-release-please-version
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'party-hug-seller',
