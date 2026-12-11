@@ -3,7 +3,8 @@ FROM php:8.5-fpm-bookworm
 ARG UID=1000
 ARG GID=1000
 
-RUN apt-get update \
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::https::Verify-Peer=false -o Acquire::https::Verify-Host=false update \
     && apt-get install -y --no-install-recommends \
         bash \
         ca-certificates \

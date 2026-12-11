@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ProtectedRoute } from "@/features/auth/components/protected-route";
 import { useAuth } from "@/hooks/use-auth";
@@ -22,6 +22,16 @@ export function DashboardSession({ adminOnly = false }: { adminOnly?: boolean })
   const { user, userType, logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
 
+  useEffect(() => {
+    if (adminOnly || !userType) return;
+
+    if (userType === "admin") {
+      router.replace(APP_ROUTES.adminCompanies);
+    } else if (userType === "company") {
+      router.replace(APP_ROUTES.admin);
+    }
+  }, [adminOnly, router, userType]);
+
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
@@ -34,7 +44,7 @@ export function DashboardSession({ adminOnly = false }: { adminOnly?: boolean })
 
   return (
     <ProtectedRoute allowedProfiles={adminOnly ? adminProfiles : undefined}>
-      {user && userType && (
+      {user && userType && userType !== "admin" && userType !== "company" && (
         <main className="dashboard-shell">
           <header className="dashboard-header">
             <BrandLogo compact />

@@ -11,15 +11,24 @@ import type { AuthenticatedUser } from "@/types/auth";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+type ValidationErrors = Record<string, string[]>;
+
+class ApiError extends Error {
+  constructor(message: string, public readonly errors?: ValidationErrors) {
+    super(message);
+  }
+}
+
 async function json(response: Response) {
   const body = await response.json();
-  if (!response.ok) throw new Error(body.message ?? "Não foi possível concluir a operação.");
+  if (!response.ok) throw new ApiError(body.message ?? "Não foi possível concluir a operação.", body.errors);
   return body;
 }
 
 function CompanyManagement() {
   const [companies, setCompanies] = useState<AuthenticatedUser[]>([]);
   const [message, setMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState<number | "form" | null>(null);
   const { refreshSession } = useAuth();
@@ -41,6 +50,7 @@ function CompanyManagement() {
     event.preventDefault();
     setBusy("form");
     setMessage("");
+    setFieldErrors({});
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
     try {
@@ -49,7 +59,8 @@ function CompanyManagement() {
       await load();
       setMessage("Estabelecimento cadastrado com sucesso.");
     } catch (error) {
-      setMessage((error as Error).message);
+      setMessage(error instanceof Error ? error.message : "Não foi possível concluir a operação.");
+      if (error instanceof ApiError) setFieldErrors(error.errors ?? {});
     } finally {
       setBusy(null);
     }
@@ -89,7 +100,7 @@ function CompanyManagement() {
     { key: "actions", header: "Ações", render: (row) => <div className="company-actions"><Button size="sm" disabled={row.status !== "active" || busy !== null} loading={busy === row.id} onClick={() => void impersonate(row)}>Acessar painel</Button><Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => void toggle(row)}>{row.status === "active" ? "Desativar" : "Ativar"}</Button></div> },
   ];
 
-  return <section className="admin-page companies-page"><div className="admin-page__heading"><p className="eyebrow">Plataforma</p><h1>Estabelecimentos</h1><p>Cadastre, localize e acesse temporariamente o ambiente de um estabelecimento.</p></div>{message && <div className="products-page__message" role="status">{message}</div>}<form className="products-page__card companies-page__form" onSubmit={create}><h2>Novo estabelecimento</h2><Input name="name" label="Razão social ou nome" required/><Input name="email" label="E-mail de acesso" type="email" required/><Input name="cnpj" label="CNPJ" placeholder="00.000.000/0000-00" required/><Input name="phone" label="Telefone"/><Input name="password" label="Senha inicial" type="password" minLength={8} required/><Button loading={busy === "form"}>Cadastrar estabelecimento</Button></form><div className="products-page__catalog"><div className="admin-page__heading admin-page__heading--action"><h2>Cadastrados ({filteredCompanies.length})</h2><Input name="company-search" label="Pesquisar" placeholder="Nome, e-mail, CPF ou CNPJ" value={query} onChange={(event) => setQuery(event.target.value)}/></div>{filteredCompanies.length ? <Table caption="Estabelecimentos cadastrados" columns={columns} rows={filteredCompanies} rowKey={(row) => row.id}/> : <p>Nenhum estabelecimento encontrado.</p>}</div></section>;
+  return <section className="admin-page companies-page"><div className="admin-page__heading"><p className="eyebrow">Plataforma</p><h1>Estabelecimentos</h1><p>Cadastre, localize e acesse temporariamente o ambiente de um estabelecimento.</p></div>{message && <div className="products-page__message" role="status">{message}</div>}<form className="products-page__card companies-page__form" onSubmit={create}><h2>Novo estabelecimento</h2><Input name="name" label="Razão social ou nome" error={fieldErrors.name?.[0]} required/><Input name="email" label="E-mail de acesso" type="email" error={fieldErrors.email?.[0]} required/><Input name="cnpj" label="CNPJ" placeholder="00.000.000/0000-00" error={fieldErrors.cnpj?.[0]} required/><Input name="phone" label="Telefone" error={fieldErrors.phone?.[0]}/><Input name="password" label="Senha inicial" type="password" minLength={8} error={fieldErrors.password?.[0]} required/><Button loading={busy === "form"}>Cadastrar estabelecimento</Button></form><div className="products-page__catalog"><div className="admin-page__heading admin-page__heading--action"><h2>Cadastrados ({filteredCompanies.length})</h2><Input name="company-search" label="Pesquisar" placeholder="Nome, e-mail, CPF ou CNPJ" value={query} onChange={(event) => setQuery(event.target.value)}/></div>{filteredCompanies.length ? <Table caption="Estabelecimentos cadastrados" columns={columns} rows={filteredCompanies} rowKey={(row) => row.id}/> : <p>Nenhum estabelecimento encontrado.</p>}</div></section>;
 }
 
 export function CompaniesPage() {

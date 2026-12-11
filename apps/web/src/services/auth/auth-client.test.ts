@@ -55,6 +55,18 @@ describe("authClient", () => {
     }));
   });
 
+  it("does not cache the session used after changing establishment context", async () => {
+    const session = { profile: "company", user: { id: 42, name: "Clube Aurora" } };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(session));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(authClient.session()).resolves.toEqual(session);
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/session", expect.objectContaining({
+      cache: "no-store",
+      credentials: "same-origin",
+    }));
+  });
+
   it("registers through the BFF with the Laravel request contract", async () => {
     const user = { id: 2, name: "Cliente", email: "client@partyhug.test" };
     const fetchMock = vi.fn().mockResolvedValue(Response.json(user, { status: 201 }));

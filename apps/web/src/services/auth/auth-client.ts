@@ -34,6 +34,9 @@ export const authClient = {
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(path, {
     ...init,
+    // The session changes immediately when an admin starts/stops representing
+    // an establishment. Never let the browser reuse the previous profile.
+    cache: "no-store",
     credentials: "same-origin",
     headers: { Accept: "application/json", "Content-Type": "application/json", ...init.headers },
   });
