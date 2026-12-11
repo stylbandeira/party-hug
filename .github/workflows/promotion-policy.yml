@@ -2,7 +2,7 @@ name: Promotion policy
 
 on:
   pull_request_target:
-    branches: [main]
+    branches: [main, develop]
     types: [opened, synchronize, reopened, edited, ready_for_review]
 
 permissions:
@@ -11,6 +11,7 @@ permissions:
 jobs:
   source:
     name: Validate promotion source
+    if: github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

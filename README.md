@@ -84,6 +84,32 @@ Isso apaga banco e Redis, mas preserva o código em `apps/`. Para recriar um pro
 
 A imagem não recompila extensões que já vêm habilitadas no PHP 8.5, como `curl`, `dom`, `mbstring`, `opcache` e `xml`. Isso evita a falha de compilação do DOM por ausência dos headers do Lexbor.
 
+## Integração contínua
+
+O GitHub Actions executa as validações em Pull Requests para `main`, pushes na
+`main` que alteram os arquivos de cada aplicação e acionamentos manuais:
+
+- **API CI**: valida o Composer, verifica sintaxe PHP (`composer lint`), formatação
+  com Laravel Pint e análise estática com Larastan; executa migrations no
+  PostgreSQL 17, valida os caches de configuração, rotas e views do Laravel e roda
+  as suítes Unit e Feature do PHPUnit via `php artisan test`. O relatório JUnit
+  fica disponível como artefato `api-phpunit-report` por sete dias, inclusive
+  quando os testes falham.
+- **Web CI**: ESLint, TypeScript, testes e build de produção do Next.js.
+- **Mobile CI**: ESLint, TypeScript, testes, configuração Expo e Expo Doctor nos
+  aplicativos `users-mobile` e `admin-mobile`.
+
+Para executar as verificações de código e testes da API localmente, com as
+dependências PHP e o ambiente de testes configurados:
+
+```bash
+cd apps/api
+composer ci
+```
+
+O comando não altera a formatação dos arquivos. O CI usa PHP 8.5 e Node.js 24;
+os testes da API recebem credenciais de um banco exclusivo do job.
+
 ## Proteção da branch `main`
 
 Toda alteração deve entrar por Pull Request. A configuração inicial da proteção
