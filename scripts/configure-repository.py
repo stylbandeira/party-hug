@@ -29,6 +29,13 @@ def main():
     for branch in ("develop", "main"):
         api(f"branches/{branch}")
     api("contents/.github/workflows/promotion-policy.yml?ref=main")
+    api("contents/.github/workflows/semantic-policy.yml?ref=main")
+    policy = json.loads((ROOT / ".github/actions-policies/pr-metadata.json").read_text())
+    policies = api("actions/policies?per_page=100")["policies"]
+    policy_id = next((item["id"] for item in policies if item["name"] == policy["name"]), None)
+    policy_path = f"actions/policies/{policy_id}" if policy_id else "actions/policies"
+    api(policy_path, "PUT" if policy_id else "POST", policy)
+    print("Applied trusted PR metadata event policy")
     api("", "PATCH", {
         "allow_squash_merge": True,
         "allow_merge_commit": True,

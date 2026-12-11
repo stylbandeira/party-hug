@@ -69,6 +69,12 @@ essa validação não impede um mantenedor de editar manualmente a mensagem fina
 também são recusados. O workflow usa `pull_request_target`, sem checkout ou
 execução de código da branch de origem e com token somente de leitura.
 
+O GitHub bloqueia `pull_request_target` por padrão em repositórios públicos.
+A política em `.github/actions-policies/pr-metadata.json` permite esse evento
+somente para `promotion-policy.yml` e `semantic-policy.yml`. Os demais workflows
+continuam sujeitos à política padrão. Os dois checks leem apenas metadados do
+PR e não usam secrets, checkout, caches ou código da branch de origem.
+
 As três validações de aplicação existentes são direcionadas a `develop`.
 Nenhuma delas é exigida ou executada para a promoção `develop → main`.
 Os rulesets não configuram aprovação obrigatória, bypass ou checks de aplicação.
