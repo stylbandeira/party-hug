@@ -30,8 +30,8 @@ arquivos alterados, não apenas o scope do commit.
 
 `fix` e `perf` geram patch; `feat` gera minor; breaking changes geram major.
 Para versões anteriores a 1.0.0, o Release Please usa por padrão minor para
-breaking changes. Outros tipos podem aparecer no changelog junto de uma release,
-mas normalmente não iniciam uma release sozinhos.
+breaking changes. Os demais tipos visíveis configurados no changelog também
+podem gerar uma release patch.
 
 Nos apps mobile, a anotação `x-release-please-version` mantém o `version` do
 `app.config.ts` sincronizado com `package.json`. Ela não gerencia `versionCode`
@@ -50,14 +50,20 @@ criação dos PRs. A automação não aprova nem faz merge de PRs.
 Diferentemente da origem, não é necessária uma chave privada de GitHub App.
 PRs criados pelo `GITHUB_TOKEN` não disparam workflows `pull_request`, portanto
 os PRs automáticos de versão não executam o CI da aplicação. Os rulesets não
-exigem esses checks em `develop`; o push após seu merge executa o CI aplicável.
+exigem checks de aplicação em `develop`; o push após seu merge executa o CI aplicável.
+O próprio job de release valida o título dos PRs que cria e publica o status
+semântico obrigatório, sem aprová-los ou integrá-los automaticamente.
 Se checks de PR se tornarem obrigatórios no futuro, configure uma GitHub App
 como na origem para que os PRs da automação disparem esses workflows.
 
 ## Regras do repositório
 
 Os rulesets versionados ficam em `.github/rulesets/`. `develop` aceita apenas
-squash e commits semânticos. `main` aceita apenas merge commit e exige o check
+squash e exige o check `Validate semantic PR title`. O GitHub rejeitou a regra
+nativa `commit_message_pattern` neste repositório, portanto o formato é validado
+no título do PR, usado por padrão no squash. Preserve esse título no merge;
+essa validação não impede um mantenedor de editar manualmente a mensagem final.
+`main` aceita apenas merge commit e exige o check
 `Validate promotion source`, associado ao GitHub Actions, que aceita somente
 `develop` do próprio repositório. PRs de forks com uma branch chamada `develop`
 também são recusados. O workflow usa `pull_request_target`, sem checkout ou

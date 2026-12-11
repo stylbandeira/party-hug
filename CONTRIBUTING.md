@@ -17,8 +17,9 @@ Tipos aceitos: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`,
 `chore` e `revert`. O scope é opcional. Use `!` ou o rodapé `BREAKING CHANGE:`
 para alterações incompatíveis. O título do PR vira o título do commit de squash;
 o corpo do PR vira seu corpo, preservando os rodapés de breaking changes.
-As regras do GitHub exigem o formato semântico para commits introduzidos em
-`develop`; mantenha também os commits intermediários nesse formato.
+O check obrigatório `Validate semantic PR title` exige o formato semântico no
+título dos PRs para `develop`. Preserve esse título ao confirmar o squash.
+Recomenda-se usar o mesmo formato nos commits intermediários.
 
 O CI existente de API, Web e Mobile executa nos PRs para `develop` e nos pushes
 relevantes nessa branch. Execute localmente os checks da aplicação afetada antes

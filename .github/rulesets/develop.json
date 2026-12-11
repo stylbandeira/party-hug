@@ -35,12 +35,16 @@
       "type": "required_linear_history"
     },
     {
-      "type": "commit_message_pattern",
+      "type": "required_status_checks",
       "parameters": {
-        "name": "Conventional Commits",
-        "operator": "regex",
-        "pattern": "^(feat|fix|perf|refactor|docs|test|build|ci|chore|revert)(\\([a-zA-Z0-9_./-]+\\))?!?: .+",
-        "negate": false
+        "required_status_checks": [
+          {
+            "context": "Validate semantic PR title",
+            "integration_id": 15368
+          }
+        ],
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": false
       }
     }
   ]

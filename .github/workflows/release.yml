@@ -22,11 +22,40 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+      statuses: write
     steps:
       - name: Release Please
+        id: release
         uses: googleapis/release-please-action@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           target-branch: develop
+      # GITHUB_TOKEN does not trigger pull_request_target for the PRs it creates.
+      # Validate those PRs here and publish the same required semantic status.
+      - name: Validate release PR titles
+        if: steps.release.outputs.prs_created == 'true'
+        uses: actions/github-script@v7
+        env:
+          RELEASE_PRS: ${{ steps.release.outputs.prs }}
+        with:
+          script: |
+            const pattern = /^(feat|fix|perf|refactor|docs|test|build|ci|chore|revert)(\([a-zA-Z0-9_./-]+\))?!?: .+$/;
+            let invalid = false;
+            for (const candidate of JSON.parse(process.env.RELEASE_PRS)) {
+              const {data: pr} = await github.rest.pulls.get({...context.repo, pull_number: candidate.number});
+              const valid = pr.base.ref === 'develop' &&
+                pr.head.repo.full_name === `${context.repo.owner}/${context.repo.repo}` &&
+                pattern.test(pr.title);
+              await github.rest.repos.createCommitStatus({
+                ...context.repo,
+                sha: pr.head.sha,
+                context: 'Validate semantic PR title',
+                state: valid ? 'success' : 'failure',
+                description: valid ? 'Conventional Commit release title accepted' : 'Invalid release PR title or target',
+                target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              });
+              invalid ||= !valid;
+            }
+            if (invalid) core.setFailed('A release PR does not satisfy the semantic title policy');
