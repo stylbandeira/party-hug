@@ -3,10 +3,10 @@ name: Mobile CI
 on:
   pull_request:
     branches:
-      - main
+      - develop
   push:
     branches:
-      - main
+      - develop
     paths:
       - "apps/users-mobile/**"
       - "apps/admin-mobile/**"
