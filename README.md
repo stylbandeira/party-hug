@@ -10,6 +10,8 @@ Cliente e Mobile Vendedor.
 - [Mobile Cliente — Expo](apps/users-mobile/README.md) — cartões, histórico e autorização de pagamentos.
 - [Mobile Vendedor — Expo](apps/admin-mobile/README.md) — eventos, pedidos e checkout por QR Code.
 - [Fluxo integrado de pedido e pagamento](docs/payment-flow.md)
+- [Contribuição, commits semânticos e branches](CONTRIBUTING.md)
+- [Versionamento automático e releases](docs/VERSIONING.md)
 
 ## Arquitetura
 

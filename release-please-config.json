@@ -1,0 +1,80 @@
+{
+  "separate-pull-requests": true,
+  "include-component-in-tag": true,
+  "tag-separator": "-",
+  "changelog-sections": [
+    {
+      "type": "feat",
+      "section": "Features"
+    },
+    {
+      "type": "fix",
+      "section": "Bug Fixes"
+    },
+    {
+      "type": "perf",
+      "section": "Performance"
+    },
+    {
+      "type": "refactor",
+      "section": "Refactoring"
+    },
+    {
+      "type": "docs",
+      "section": "Documentation"
+    },
+    {
+      "type": "test",
+      "section": "Tests"
+    },
+    {
+      "type": "build",
+      "section": "Build"
+    },
+    {
+      "type": "ci",
+      "section": "CI"
+    },
+    {
+      "type": "chore",
+      "section": "Maintenance"
+    }
+  ],
+  "packages": {
+    "apps/api": {
+      "component": "api",
+      "release-type": "simple",
+      "package-name": "party-hug-api",
+      "version-file": "VERSION"
+    },
+    "apps/web": {
+      "component": "web",
+      "release-type": "node",
+      "package-name": "party-hug-web"
+    },
+    "apps/users-mobile": {
+      "component": "users-mobile",
+      "release-type": "node",
+      "package-name": "party-hug-users-mobile",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "app.config.ts"
+        }
+      ]
+    },
+    "apps/admin-mobile": {
+      "component": "admin-mobile",
+      "release-type": "node",
+      "package-name": "party-hug-admin-mobile",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "app.config.ts"
+        }
+      ]
+    }
+  },
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "9ab37770c605764e57b915adcfe008e176cbe237"
+}
